@@ -603,6 +603,16 @@ class OrderService {
       throw new Error(`Order #${orderId} not found.`);
     }
 
+    if (newStatus === 'SUCCESS') {
+      const linkedTransaction = transactionService.getTransactionByOrderId(order.id, adminUser);
+      if (!linkedTransaction) {
+        throw new Error('Cannot complete this order because its order-specific payment record is missing.');
+      }
+      if (linkedTransaction.status !== 'COMPLETED') {
+        transactionService.completeTransactionAndReleaseEscrow(adminUser, order.id);
+      }
+    }
+
     const timestamp = new Date().toISOString();
     const previousStatus = order.status;
     order.status = newStatus;
@@ -654,7 +664,7 @@ class OrderService {
       action: 'ORDER_STATUS_CHANGED',
       entityType: 'ORDER',
       entityId: order.id,
-      details: `Admin changed order #${order.orderNumber} status from "${previousStatus}" to "${newStatus}". Escrow: ${order.escrowStatus}.`,
+      details: `Admin changed order #${order.orderNumber} status from "${previousStatus}" to "${newStatus}". Payment status: ${order.escrowStatus}.`,
       metadata: {
         previousStatus,
         newStatus,
@@ -676,7 +686,7 @@ class OrderService {
       targetUserId: order.sellerId,
       type: 'ORDER_STATUS_CHANGED',
       title: `Order #${order.orderNumber} Update: ${newStatus}`,
-      message: `The order payment status for "${order.listingTitle}" is now ${order.escrowStatus}. ${newStatus === 'SUCCESS' ? 'Payout will be released to your bank account.' : ''}`,
+      message: `The order payment status for "${order.listingTitle}" is now ${order.escrowStatus}. ${newStatus === 'SUCCESS' ? 'Seller payout is awaiting transfer confirmation.' : ''}`,
       referenceId: order.id,
       referenceType: 'order'
     });
