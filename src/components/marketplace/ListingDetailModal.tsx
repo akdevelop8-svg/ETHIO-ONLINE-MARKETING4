@@ -154,8 +154,8 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
         <div className="p-3.5 rounded-xl bg-emerald-950/30 border border-emerald-900/60 flex items-start gap-3">
           <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
           <div className="text-xs text-emerald-200 leading-relaxed">
-            <span className="font-bold text-emerald-300 block mb-0.5">100% EOM Escrow Protection</span>
-            Your payment is held safely by verified administrators (@mr_ebek & @EXO_SMM) until channel ownership is completely transferred to your control.
+            <span className="font-bold text-emerald-300 block mb-0.5">Order-specific payment review</span>
+            Your payment reference and receipt are recorded against this order. Payment status changes only after the submitted evidence is reviewed. Never share passwords, OTPs, or recovery codes.
           </div>
         </div>
 
@@ -179,7 +179,7 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
                 onClick={handleBuyClick}
                 leftIcon={<Lock className="w-4 h-4" />}
               >
-                Buy with Escrow
+                Buy Now
               </Button>
             )}
           </div>
