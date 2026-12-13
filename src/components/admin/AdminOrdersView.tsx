@@ -173,7 +173,7 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
               {/* Admin Actions */}
               <div className="pt-2 border-t border-slate-800 flex items-center justify-between gap-2 flex-wrap text-xs">
                 <span className="text-slate-400">
-                  Order Payment Status: <strong className="text-amber-400">{o.escrowStatus}</strong>
+                  Order Payment Status: <strong className="text-amber-400">{o.status}</strong>
                 </span>
 
                 <div className="flex items-center gap-2">
