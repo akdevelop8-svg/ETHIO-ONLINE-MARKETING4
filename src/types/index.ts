@@ -559,7 +559,7 @@ export interface MarketplaceFilters {
   maxPrice?: number;
 }
 
-export type AppTab = 'dashboard' | 'marketplace' | 'sell' | 'order' | 'account' | 'admin' | 'design-system' | 'community';
+export type AppTab = 'dashboard' | 'marketplace' | 'sell' | 'order' | 'account' | 'admin' | 'design-system' | 'community' | 'favorites';
 
 export type LanguageCode = 'en' | 'am' | 'om' | 'ti' | 'aa';
 

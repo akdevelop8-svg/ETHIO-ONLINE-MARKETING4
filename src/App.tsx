@@ -55,6 +55,8 @@ const MainApp: React.FC = () => {
     switch (currentTab) {
       case 'marketplace':
         return <MarketplaceView onOrderCreated={handleOrderCreated} />;
+      case 'favorites':
+        return isAuthenticated ? <MarketplaceView onOrderCreated={handleOrderCreated} showFavoritesOnly /> : <MarketplaceView onOrderCreated={handleOrderCreated} />;
       case 'community':
         return <CommunityView />;
       case 'dashboard':

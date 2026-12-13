@@ -63,7 +63,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onOrderCreated
 
   useEffect(() => {
     loadMarketplace();
-  }, [filters, user]);
+  }, [filters, user, showFavoritesOnly]);
 
   const handleFilterChange = (updated: Partial<MarketplaceFilters>) => {
     setFilters((prev) => ({ ...prev, ...updated }));
