@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS listings (
     id VARCHAR(100) PRIMARY KEY,
     seller_id VARCHAR(100) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     seller_name VARCHAR(150) NOT NULL,
-    platform VARCHAR(50) NOT NULL CHECK (platform IN ('youtube', 'instagram', 'tiktok', 'telegram', 'facebook', 'x')),
+    platform VARCHAR(50) NOT NULL CHECK (platform IN ('youtube', 'tiktok', 'telegram', 'facebook')),
     title VARCHAR(255) NOT NULL,
     handle VARCHAR(150) NOT NULL,
     channel_url VARCHAR(500) NOT NULL,
@@ -52,6 +52,24 @@ CREATE TABLE IF NOT EXISTS listings (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
+
+
+-- Enforce the current BIRQ GEBEYA platform catalogue for new listing rows.
+-- NOT VALID preserves historical rows while enforcing the supported set on new writes.
+DO $
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_constraint
+    WHERE conname = 'listings_supported_platforms_check'
+      AND conrelid = 'listings'::regclass
+  ) THEN
+    ALTER TABLE listings
+      ADD CONSTRAINT listings_supported_platforms_check
+      CHECK (platform IN ('facebook', 'telegram', 'tiktok', 'youtube'))
+      NOT VALID;
+  END IF;
+END $;
 
 -- 3. ORDERS TABLE
 CREATE TABLE IF NOT EXISTS orders (

@@ -57,7 +57,7 @@ export const SellView: React.FC = () => {
         </div>
         <h3 className="text-base font-bold text-slate-100">Sign In to Sell Channels</h3>
         <p className="text-xs text-slate-400">
-          List your Telegram, TikTok, and YouTube channels with official Ethio Online Market escrow guarantee and 75% instant payout.
+          List Facebook, Telegram, TikTok, and YouTube channels you own or are authorized to transfer. Payments are linked to each order and reviewed before seller payout.
         </p>
         <Button
           variant="primary"

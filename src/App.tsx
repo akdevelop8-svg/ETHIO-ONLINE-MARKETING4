@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ShieldAlert } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider } from './components/common/Toast';
 import { Header } from './components/layout/Header';
 import { BottomNav } from './components/layout/BottomNav';
 import { Footer } from './components/layout/Footer';
+import { StartupLoader } from './components/layout/StartupLoader';
 import { AiAssistant } from './components/common/AiAssistant';
 import { Button } from './components/common/Button';
 import { AuthModal } from './components/auth/AuthModal';
@@ -26,6 +27,13 @@ const MainApp: React.FC = () => {
   const [isAdminSupportOpen, setIsAdminSupportOpen] = useState(false);
   const [activePaymentOrder, setActivePaymentOrder] = useState<Order | null>(null);
   const [activePaymentTx, setActivePaymentTx] = useState<Transaction | null>(null);
+  const [showStartupLoader, setShowStartupLoader] = useState(true);
+
+  useEffect(() => {
+    // Show the branded intro only on the first app mount, never on tab changes.
+    const loaderTimer = window.setTimeout(() => setShowStartupLoader(false), 1250);
+    return () => window.clearTimeout(loaderTimer);
+  }, []);
 
   const handleTabChange = (tab: AppTab) => {
     if (!isAuthenticated && tab !== 'marketplace') {
@@ -96,54 +104,50 @@ const MainApp: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#05070A] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-950/30 via-[#070d10] to-[#070d10] text-slate-100 flex flex-col font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
-      {/* Top Header */}
-      <Header
-        activeTab={currentTab}
-        onSelectTab={handleTabChange}
-      />
-
-      {/* Main Viewport Container */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
-        {renderActiveView()}
-      </main>
-
-      {/* Desktop / Global Footer */}
-      <Footer onNavigate={handleTabChange} onOpenAdminSupport={() => setIsAdminSupportOpen(true)} />
-
-      {/* Mobile Bottom Navigation */}
-      <BottomNav
-        activeTab={currentTab}
-        onSelectTab={handleTabChange}
-      />
-
-      <AiAssistant />
-
-      {/* Global Auth Modal */}
-      <AuthModal />
-
-      {/* Admin Escrow Support & Bank Info Modal */}
-      <AdminSupportModal
-        isOpen={isAdminSupportOpen}
-        onClose={() => setIsAdminSupportOpen(false)}
-      />
-
-      {/* Order-linked buyer payment modal */}
-      {activePaymentOrder && activePaymentTx && (
-        <BuyerPaymentModal
-          isOpen={Boolean(activePaymentOrder)}
-          onClose={() => {
-            setActivePaymentOrder(null);
-            setActivePaymentTx(null);
-          }}
-          transaction={activePaymentTx!}
-          onPaymentSubmitted={() => {
-            setActivePaymentOrder(null);
-            setActivePaymentTx(null);
-          }}
+    <>
+      <div className="min-h-screen bg-[#05070A] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-950/30 via-[#070d10] to-[#070d10] text-slate-100 flex flex-col font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+        <Header
+          activeTab={currentTab}
+          onSelectTab={handleTabChange}
         />
-      )}
-    </div>
+
+        <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+          {renderActiveView()}
+        </main>
+
+        <Footer onNavigate={handleTabChange} onOpenAdminSupport={() => setIsAdminSupportOpen(true)} />
+
+        <BottomNav
+          activeTab={currentTab}
+          onSelectTab={handleTabChange}
+        />
+
+        <AiAssistant />
+        <AuthModal />
+
+        <AdminSupportModal
+          isOpen={isAdminSupportOpen}
+          onClose={() => setIsAdminSupportOpen(false)}
+        />
+
+        {activePaymentOrder && activePaymentTx && (
+          <BuyerPaymentModal
+            isOpen={Boolean(activePaymentOrder)}
+            onClose={() => {
+              setActivePaymentOrder(null);
+              setActivePaymentTx(null);
+            }}
+            transaction={activePaymentTx}
+            onPaymentSubmitted={() => {
+              setActivePaymentOrder(null);
+              setActivePaymentTx(null);
+            }}
+          />
+        )}
+      </div>
+
+      {showStartupLoader && <StartupLoader />}
+    </>
   );
 };
 

@@ -342,7 +342,7 @@ class AuthService {
   }
 
   private async ensureConfiguredAdmin(): Promise<void> {
-    const configuredPassword = process.env.BIRQ_ADMIN_PASSWORD;
+    const configuredPassword = process.env.BIRQ_ADMIN_PASSWORD || process.env.ADMIN_PASSWORD;
     if (!configuredPassword) return;
 
     const configuredName = (process.env.BIRQ_ADMIN_USERNAME || '@BIRQ_GEBEYA').trim();
