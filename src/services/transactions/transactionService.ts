@@ -4,8 +4,8 @@
  *
  * CRITICAL ARCHITECTURAL RULE:
  * The client is never authoritative for financial calculations or status transitions.
- * - Commission is strictly 25% (authoritatively computed)
- * - Seller payout is strictly 75% (authoritatively computed)
+ * - Commission is computed from the administrator-configured platform rate
+ * - Seller payout is the remaining order amount
  * - Transitions (PAYMENT_VERIFIED, COMPLETED, REFUNDED) strictly require authenticated authorization
  */
 
@@ -21,7 +21,8 @@ import {
   TransactionRefundRecord,
   SellerPayoutRecord
 } from '../../types/index.js';
-import { PLATFORM_FEE_PERCENTAGE, OFFICIAL_ESCROW_ACCOUNTS } from '../../constants/index.js';
+import { OFFICIAL_ESCROW_ACCOUNTS } from '../../constants/index.js';
+import { platformSettingsService } from '../platformSettings.js';
 import { authService } from '../auth/authService.js';
 import { auditService } from '../audit/auditService.js';
 import { notificationService } from '../notifications/notificationService.js';
@@ -107,7 +108,7 @@ export class TransactionService {
     const amountETB = rawListing ? Number(rawListing.priceETB) : Number(order.amountETB);
     
     // Authoritative math
-    const platformFeeETB = Math.round((amountETB * PLATFORM_FEE_PERCENTAGE) / 100);
+    const platformFeeETB = Math.round((amountETB * platformSettingsService.getCommissionRate()) / 100);
     const sellerPayoutETB = amountETB - platformFeeETB;
     const timestamp = new Date().toISOString();
     const transactionNumber = `EOM-TX-${new Date().getFullYear()}-${Math.floor(10000 + Math.random() * 90000)}`;
@@ -409,7 +410,7 @@ export class TransactionService {
       targetUserId: tx.buyerId,
       type: 'PAYMENT_VERIFIED',
       title: 'Payment Verified & Escrow Locked',
-      message: `Your deposit of ${tx.amountETB.toLocaleString()} ETB is verified and locked in the EOM escrow vault. Your handover ticket ${tx.purchaseTicket?.ticketId || ''} is ready. Send the ticket screenshot to @mr_ebek or @EXO_SMM.`,
+      message: `Your order payment of ${tx.amountETB.toLocaleString()} ETB has been verified for order ${tx.orderNumber}. Your handover ticket ${tx.purchaseTicket?.ticketId || ''} is ready. Send the ticket screenshot to @mr_ebek or @EXO_SMM.`,
       referenceId: tx.id,
       referenceType: 'transaction'
     });
@@ -418,7 +419,7 @@ export class TransactionService {
     notificationService.dispatch({
       targetUserId: tx.sellerId,
       type: 'PAYMENT_VERIFIED',
-      title: 'Buyer Deposit Secured in Escrow',
+      title: 'Order Payment Verified',
       message: `Buyer funds for "${tx.listingTitle}" are securely held. You may proceed with channel handover and 2FA credentials.`,
       referenceId: tx.id,
       referenceType: 'transaction'
@@ -607,7 +608,7 @@ export class TransactionService {
       targetUserId: tx.sellerId,
       type: 'PAYOUT_PROCESSED',
       title: 'Seller Payout Disbursed!',
-      message: `Escrow funds of ${tx.sellerPayoutETB.toLocaleString()} ETB (75% net proceeds) have been released for "${tx.listingTitle}".`,
+      message: `Seller payout of ${tx.sellerPayoutETB.toLocaleString()} ETB has been processed for "${tx.listingTitle}".`,
       referenceId: tx.id,
       referenceType: 'transaction'
     });
@@ -842,7 +843,7 @@ export class TransactionService {
       tx.payoutStatus = 'PAID';
       tx.completedAt = timestamp;
       // Re-calculate the 75% for seller, 25% for platform just in case
-      const platformFee = Math.round((decision.sellerPayoutAmountETB * PLATFORM_FEE_PERCENTAGE) / 100);
+      const platformFee = Math.round((decision.sellerPayoutAmountETB * platformSettingsService.getCommissionRate()) / 100);
       const netPayout = decision.sellerPayoutAmountETB - platformFee;
       
       tx.payoutDetails = {
