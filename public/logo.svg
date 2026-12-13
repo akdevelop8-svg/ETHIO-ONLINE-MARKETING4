@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-labelledby="title desc">
+<title id="title">BIRQ GEBEYA</title><desc id="desc">Emerald and gold storefront and basket monogram.</desc>
+<defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a1"/><stop offset=".45" stop-color="#f4c84d"/><stop offset="1" stop-color="#d99a1a"/></linearGradient><linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b5b43"/><stop offset="1" stop-color="#092a22"/></linearGradient></defs>
+<circle cx="120" cy="120" r="112" fill="#0b1515" stroke="url(#gold)" stroke-width="5"/>
+<path d="M43 91 57 48Q60 39 70 39H170Q180 39 183 48L197 91Z" fill="url(#green)" stroke="url(#gold)" stroke-width="5" stroke-linejoin="round"/>
+<path d="M50 90h140v14q0 12-12 12t-12-12q0 12-12 12t-12-12q0 12-12 12t-12-12q0 12-12 12t-12-12q0 12-12 12t-12-12q0 12-12 12t-12-12Z" fill="url(#gold)" stroke="#0b5b43" stroke-width="3" stroke-linejoin="round"/>
+<path d="M62 118h116v61q0 9-9 9H71q-9 0-9-9Z" fill="#101c19" stroke="#dca82d" stroke-width="4"/>
+<path d="M89 154h62l-8 25h-46Z" fill="none" stroke="url(#gold)" stroke-width="7" stroke-linejoin="round"/><path d="M93 153v-15h-12M104 164h44M108 175h33" fill="none" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/>
+<circle cx="105" cy="189" r="6" fill="url(#gold)"/><circle cx="143" cy="189" r="6" fill="url(#gold)"/><path d="M77 62h86" stroke="#e9bf4b" stroke-width="4" stroke-linecap="round"/><path d="M120 25v15" stroke="url(#gold)" stroke-width="4" stroke-linecap="round"/><path d="m120 204 13 13-13 13-13-13Z" fill="url(#green)" stroke="url(#gold)" stroke-width="3"/>
+</svg>

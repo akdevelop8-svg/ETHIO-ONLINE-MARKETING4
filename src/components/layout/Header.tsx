@@ -28,7 +28,7 @@ export const Header: React.FC<HeaderProps> = ({
             className={`flex items-center gap-2 px-3 py-2 rounded-xl transition-all duration-300 group/group-btn shadow-lg cursor-pointer ${
               activeTab === 'community'
                 ? 'bg-indigo-600 text-white border border-white/20'
-                : 'bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 hover:bg-indigo-500 hover:text-white shadow-indigo-500/5'
+                : 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 hover:bg-emerald-600 hover:text-white shadow-emerald-500/5'
             }`}
             title="Join Community Group"
           >
@@ -42,14 +42,14 @@ export const Header: React.FC<HeaderProps> = ({
             className="flex items-center gap-3 hover:opacity-95 transition-all cursor-pointer text-left group"
           >
             <div className="relative w-10 h-10 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/20 group-hover:shadow-purple-500/30 transition-all duration-500 border border-white/10 overflow-hidden">
-              <img src="/logo.jpg" alt="ኢትዮ ONLINE MARKET" className="w-full h-full object-cover" />
+              <img src="/logo.svg" alt="BIRQ GEBEYA" className="w-full h-full object-contain p-1" />
             </div>
             <div>
               <h1 className="text-sm sm:text-base font-black text-slate-100 leading-none tracking-tight flex items-center gap-1.5">
                 ኢትዮ ONLINE MARKET
               </h1>
-              <span className="text-[9px] text-indigo-400 font-bold uppercase tracking-[0.2em]">
-                Verified Escrow Node
+              <span className="text-[9px] text-emerald-300 font-bold uppercase tracking-[0.2em]">
+                Official Marketplace
               </span>
             </div>
           </button>
@@ -59,7 +59,7 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="flex items-center gap-2">
           {/* Telegram Channel Link */}
           <a
-            href="https://t.me/ethio_online_market"
+            href="https://t.me/BIRQ_GEBEYA"
             target="_blank"
             rel="noopener noreferrer"
             className="w-8 h-8 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 text-sky-400 flex items-center justify-center transition-colors cursor-pointer"

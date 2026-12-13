@@ -79,7 +79,7 @@ const MainApp: React.FC = () => {
               </div>
               <h3 className="text-base font-bold text-slate-100">Access Restricted</h3>
               <p className="text-xs text-slate-400 leading-relaxed">
-                The Admin Control Center is strictly restricted to authorized Ethio Online Market Escrow Officers and Administrators (@mr_ebek & @EXO_SMM).
+                The BIRQ GEBEYA Admin Control Center is restricted to the configured official administrator.
               </p>
               <Button variant="secondary" size="md" onClick={() => setCurrentTab('marketplace')}>
                 Return to Marketplace
@@ -94,7 +94,7 @@ const MainApp: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#05070A] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-950/40 via-[#05070A] to-[#05070A] text-slate-100 flex flex-col font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+    <div className="min-h-screen bg-[#05070A] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-950/30 via-[#070d10] to-[#070d10] text-slate-100 flex flex-col font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
       {/* Top Header */}
       <Header
         activeTab={currentTab}
@@ -107,7 +107,7 @@ const MainApp: React.FC = () => {
       </main>
 
       {/* Desktop / Global Footer */}
-      <Footer onOpenAdminSupport={() => setIsAdminSupportOpen(true)} />
+      <Footer onNavigate={handleTabChange} onOpenAdminSupport={() => setIsAdminSupportOpen(true)} />
 
       {/* Mobile Bottom Navigation */}
       <BottomNav
@@ -126,7 +126,7 @@ const MainApp: React.FC = () => {
         onClose={() => setIsAdminSupportOpen(false)}
       />
 
-      {/* Quick Buyer Payment Deposit Modal */}
+      {/* Order-linked buyer payment modal */}
       {activePaymentOrder && activePaymentTx && (
         <BuyerPaymentModal
           isOpen={Boolean(activePaymentOrder)}

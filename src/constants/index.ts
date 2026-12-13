@@ -4,9 +4,9 @@
 
 import { Listing, ListingCategory, PlatformType, LanguageOption, PaymentMethodType } from '../types/index.js';
 
-export const APP_NAME = "ኢትዮ Online Market";
-export const APP_SHORT_NAME = "ኢትዮ";
-export const APP_TAGLINE = "Authority Escrow for Ethiopian Social Media";
+export const APP_NAME = "BIRQ GEBEYA";
+export const APP_SHORT_NAME = "BIRQ";
+export const APP_TAGLINE = "Ethiopia’s social media marketplace";
 export const APP_VERSION = "v2.5.1";
 export const PLATFORM_FEE_PERCENTAGE = 25; // 25% platform marketplace fee
 
@@ -82,66 +82,10 @@ export interface PlatformConfig {
 }
 
 export const PLATFORMS: PlatformConfig[] = [
-  {
-    id: 'youtube',
-    name: 'YouTube',
-    color: '#FF0000',
-    bgGradient: 'from-red-600 to-rose-700',
-    badgeBg: 'bg-red-500/15 text-red-400 border-red-500/30',
-    iconName: 'Youtube',
-    metricLabel: 'Subscribers',
-    secondaryMetricLabel: 'Total Views'
-  },
-  {
-    id: 'tiktok',
-    name: 'TikTok',
-    color: '#00F2FE',
-    bgGradient: 'from-slate-950 via-teal-900 to-slate-900',
-    badgeBg: 'bg-teal-500/15 text-teal-300 border-teal-500/30',
-    iconName: 'Music2',
-    metricLabel: 'Followers',
-    secondaryMetricLabel: 'Total Likes'
-  },
-  {
-    id: 'telegram',
-    name: 'Telegram',
-    color: '#229ED9',
-    bgGradient: 'from-sky-500 to-indigo-600',
-    badgeBg: 'bg-sky-500/15 text-sky-400 border-sky-500/30',
-    iconName: 'Send',
-    metricLabel: 'Subscribers',
-    secondaryMetricLabel: 'Average Views'
-  },
-  {
-    id: 'instagram',
-    name: 'Instagram',
-    color: '#E1306C',
-    bgGradient: 'from-pink-600 via-purple-600 to-amber-500',
-    badgeBg: 'bg-pink-500/15 text-pink-400 border-pink-500/30',
-    iconName: 'Instagram',
-    metricLabel: 'Followers',
-    secondaryMetricLabel: 'Average Likes'
-  },
-  {
-    id: 'facebook',
-    name: 'Facebook',
-    color: '#1877F2',
-    bgGradient: 'from-blue-600 to-indigo-700',
-    badgeBg: 'bg-blue-500/15 text-blue-400 border-blue-500/30',
-    iconName: 'Facebook',
-    metricLabel: 'Followers',
-    secondaryMetricLabel: 'Page Likes'
-  },
-  {
-    id: 'x',
-    name: 'X (Twitter)',
-    color: '#E7E9EA',
-    bgGradient: 'from-zinc-800 to-zinc-950',
-    badgeBg: 'bg-zinc-500/15 text-zinc-300 border-zinc-500/30',
-    iconName: 'Twitter',
-    metricLabel: 'Followers',
-    secondaryMetricLabel: 'Monthly Impressions'
-  }
+  { id: 'facebook', name: 'Facebook', color: '#1877F2', bgGradient: 'from-blue-600 to-indigo-700', badgeBg: 'bg-blue-500/15 text-blue-400 border-blue-500/30', iconName: 'Facebook', metricLabel: 'Followers', secondaryMetricLabel: 'Page Likes' },
+  { id: 'telegram', name: 'Telegram', color: '#229ED9', bgGradient: 'from-sky-500 to-indigo-600', badgeBg: 'bg-sky-500/15 text-sky-400 border-sky-500/30', iconName: 'Send', metricLabel: 'Subscribers', secondaryMetricLabel: 'Average Views' },
+  { id: 'tiktok', name: 'TikTok', color: '#00F2FE', bgGradient: 'from-slate-950 via-teal-900 to-slate-900', badgeBg: 'bg-teal-500/15 text-teal-300 border-teal-500/30', iconName: 'Music2', metricLabel: 'Followers', secondaryMetricLabel: 'Total Likes' },
+  { id: 'youtube', name: 'YouTube', color: '#FF0000', bgGradient: 'from-red-600 to-rose-700', badgeBg: 'bg-red-500/15 text-red-400 border-red-500/30', iconName: 'Youtube', metricLabel: 'Subscribers', secondaryMetricLabel: 'Total Views' }
 ];
 
 export const CATEGORIES: ListingCategory[] = [
@@ -209,14 +153,9 @@ export const SUPPORTED_BANKS = [
   }
 ];
 
-export const AUTHORIZED_ADMIN_USERNAMES = [
-  '@mr_ebek',
-  '@EXO_SMM',
-  'mr_ebek',
-  'EXO_SMM'
-] as const;
+export const AUTHORIZED_ADMIN_USERNAMES = ['@BIRQ_GEBEYA', 'birq_gebeya'] as const;
 
-export const OFFICIAL_BOT_USERNAME = '@Ethio_Online_Marketing_Bot';
+export const OFFICIAL_BOT_USERNAME = '@BIRQ_GEBEYA';
 
 export interface OfficialContact {
   id: string;
@@ -231,32 +170,13 @@ export interface OfficialContact {
 
 export const OFFICIAL_EOM_CONTACTS: OfficialContact[] = [
   {
-    id: 'admin_1',
-    name: 'Admin 1',
-    username: '@mr_ebek',
-    role: 'Lead Administrator & Escrow Officer',
-    url: 'https://t.me/mr_ebek',
-    badge: 'LEAD ADMIN',
-    description: 'Direct transaction disputes, identity verification & bank release approvals.'
-  },
-  {
-    id: 'admin_2',
-    name: 'Admin 2',
-    username: '@EXO_SMM',
-    role: 'Operations & Moderation Admin',
-    url: 'https://t.me/EXO_SMM',
-    badge: 'OPERATIONS',
-    description: 'Channel listing review, analytics verification & seller onboarding.'
-  },
-  {
-    id: 'bot_official',
-    name: 'Official EOM Bot',
-    username: '@Ethio_Online_Marketing_Bot',
-    role: 'Automated Escrow & Instant Alerts',
-    url: 'https://t.me/Ethio_Online_Marketing_Bot',
-    badge: 'OFFICIAL BOT',
-    description: 'Instant notification service for escrow locking, transfer status & approvals.',
-    isBot: true
+    id: 'birq_gebeya_admin',
+    name: 'BIRQ GEBEYA',
+    username: '@BIRQ_GEBEYA',
+    role: 'Official Administrator & Escrow Desk',
+    url: 'https://t.me/BIRQ_GEBEYA',
+    badge: 'OFFICIAL ADMIN',
+    description: 'Central contact for listing review, payment verification, order support, and dispute coordination.'
   }
 ];
 
@@ -389,80 +309,6 @@ export const INITIAL_PENDING_LISTINGS: Listing[] = [
     updatedAt: '2026-08-30T18:30:00Z'
   },
   {
-    id: 'demo-seed-mod-002',
-    sellerId: 'usr-seller-05',
-    sellerName: 'Beti Beauty Tips',
-    sellerEmail: 'beti.beauty@gmail.com',
-    sellerPhone: '+251955678901',
-    sellerTelegram: '@beti_beauty',
-    platform: 'instagram',
-    title: 'Addis Glamour & Skincare (35K Followers)',
-    handle: '@addis_glamour',
-    channelUrl: 'https://instagram.com/addis_glamour',
-    category: 'Fashion & Beauty',
-    description: 'Highly targeted female audience in Addis Ababa, Hawassa, and Dire Dawa interested in cosmetics and natural skincare.',
-    followersCount: 35400,
-    averageLikes: 1850,
-    isMonetized: false,
-    priceETB: 28000,
-    priceRating: 'GOOD_PRICE',
-    isNew: true,
-    status: 'PENDING_REVIEW',
-    moderationStatus: 'PENDING_REVIEW',
-    isSeedData: true,
-    isDemo: true,
-    analyticsScreenshotUrl: 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=600&auto=format&fit=crop&q=80',
-    moderationHistory: [
-      {
-        id: 'mod-hist-02',
-        adminId: 'system',
-        adminUsername: 'System',
-        action: 'SUBMITTED',
-        reason: 'Seller submitted listing with Instagram analytics panel screenshot.',
-        timestamp: '2026-08-30T20:10:00Z'
-      }
-    ],
-    createdAt: '2026-08-30T20:10:00Z',
-    updatedAt: '2026-08-30T20:10:00Z'
-  },
-  {
-    id: 'demo-seed-mod-003',
-    sellerId: 'usr-seller-06',
-    sellerName: 'Mulugeta Crypto',
-    sellerEmail: 'mulu.crypto@outlook.com',
-    sellerPhone: '+251966789012',
-    sellerTelegram: '@mulu_crypto',
-    platform: 'x',
-    title: 'Ethio Web3 & Airdrops (18K Followers)',
-    handle: '@ethioweb3_hub',
-    channelUrl: 'https://x.com/ethioweb3_hub',
-    category: 'Crypto & NFT',
-    description: 'X account with active Ethiopian web3 and freelance developer followers. Good engagement on telegram airdrop threads.',
-    followersCount: 18900,
-    isMonetized: false,
-    priceETB: 16000,
-    priceRating: 'HIGH_PRICE',
-    isNew: false,
-    status: 'CHANGES_REQUESTED',
-    moderationStatus: 'CHANGES_REQUESTED',
-    isSeedData: true,
-    isDemo: true,
-    adminNotes: 'Please provide full screen screenshot showing profile edit settings and primary phone link.',
-    rejectionReason: 'Analytics screenshot cuts off handle verification header.',
-    moderationHistory: [
-      {
-        id: 'mod-hist-03',
-        adminId: 'admin_2',
-        adminUsername: '@EXO_SMM',
-        action: 'CHANGES_REQUESTED',
-        reason: 'Analytics screenshot cuts off handle verification header. Please re-upload uncropped proof.',
-        timestamp: '2026-08-29T14:20:00Z'
-      }
-    ],
-    createdAt: '2026-08-29T11:00:00Z',
-    updatedAt: '2026-08-29T14:20:00Z'
-  },
-  {
     id: 'demo-seed-mod-004',
     sellerId: 'usr-seller-07',
     sellerName: 'Fast Promo 251',
@@ -489,7 +335,7 @@ export const INITIAL_PENDING_LISTINGS: Listing[] = [
       {
         id: 'mod-hist-04',
         adminId: 'admin_1',
-        adminUsername: '@mr_ebek',
+        adminUsername: '@BIRQ_GEBEYA',
         action: 'REJECTED',
         reason: 'Detected artificial bot followers violating EOM authentic channel policies. Ownership verification rejected.',
         timestamp: '2026-08-28T09:15:00Z'
@@ -505,37 +351,12 @@ export const SAMPLE_INITIAL_LISTINGS: Listing[] = [
   ...INITIAL_PENDING_LISTINGS
 ];
 
-export const DEMO_ACCOUNTS = [
-  {
-    id: 'customer_abebe',
-    role: 'Customer Account',
-    label: 'Abebe Media (@abebe_media)',
-    email: 'abebe.media@gmail.com',
-    password: 'Password123!',
-    telegram: '@abebe_media'
-  },
-  {
-    id: 'customer_yared',
-    role: 'Customer Account',
-    label: 'Yared Getachew (@yared_g)',
-    email: 'yared.getachew@gmail.com',
-    password: 'Password123!',
-    telegram: '@yared_g'
-  }
-];
-
 export const ESCROW_ADMINS = [
   {
-    name: 'Admin 1 (Lead Escrow Officer)',
-    telegram: '@mr_ebek',
-    role: 'Lead Administrator & Escrow Officer',
-    description: 'Direct transaction disputes, identity verification & bank release approvals.'
-  },
-  {
-    name: 'Admin 2 (Operations & Moderation)',
-    telegram: '@EXO_SMM',
-    role: 'Operations & Moderation Admin',
-    description: 'Channel listing review, analytics verification & seller onboarding.'
+    name: 'BIRQ GEBEYA Administrator',
+    telegram: '@BIRQ_GEBEYA',
+    role: 'Official Administrator & Escrow Officer',
+    description: 'Central support for marketplace operations, payment verification, and order resolution.'
   }
 ];
 
