@@ -33,7 +33,7 @@ export const SellView: React.FC = () => {
         apiClient.get<Transaction[]>('/transactions')
       ]);
       const completed = userTransactions.filter((t) => t.sellerId === user.id && t.status === 'COMPLETED');
-      const locked = userTransactions.filter((t) => t.sellerId === user.id && (t.status === 'PAYMENT_VERIFIED' || t.status === 'PAYMENT_SUBMITTED'));
+      const locked = userTransactions.filter((t) => t.sellerId === user.id && ((t.status === 'PAYMENT_VERIFIED' || t.status === 'PAYMENT_SUBMITTED') || (t.status === 'COMPLETED' && t.payoutStatus !== 'PAID')));
       setListings(userListings);
       setAnalytics({
         availableBalanceETB: Number(user.walletBalanceETB || 0),
