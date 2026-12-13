@@ -33,7 +33,7 @@ export const OFFICIAL_ESCROW_ACCOUNTS: Record<PaymentMethodType, EscrowAccountDe
       'Open your Telebirr App on your mobile phone',
       'Select "Send Money" or "Pay via Telebirr"',
       'Enter BIRQ GEBEYA Escrow Phone: 0975199311 (Receiver: Bereket)',
-      'Transfer the exact escrow deposit amount',
+      'Transfer the exact amount shown for this order',
       'Copy the Telebirr Transaction ID (e.g., TB2026889921) and paste below'
     ],
     referenceExample: 'TB8934201948'
@@ -46,7 +46,7 @@ export const OFFICIAL_ESCROW_ACCOUNTS: Record<PaymentMethodType, EscrowAccountDe
     accountName: 'Bereket',
     logoText: 'CBE',
     instructions: [
-      'Transfer via CBE Mobile Banking (CBE Mobile App / *889#) or Branch Deposit',
+      'Transfer the order amount via CBE Mobile Banking (CBE Mobile App / *889#) or an authorized bank channel',
       'Account Number: 1000545036747 (Receiver: Bereket)',
       'Put Order Number in the reason/remark field',
       'Enter the FT Reference code (e.g. FT260812345678) below'
@@ -61,7 +61,7 @@ export const OFFICIAL_ESCROW_ACCOUNTS: Record<PaymentMethodType, EscrowAccountDe
     accountName: 'Bereket Nigusse',
     logoText: 'BOA',
     instructions: [
-      'Transfer via BoA Mobile Banking App or Branch Deposit',
+      'Transfer the order amount via BoA Mobile Banking App or an authorized bank channel',
       'Account Number: 189429266 (Receiver: Bereket Nigusse)',
       'Include the Order Number in the transfer remarks/reference',
       'Enter your BoA Transaction Reference Code below'
@@ -130,7 +130,7 @@ export const SUPPORTED_BANKS = [
   {
     id: 'dashen',
     name: 'Dashen Bank / Amole',
-    subtitle: 'Tap to deposit',
+    subtitle: 'Order payment',
     logoText: 'DASHEN'
   },
   {
@@ -148,7 +148,7 @@ export const SUPPORTED_BANKS = [
   {
     id: 'telebirr',
     name: 'Telebirr',
-    subtitle: 'Instant mobile transfer',
+    subtitle: 'Direct order transfer',
     logoText: 'TELEBIRR'
   }
 ];
