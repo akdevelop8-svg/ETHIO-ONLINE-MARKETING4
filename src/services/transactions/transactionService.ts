@@ -885,36 +885,33 @@ export class TransactionService {
     } else if (decision.outcome === 'RELEASE_ESCROW_SELLER') {
       tx.status = 'COMPLETED';
       tx.escrowStatus = 'RELEASED';
-      tx.payoutStatus = 'PAID';
+      tx.payoutStatus = 'PROCESSING';
       tx.completedAt = timestamp;
       // Recalculate commission and seller payout from the configured rate
       const platformFee = Math.round((decision.sellerPayoutAmountETB * platformSettingsService.getCommissionRate()) / 100);
       const netPayout = decision.sellerPayoutAmountETB - platformFee;
+      tx.sellerPayoutETB = netPayout;
       
       tx.payoutDetails = {
         accountBank: 'Seller Designated Account',
         accountNumber: tx.sellerPhone || 'On File',
         accountHolder: tx.sellerName,
-        payoutAmountETB: netPayout,
-        processedAt: timestamp,
-        processedByAdmin: admin.fullName || '@mr_ebek',
-        payoutReference: `EMNET-ARB-${Math.floor(100000 + Math.random() * 900000)}`
+        payoutAmountETB: netPayout
       };
     } else if (decision.outcome === 'SPLIT_SETTLEMENT') {
       tx.status = 'COMPLETED';
       tx.escrowStatus = 'RELEASED';
+      tx.payoutStatus = 'PROCESSING';
       
       const platformFee = Math.round((decision.sellerPayoutAmountETB * platformSettingsService.getCommissionRate()) / 100);
       const netPayout = decision.sellerPayoutAmountETB - platformFee;
+      tx.sellerPayoutETB = netPayout;
 
       tx.payoutDetails = {
         accountBank: 'Seller Designated Account',
         accountNumber: tx.sellerPhone || 'On File',
         accountHolder: tx.sellerName,
-        payoutAmountETB: netPayout,
-        processedAt: timestamp,
-        processedByAdmin: admin.fullName || '@mr_ebek',
-        payoutReference: `EMNET-SPLIT-${Math.floor(100000 + Math.random() * 900000)}`
+        payoutAmountETB: netPayout
       };
       
       tx.refundDetails = {
