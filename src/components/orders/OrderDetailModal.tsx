@@ -70,9 +70,9 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
     setIsConfirmingCompletion(true);
     try {
       const updated = await apiClient.post<Order>(`/orders/${order.id}/complete`, {
-        notes: 'Buyer confirmed full receipt of channel credentials and 2FA ownership.'
+        notes: 'Buyer confirmed receipt and control through the approved ownership-transfer process.'
       });
-      showToast('Order marked completed! Escrow released to seller.', 'success');
+      showToast('Order marked complete. Seller payout is ready for its configured processing step.', 'success');
       onOrderUpdated(updated);
       onClose();
     } catch (err: any) {
@@ -110,7 +110,7 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
       <div className="space-y-4 text-left">
         {error && <Alert variant="error" title="Action Error" message={error} />}
 
-        {/* Escrow Status Card */}
+        {/* Order Status Card */}
         <div className="p-4 rounded-xl bg-[#141B26] border border-slate-800 space-y-3">
           <div className="flex items-center justify-between">
             <div>
@@ -126,7 +126,7 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
               <span className="font-semibold text-slate-200 truncate block">{order.listingTitle}</span>
             </div>
             <div className="text-right">
-              <span className="text-slate-400 block text-[10px] uppercase">Escrow Total</span>
+              <span className="text-slate-400 block text-[10px] uppercase">Order Total</span>
               <span className="font-mono font-black text-amber-400 text-sm">
                 {order.amountETB.toLocaleString()} ETB
               </span>
@@ -137,18 +137,18 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
         {/* Financial Breakdown (25% Commission / 75% Seller Payout) */}
         <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2 text-xs">
           <span className="text-[10px] font-bold text-amber-400 uppercase tracking-wider block">
-            Escrow Financial Breakdown (Authoritative 25% / 75%)
+            Order Financial Breakdown
           </span>
           <div className="flex items-center justify-between text-slate-400">
             <span>Listing Price (100%):</span>
             <span className="font-mono text-slate-200">{order.amountETB.toLocaleString()} ETB</span>
           </div>
           <div className="flex items-center justify-between text-slate-400">
-            <span>EOM Platform Escrow Commission (25%):</span>
+            <span>EMNET Commission:</span>
             <span className="font-mono text-slate-300">{order.platformFeeETB.toLocaleString()} ETB</span>
           </div>
           <div className="flex items-center justify-between text-emerald-400 font-semibold pt-1 border-t border-slate-800/80">
-            <span>Net Seller Payout (75%):</span>
+            <span>Seller Payout:</span>
             <span className="font-mono">{order.sellerPayoutETB.toLocaleString()} ETB</span>
           </div>
         </div>
@@ -165,7 +165,7 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
             <span className="text-slate-400">
               {order.transferDetails?.step === 'COMPLETED'
                 ? 'Channel handed over & confirmed.'
-                : 'Escrow admins verifying deposit & 2FA transfer.'}
+                : 'Payment reviewers are checking the submitted order evidence and handover status.'}
             </span>
           </div>
           {order.adminNotes && (
@@ -199,7 +199,7 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
                 <span>Order Frozen in Active Dispute</span>
               </div>
               <p className="text-[11px] text-slate-300">
-                Escrow payout is locked. EOM Arbitrators are actively mediating this case. Both buyer and seller must participate in the mediation chat room.
+                Payout processing is paused while the support team reviews this dispute. Both parties can use the mediation chat room to provide relevant order information.
               </p>
               {order.disputeReason && (
                 <p className="text-[11px] text-rose-200/90 italic bg-black/40 p-2 rounded-lg">
@@ -230,7 +230,7 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
                 onClick={() => onOpenPaymentModal(order, transaction)}
                 leftIcon={<CreditCard className="w-4 h-4" />}
               >
-                Deposit / Submit Payment Reference
+                Pay Order / Submit Payment Reference
               </Button>
 
               <Button
@@ -241,7 +241,7 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
                 onClick={handleConfirmCompletion}
                 leftIcon={<CheckCircle2 className="w-4 h-4" />}
               >
-                I Received Channel Ownership (Release Escrow)
+                Confirm Receipt
               </Button>
 
               <div className="flex items-center gap-2">
