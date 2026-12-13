@@ -197,3 +197,17 @@ CREATE TABLE IF NOT EXISTS community_messages (
 );
 
 CREATE INDEX IF NOT EXISTS idx_community_messages_created_at ON community_messages(created_at);
+
+-- 11. Server-side-only access for marketplace records.
+-- The application connects through the trusted PostgreSQL backend; browser Data API roles
+-- receive no row policies and therefore cannot read or modify these tables directly.
+ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.listings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.transactions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.disputes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.audit_logs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.notifications ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.users_secrets ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.backend_storage ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.community_messages ENABLE ROW LEVEL SECURITY;
