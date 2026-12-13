@@ -27,7 +27,7 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={() => onSelectTab('community')}
             className={`flex items-center gap-2 px-3 py-2 rounded-xl transition-all duration-300 group/group-btn shadow-lg cursor-pointer ${
               activeTab === 'community'
-                ? 'bg-indigo-600 text-white border border-white/20'
+                ? 'bg-emerald-600 text-white border border-white/20'
                 : 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 hover:bg-emerald-600 hover:text-white shadow-emerald-500/5'
             }`}
             title="Join Community Group"
@@ -41,12 +41,12 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={() => onSelectTab('marketplace')}
             className="flex items-center gap-3 hover:opacity-95 transition-all cursor-pointer text-left group"
           >
-            <div className="relative w-10 h-10 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/20 group-hover:shadow-purple-500/30 transition-all duration-500 border border-white/10 overflow-hidden">
+            <div className="relative w-10 h-10 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-500/15 group-hover:shadow-amber-500/20 transition-all duration-500 border border-white/10 overflow-hidden">
               <img src="/logo.svg" alt="BIRQ GEBEYA" className="w-full h-full object-contain p-1" />
             </div>
             <div>
               <h1 className="text-sm sm:text-base font-black text-slate-100 leading-none tracking-tight flex items-center gap-1.5">
-                ኢትዮ ONLINE MARKET
+                BIRQ GEBEYA
               </h1>
               <span className="text-[9px] text-emerald-300 font-bold uppercase tracking-[0.2em]">
                 Official Marketplace
@@ -63,7 +63,7 @@ export const Header: React.FC<HeaderProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             className="w-8 h-8 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 text-sky-400 flex items-center justify-center transition-colors cursor-pointer"
-            title="Telegram Community"
+            title="BIRQ GEBEYA Telegram"
           >
             <Send className="w-4 h-4 -rotate-12" />
           </a>

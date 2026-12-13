@@ -1,5 +1,5 @@
 /**
- * EOM Constants & Configuration Data
+ * BIRQ GEBEYA Constants & Configuration Data
  */
 
 import { Listing, ListingCategory, PlatformType, LanguageOption, PaymentMethodType } from '../types/index.js';
@@ -32,7 +32,7 @@ export const OFFICIAL_ESCROW_ACCOUNTS: Record<PaymentMethodType, EscrowAccountDe
     instructions: [
       'Open your Telebirr App on your mobile phone',
       'Select "Send Money" or "Pay via Telebirr"',
-      'Enter EOM Escrow Phone: 0975199311 (Receiver: Bereket)',
+      'Enter BIRQ GEBEYA Escrow Phone: 0975199311 (Receiver: Bereket)',
       'Transfer the exact escrow deposit amount',
       'Copy the Telebirr Transaction ID (e.g., TB2026889921) and paste below'
     ],
@@ -330,7 +330,7 @@ export const INITIAL_PENDING_LISTINGS: Listing[] = [
     moderationStatus: 'REJECTED',
     isSeedData: true,
     isDemo: true,
-    rejectionReason: 'Detected artificial bot followers violating EOM authentic channel policies.',
+    rejectionReason: 'Detected artificial bot followers violating BIRQ GEBEYA channel policies.',
     moderationHistory: [
       {
         id: 'mod-hist-04',

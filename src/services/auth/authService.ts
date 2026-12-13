@@ -94,7 +94,7 @@ class AuthService {
       // The single admin is re-created from private BIRQ_ADMIN_* server variables.
       let removedAdminCredentials = false;
       for (const [userId, credential] of this.memoryCredentials.entries()) {
-        if (credential.user.authRole === 'admin' || credential.user.role === 'ADMIN') {
+        if ((credential.user.authRole === 'admin' || credential.user.role === 'ADMIN') && !(userId === 'usr-birq-gebeya-admin' && Boolean(process.env.BIRQ_ADMIN_PASSWORD))) {
           this.memoryCredentials.delete(userId);
           removedAdminCredentials = true;
         }
@@ -715,8 +715,8 @@ class AuthService {
       if (!rawUsername) {
         throw new Error('Username is required.');
       }
-      if (rawUsername === 'mr_ebek' || rawUsername === 'exo_smm') {
-        throw new Error('This username is reserved by EOM system administration.');
+      if (rawUsername === 'birq_gebeya') {
+        throw new Error('This username is reserved for BIRQ GEBEYA administration.');
       }
       const normalizedUsername = `@${rawUsername}`;
       for (const [id, otherCred] of this.memoryCredentials.entries()) {
@@ -752,9 +752,7 @@ class AuthService {
 
   /**
    * 7. ADMIN AUTHORIZATION GATEKEEPER
-   * Strictly restricts administrative control to the TWO authorized EOM administrators:
-   * - Admin 1: @mr_ebek
-   * - Admin 2: @EXO_SMM
+   * Restricts administrative control to the single server-configured BIRQ GEBEYA administrator.
    */
   public checkAdminAccess(user: User | null): { isAuthorized: boolean; granted: boolean; reason?: 'GUEST_DENIED' | 'FORBIDDEN' | 'INACTIVE' } {
     if (!user) {
@@ -766,18 +764,11 @@ class AuthService {
 
     const rawUsername = (user.username || '').toLowerCase().replace(/^@/, '');
     const rawEmail = (user.email || '').toLowerCase();
-    const isAuthorizedAdminIdentity = 
-      rawUsername === 'mr_ebek' || 
-      rawUsername === 'exo_smm' || 
-      rawEmail === 'mr_ebek@eom.et' || 
-      rawEmail === 'exo_smm@eom.et' || 
-      rawEmail === 'mr_ebek@ethioonline.market' || 
-      rawEmail === 'exo_smm@ethioonline.market' || 
-      user.id === 'usr-admin-01' || 
-      user.id === 'usr-admin-02' || 
-      user.id === 'admin-ebek-id' || 
-      user.id === 'admin-exo-id' || 
-      user.id === 'admin-system-bot';
+    const isAuthorizedAdminIdentity =
+      user.id === 'usr-birq-gebeya-admin' &&
+      rawUsername === (process.env.BIRQ_ADMIN_USERNAME || '@BIRQ_GEBEYA').toLowerCase().replace(/^@/, '') ||
+      user.id === 'usr-birq-gebeya-admin' &&
+      rawEmail === (process.env.BIRQ_ADMIN_EMAIL || 'admin@birqgebeya.local').toLowerCase()
 
     const hasAdminRole = user.authRole === 'admin' || user.role === 'ADMIN';
 

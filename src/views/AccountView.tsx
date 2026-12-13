@@ -123,7 +123,7 @@ export const AccountView: React.FC<AccountViewProps> = ({
             </div>
             <div>
               <h3 className="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
-                <span>{user.fullName || user.username || 'EOM User'}</span>
+                <span>{user.fullName || user.username || 'BIRQ GEBEYA User'}</span>
                 {user.isVerified && (
                   <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
                     Verified
