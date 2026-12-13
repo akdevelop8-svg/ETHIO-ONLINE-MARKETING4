@@ -71,7 +71,7 @@ export const AccountView: React.FC<AccountViewProps> = ({
         </div>
         <h3 className="text-base font-bold text-slate-100">Sign In to Your Account</h3>
         <p className="text-xs text-slate-400">
-          Manage your contact credentials, Telegram escrow handle, and payout settings.
+          Manage your profile details, notifications, support contact, and payout information.
         </p>
         <Button
           variant="primary"
@@ -254,10 +254,10 @@ export const AccountView: React.FC<AccountViewProps> = ({
       {/* Official Admin Escrow Contact */}
       <div className="p-5 rounded-2xl bg-[#121824] border border-slate-800/80 space-y-3">
         <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-          Official Escrow Administrators
+          Operations Support
         </h4>
         <p className="text-xs text-slate-300 leading-relaxed">
-          For transaction verification, 2FA credential transfers, or dispute mediation, connect directly with our verified lead admins:
+          For payment review, listing questions, or order support, contact the operations team:
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
@@ -287,7 +287,7 @@ export const AccountView: React.FC<AccountViewProps> = ({
           onClick={onOpenAdminSupport}
           leftIcon={<HelpCircle className="w-3.5 h-3.5" />}
         >
-          View Bank Accounts & Payment Channels
+          Payment & Support Details
         </Button>
       </div>
 
