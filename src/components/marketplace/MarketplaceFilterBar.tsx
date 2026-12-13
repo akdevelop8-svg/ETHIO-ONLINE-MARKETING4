@@ -12,10 +12,8 @@ export interface MarketplaceFilterBarProps {
 const PLATFORM_NAV_ITEMS: { id: PlatformType; name: string }[] = [
   { id: 'telegram', name: 'Telegram' },
   { id: 'youtube', name: 'YouTube' },
-  { id: 'instagram', name: 'Instagram' },
   { id: 'tiktok', name: 'TikTok' },
-  { id: 'facebook', name: 'Facebook' },
-  { id: 'x', name: 'X' }
+  { id: 'facebook', name: 'Facebook' }
 ];
 
 export const MarketplaceFilterBar: React.FC<MarketplaceFilterBarProps> = ({
