@@ -4,11 +4,11 @@
 
 import { Listing, ListingCategory, PlatformType, LanguageOption, PaymentMethodType } from '../types/index.js';
 
-export const APP_NAME = "ኢትዮ Online Market";
-export const APP_SHORT_NAME = "ኢትዮ";
-export const APP_TAGLINE = "Authority Escrow for Ethiopian Social Media";
+export const APP_NAME = "EMNET EXCHANGE";
+export const APP_SHORT_NAME = "EMNET";
+export const APP_TAGLINE = "THE SOCIAL EXCHANGE";
 export const APP_VERSION = "v2.5.1";
-export const PLATFORM_FEE_PERCENTAGE = 25; // 25% platform marketplace fee
+export const PLATFORM_FEE_PERCENTAGE = 5; // Default rate; administrators can change it from the Admin Portal.
 
 export interface EscrowAccountDetail {
   id: PaymentMethodType;
@@ -113,16 +113,6 @@ export const PLATFORMS: PlatformConfig[] = [
     secondaryMetricLabel: 'Average Views'
   },
   {
-    id: 'instagram',
-    name: 'Instagram',
-    color: '#E1306C',
-    bgGradient: 'from-pink-600 via-purple-600 to-amber-500',
-    badgeBg: 'bg-pink-500/15 text-pink-400 border-pink-500/30',
-    iconName: 'Instagram',
-    metricLabel: 'Followers',
-    secondaryMetricLabel: 'Average Likes'
-  },
-  {
     id: 'facebook',
     name: 'Facebook',
     color: '#1877F2',
@@ -131,16 +121,6 @@ export const PLATFORMS: PlatformConfig[] = [
     iconName: 'Facebook',
     metricLabel: 'Followers',
     secondaryMetricLabel: 'Page Likes'
-  },
-  {
-    id: 'x',
-    name: 'X (Twitter)',
-    color: '#E7E9EA',
-    bgGradient: 'from-zinc-800 to-zinc-950',
-    badgeBg: 'bg-zinc-500/15 text-zinc-300 border-zinc-500/30',
-    iconName: 'Twitter',
-    metricLabel: 'Followers',
-    secondaryMetricLabel: 'Monthly Impressions'
   }
 ];
 
@@ -186,7 +166,7 @@ export const SUPPORTED_BANKS = [
   {
     id: 'dashen',
     name: 'Dashen Bank / Amole',
-    subtitle: 'Tap to deposit',
+    subtitle: 'Bank transfer details',
     logoText: 'DASHEN'
   },
   {
@@ -545,21 +525,21 @@ export const PAYMENT_METHODS_DATA = [
   {
     id: 'TELEBIRR',
     name: 'Telebirr',
-    description: 'Ethio Telecom Instant Mobile Deposit',
+    description: 'Direct order payment via Telebirr',
     accountNumber: '0975199311',
     accountName: 'Bereket'
   },
   {
     id: 'COMMERCIAL_BANK_OF_ETHIOPIA',
     name: 'Commercial Bank of Ethiopia (CBE)',
-    description: 'CBE Mobile Banking & Branch Deposit',
+    description: 'Direct order payment via CBE',
     accountNumber: '1000545036747',
     accountName: 'Bereket'
   },
   {
     id: 'BANK_OF_ABYSSINIA',
     name: 'Bank of Abyssinia',
-    description: 'BoA Mobile Banking & Branch Deposit',
+    description: 'Direct order payment via Bank of Abyssinia',
     accountNumber: '189429266',
     accountName: 'Bereket Nigusse'
   }
