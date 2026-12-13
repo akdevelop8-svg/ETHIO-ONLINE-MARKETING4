@@ -38,7 +38,8 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onOrderCreated
   const loadMarketplace = async () => {
     try {
       const list = await apiClient.get<Listing[]>('/listings');
-      let filtered = list;
+      const supportedListings = list.filter((item) => ['facebook', 'telegram', 'tiktok', 'youtube'].includes(item.platform));
+      let filtered = supportedListings;
       if (filters.platform && filters.platform !== 'all') filtered = filtered.filter((item) => item.platform === filters.platform);
       if (filters.category && filters.category !== 'all' && filters.category !== 'All') filtered = filtered.filter((item) => item.category === filters.category);
       if (filters.searchKeyword?.trim()) {
@@ -50,7 +51,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onOrderCreated
       else if (filters.sortBy === 'newest') filtered = [...filtered].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
       else if (filters.sortBy === 'followers_desc') filtered = [...filtered].sort((a, b) => b.followersCount - a.followersCount);
       setListings(filtered);
-      setCategories(Array.from(new Set(list.map((item) => item.category).filter(Boolean))));
+      setCategories(Array.from(new Set(supportedListings.map((item) => item.category).filter(Boolean))));
       if (user) setFavorites(buyerService.getFavoriteListingIds(user.id));
       else setFavorites([]);
     } catch (err) {
