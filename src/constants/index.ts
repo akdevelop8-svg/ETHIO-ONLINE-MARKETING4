@@ -4,11 +4,11 @@
 
 import { Listing, ListingCategory, PlatformType, LanguageOption, PaymentMethodType } from '../types/index.js';
 
-export const APP_NAME = "ኢትዮ Online Market";
-export const APP_SHORT_NAME = "ኢትዮ";
-export const APP_TAGLINE = "Authority Escrow for Ethiopian Social Media";
+export const APP_NAME = "EMNET EXCHANGE";
+export const APP_SHORT_NAME = "EMNET";
+export const APP_TAGLINE = "THE SOCIAL EXCHANGE";
 export const APP_VERSION = "v2.5.1";
-export const PLATFORM_FEE_PERCENTAGE = 25; // 25% platform marketplace fee
+export const PLATFORM_FEE_PERCENTAGE = 5; // Default rate; administrators can change it from the Admin Portal.
 
 export interface EscrowAccountDetail {
   id: PaymentMethodType;
@@ -32,8 +32,8 @@ export const OFFICIAL_ESCROW_ACCOUNTS: Record<PaymentMethodType, EscrowAccountDe
     instructions: [
       'Open your Telebirr App on your mobile phone',
       'Select "Send Money" or "Pay via Telebirr"',
-      'Enter EOM Escrow Phone: 0975199311 (Receiver: Bereket)',
-      'Transfer the exact escrow deposit amount',
+      'Send the exact order amount to the EMNET EXCHANGE Telebirr business account shown on this order.',
+      'Pay the exact amount shown for this order.',
       'Copy the Telebirr Transaction ID (e.g., TB2026889921) and paste below'
     ],
     referenceExample: 'TB8934201948'
@@ -46,7 +46,7 @@ export const OFFICIAL_ESCROW_ACCOUNTS: Record<PaymentMethodType, EscrowAccountDe
     accountName: 'Bereket',
     logoText: 'CBE',
     instructions: [
-      'Transfer via CBE Mobile Banking (CBE Mobile App / *889#) or Branch Deposit',
+      'Pay by direct CBE Mobile Banking transfer or bank transfer.',
       'Account Number: 1000545036747 (Receiver: Bereket)',
       'Put Order Number in the reason/remark field',
       'Enter the FT Reference code (e.g. FT260812345678) below'
@@ -61,7 +61,7 @@ export const OFFICIAL_ESCROW_ACCOUNTS: Record<PaymentMethodType, EscrowAccountDe
     accountName: 'Bereket Nigusse',
     logoText: 'BOA',
     instructions: [
-      'Transfer via BoA Mobile Banking App or Branch Deposit',
+      'Pay by direct Bank of Abyssinia mobile or bank transfer.',
       'Account Number: 189429266 (Receiver: Bereket Nigusse)',
       'Include the Order Number in the transfer remarks/reference',
       'Enter your BoA Transaction Reference Code below'
@@ -113,16 +113,6 @@ export const PLATFORMS: PlatformConfig[] = [
     secondaryMetricLabel: 'Average Views'
   },
   {
-    id: 'instagram',
-    name: 'Instagram',
-    color: '#E1306C',
-    bgGradient: 'from-pink-600 via-purple-600 to-amber-500',
-    badgeBg: 'bg-pink-500/15 text-pink-400 border-pink-500/30',
-    iconName: 'Instagram',
-    metricLabel: 'Followers',
-    secondaryMetricLabel: 'Average Likes'
-  },
-  {
     id: 'facebook',
     name: 'Facebook',
     color: '#1877F2',
@@ -131,16 +121,6 @@ export const PLATFORMS: PlatformConfig[] = [
     iconName: 'Facebook',
     metricLabel: 'Followers',
     secondaryMetricLabel: 'Page Likes'
-  },
-  {
-    id: 'x',
-    name: 'X (Twitter)',
-    color: '#E7E9EA',
-    bgGradient: 'from-zinc-800 to-zinc-950',
-    badgeBg: 'bg-zinc-500/15 text-zinc-300 border-zinc-500/30',
-    iconName: 'Twitter',
-    metricLabel: 'Followers',
-    secondaryMetricLabel: 'Monthly Impressions'
   }
 ];
 
@@ -186,7 +166,7 @@ export const SUPPORTED_BANKS = [
   {
     id: 'dashen',
     name: 'Dashen Bank / Amole',
-    subtitle: 'Tap to deposit',
+    subtitle: 'Bank transfer details',
     logoText: 'DASHEN'
   },
   {
@@ -198,7 +178,7 @@ export const SUPPORTED_BANKS = [
   {
     id: 'awash',
     name: 'Awash Bank',
-    subtitle: 'Tap to deposit',
+    subtitle: 'Payment channel details',
     logoText: 'AWASH'
   },
   {
@@ -234,10 +214,10 @@ export const OFFICIAL_EOM_CONTACTS: OfficialContact[] = [
     id: 'admin_1',
     name: 'Admin 1',
     username: '@mr_ebek',
-    role: 'Lead Administrator & Escrow Officer',
+    role: 'Operations Administrator',
     url: 'https://t.me/mr_ebek',
     badge: 'LEAD ADMIN',
-    description: 'Direct transaction disputes, identity verification & bank release approvals.'
+    description: 'Order payment review, transaction support, and dispute assistance.'
   },
   {
     id: 'admin_2',
@@ -246,16 +226,16 @@ export const OFFICIAL_EOM_CONTACTS: OfficialContact[] = [
     role: 'Operations & Moderation Admin',
     url: 'https://t.me/EXO_SMM',
     badge: 'OPERATIONS',
-    description: 'Channel listing review, analytics verification & seller onboarding.'
+    description: 'Listing review, analytics checks, and seller onboarding.'
   },
   {
     id: 'bot_official',
-    name: 'Official EOM Bot',
+    name: 'EMNET EXCHANGE Bot',
     username: '@Ethio_Online_Marketing_Bot',
-    role: 'Automated Escrow & Instant Alerts',
+    role: 'Automated Order Updates',
     url: 'https://t.me/Ethio_Online_Marketing_Bot',
     badge: 'OFFICIAL BOT',
-    description: 'Instant notification service for escrow locking, transfer status & approvals.',
+    description: 'Instant notification service for order, payment-review, and listing updates.',
     isBot: true
   }
 ];
@@ -484,14 +464,14 @@ export const INITIAL_PENDING_LISTINGS: Listing[] = [
     moderationStatus: 'REJECTED',
     isSeedData: true,
     isDemo: true,
-    rejectionReason: 'Detected artificial bot followers violating EOM authentic channel policies.',
+    rejectionReason: 'Detected artificial bot followers violating EMNET listing review standards.',
     moderationHistory: [
       {
         id: 'mod-hist-04',
         adminId: 'admin_1',
         adminUsername: '@mr_ebek',
         action: 'REJECTED',
-        reason: 'Detected artificial bot followers violating EOM authentic channel policies. Ownership verification rejected.',
+        reason: 'Detected artificial bot followers violating EMNET listing review standards. Ownership verification rejected.',
         timestamp: '2026-08-28T09:15:00Z'
       }
     ],
@@ -526,9 +506,9 @@ export const DEMO_ACCOUNTS = [
 
 export const ESCROW_ADMINS = [
   {
-    name: 'Admin 1 (Lead Escrow Officer)',
+    name: 'Admin 1 (Lead Operations)',
     telegram: '@mr_ebek',
-    role: 'Lead Administrator & Escrow Officer',
+    role: 'Lead Operations Administrator',
     description: 'Direct transaction disputes, identity verification & bank release approvals.'
   },
   {
@@ -545,21 +525,21 @@ export const PAYMENT_METHODS_DATA = [
   {
     id: 'TELEBIRR',
     name: 'Telebirr',
-    description: 'Ethio Telecom Instant Mobile Deposit',
+    description: 'Direct order payment via Telebirr',
     accountNumber: '0975199311',
     accountName: 'Bereket'
   },
   {
     id: 'COMMERCIAL_BANK_OF_ETHIOPIA',
     name: 'Commercial Bank of Ethiopia (CBE)',
-    description: 'CBE Mobile Banking & Branch Deposit',
+    description: 'Direct order payment via CBE',
     accountNumber: '1000545036747',
     accountName: 'Bereket'
   },
   {
     id: 'BANK_OF_ABYSSINIA',
     name: 'Bank of Abyssinia',
-    description: 'BoA Mobile Banking & Branch Deposit',
+    description: 'Direct order payment via Bank of Abyssinia',
     accountNumber: '189429266',
     accountName: 'Bereket Nigusse'
   }

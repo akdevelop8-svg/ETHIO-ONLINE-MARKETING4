@@ -71,7 +71,7 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
               filter === 'PROCESSING' ? 'bg-amber-500 text-slate-950' : 'bg-[#141B26] text-slate-300 border border-slate-800'
             }`}
           >
-            In Escrow ({orders.filter((o) => o.status === 'PROCESSING').length})
+            In Progress ({orders.filter((o) => o.status === 'PROCESSING').length})
           </button>
           <button
             onClick={() => setFilter('DISPUTED')}
@@ -122,7 +122,7 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
       {filtered.length === 0 ? (
         <EmptyState
           title="No orders found"
-          description="There are no escrow orders matching this status queue."
+          description="There are no orders matching this status queue."
         />
       ) : (
         <div className="space-y-3">
@@ -154,11 +154,11 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
                   <span className="font-semibold text-slate-200">{o.sellerName}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-500 block">Platform Fee (25%)</span>
+                  <span className="text-[10px] text-slate-500 block">EMNET Fee</span>
                   <span className="font-mono text-purple-400">{o.platformFeeETB.toLocaleString()} ETB</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-500 block">Seller Net (75%)</span>
+                  <span className="text-[10px] text-slate-500 block">Seller Payout</span>
                   <span className="font-mono text-emerald-400">{o.sellerPayoutETB.toLocaleString()} ETB</span>
                 </div>
               </div>
@@ -173,7 +173,7 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
               {/* Admin Actions */}
               <div className="pt-2 border-t border-slate-800 flex items-center justify-between gap-2 flex-wrap text-xs">
                 <span className="text-slate-400">
-                  Escrow Vault: <strong className="text-amber-400">{o.escrowStatus}</strong>
+                  Order Payment Status: <strong className="text-amber-400">{o.status}</strong>
                 </span>
 
                 <div className="flex items-center gap-2">
@@ -184,7 +184,7 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
                       onClick={() => handleUpdateStatus(o.id, 'SUCCESS')}
                       leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}
                     >
-                      Release & Disburse
+                      Confirm Handover & Queue Payout
                     </Button>
                   )}
 

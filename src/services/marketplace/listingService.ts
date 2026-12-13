@@ -21,6 +21,7 @@ import { notificationService } from '../notifications/notificationService.js';
 import { listingRepository, ListingRepository } from '../persistence/index.js';
 
 const STORAGE_LISTINGS_KEY = 'eom_listings_vault_v2';
+const SUPPORTED_PLATFORM_IDS: Listing['platform'][] = ['facebook', 'telegram', 'tiktok', 'youtube'];
 
 class ListingService {
   private repo: ListingRepository;
@@ -84,7 +85,8 @@ class ListingService {
       // ACTIVE -> ON_PROGRESS -> SOLD. Only ACTIVE listings are buyable.
       const isMarketplaceStatus = ['ACTIVE', 'ON_PROGRESS', 'SOLD'].includes(item.status);
       const isDemo = item.isSeedData === true || item.isDemo === true || item.id.startsWith('demo-') || item.id.startsWith('list-seed') || item.id.startsWith('list-mod');
-      return isApproved && isMarketplaceStatus && !isDemo;
+      const isSupportedPlatform = SUPPORTED_PLATFORM_IDS.includes(item.platform);
+      return isApproved && isMarketplaceStatus && !isDemo && isSupportedPlatform;
     });
 
     if (!filters) return results;
@@ -583,7 +585,10 @@ class ListingService {
     }
   ): Listing {
     this.init();
-    
+
+    if (!SUPPORTED_PLATFORM_IDS.includes(data.platform)) {
+      throw new Error('Only Facebook, Telegram, TikTok, and YouTube listings are currently supported.');
+    }
     if (!data.title || !data.title.trim()) throw new Error('Listing title is required.');
     if (!data.handle || !data.handle.trim()) throw new Error('Channel/Account handle is required.');
     if (!data.channelUrl || !data.channelUrl.trim()) throw new Error('Channel URL is required.');

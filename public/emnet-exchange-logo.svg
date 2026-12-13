@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 132" role="img" aria-labelledby="title">
+  <title id="title">EMNET EXCHANGE — THE SOCIAL EXCHANGE</title>
+  <defs><linearGradient id="word" x1="160" y1="16" x2="520" y2="104" gradientUnits="userSpaceOnUse"><stop stop-color="#f8fafc"/><stop offset="1" stop-color="#c4b5fd"/></linearGradient></defs>
+  <g transform="translate(4 2) scale(.98)">
+    <rect x="4" y="4" width="120" height="120" rx="30" fill="#0b1020" stroke="#8b5cf6" stroke-opacity=".6" stroke-width="2"/>
+    <path d="M38 47a34 34 0 0 1 57-9l8 8" fill="none" stroke="#8b5cf6" stroke-width="9" stroke-linecap="round"/>
+    <path d="m88 28 16 18-23 3" fill="none" stroke="#8b5cf6" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M90 81a34 34 0 0 1-57 9l-8-8" fill="none" stroke="#f59e0b" stroke-width="9" stroke-linecap="round"/>
+    <path d="m40 100-16-18 23-3" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M64 42 84 53v17c0 14-9 23-20 29-11-6-20-15-20-29V53l20-11Z" fill="#11162c" stroke="#c4b5fd" stroke-width="3"/>
+    <path d="m54 66 7 7 14-16" fill="none" stroke="#fbbf24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="154" y="58" fill="url(#word)" font-family="Inter,Arial,sans-serif" font-size="38" font-weight="800" letter-spacing="1.4">EMNET EXCHANGE</text>
+  <text x="157" y="91" fill="#a78bfa" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="700" letter-spacing="5">THE SOCIAL EXCHANGE</text>
+  <path d="M157 105h300" stroke="#7c3aed" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>
+</svg>

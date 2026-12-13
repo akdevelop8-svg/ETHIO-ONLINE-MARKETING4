@@ -1,6 +1,6 @@
 {
   "name": "ኢትዮ Online Market",
-  "description": "The most secure and authoritative Ethiopian social media marketplace for buying and selling verified accounts via secure escrow.",
+  "description": "EMNET EXCHANGE is a social marketplace with listing review and order-specific payment verification.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"

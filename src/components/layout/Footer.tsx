@@ -25,25 +25,25 @@ export const Footer: React.FC<FooterProps> = ({
           {/* Col 1: Brand & Identity */}
           <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 via-purple-600 to-amber-500 flex items-center justify-center border border-white/10 shadow-lg shadow-indigo-500/10">
-                <span className="text-white font-black text-xs">EOM</span>
+              <div className="w-10 h-10 rounded-xl bg-[#0b1020] flex items-center justify-center border border-white/10 shadow-lg shadow-indigo-500/10 overflow-hidden">
+                <img src="/emnet-exchange-mark.svg" alt="EMNET EXCHANGE" className="w-full h-full object-contain p-1" />
               </div>
               <div>
                 <span className="font-black text-base tracking-tighter text-slate-100 block">
-                  ኢትዮ ONLINE MARKET
+                  EMNET EXCHANGE
                 </span>
                 <span className="text-[9px] text-indigo-400 font-bold uppercase tracking-widest">
-                  Secure Escrow Node
+                  THE SOCIAL EXCHANGE
                 </span>
               </div>
             </div>
             <p className="text-xs text-slate-400 leading-relaxed max-w-xs">
-              Ethiopia&apos;s authoritative escrow gateway for high-value social media accounts. Experience absolute security with our blue-chip verification architecture.
+              EMNET EXCHANGE is a social marketplace for approved channel listings and order-based payments. Each payment is linked to a specific order and reviewed before its status is updated.
             </p>
             <div className="flex flex-col gap-2">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-[10px] font-bold w-fit">
                 <ShieldCheck className="w-3 h-3" />
-                <span>Telebirr & CBE Protected</span>
+                <span>Telebirr • CBE • Bank of Abyssinia</span>
               </div>
               <a 
                 href="https://t.me/AK_DEVELOP2" 
@@ -73,7 +73,7 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li>
                 <button onClick={() => onNavigate('order')} className="hover:text-indigo-400 transition-colors cursor-pointer">
-                  My Orders & Escrow
+                  My Orders
                 </button>
               </li>
               <li>
@@ -84,7 +84,7 @@ export const Footer: React.FC<FooterProps> = ({
             </ul>
           </div>
 
-          {/* Col 3: Escrow & Security */}
+          {/* Col 3: Trust & Safety */}
           <div className="space-y-2.5">
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300">Trust & Security</h4>
             <ul className="space-y-2 text-xs text-slate-400">
@@ -94,15 +94,15 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Buyer Ownership Guarantee</span>
+                <span>Order-specific payment records</span>
               </li>
               <li className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Instant Seller Payouts</span>
+                <span>Reviewed seller payouts</span>
               </li>
               <li className="flex items-center gap-1.5">
                 <Lock className="w-3.5 h-3.5 text-amber-400" />
-                <span>Zero Chargeback Risk</span>
+                <span>Dispute support available</span>
               </li>
             </ul>
           </div>
@@ -125,7 +125,7 @@ export const Footer: React.FC<FooterProps> = ({
               </a>
 
               <div className="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800 space-y-1.5">
-                <span className="text-[10px] text-slate-400 font-semibold block uppercase">Official Escrow Admins</span>
+                <span className="text-[10px] text-slate-400 font-semibold block uppercase">Operations Support</span>
                 <div className="flex flex-wrap gap-1.5">
                   <a
                     href="https://t.me/mr_ebek"
@@ -154,7 +154,7 @@ export const Footer: React.FC<FooterProps> = ({
         {/* Bottom Strip */}
         <div className="pt-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-[10px] text-slate-500 font-medium">
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
-            <p>© {new Date().getFullYear()} ኢትዮ Online Market.</p>
+            <p>© {new Date().getFullYear()} EMNET EXCHANGE.</p>
             <span className="font-mono text-slate-600">v2.0.0</span>
             <a 
               href="https://t.me/AK_DEVELOP2" 
@@ -168,7 +168,7 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
           <div className="flex items-center gap-4">
             <button onClick={onOpenAdminSupport} className="hover:text-indigo-400 transition-colors cursor-pointer">
-              Admin Escrow Desk
+              Payment Support Desk
             </button>
             <span>•</span>
             <span>Ethiopian Digital Commerce Standards</span>

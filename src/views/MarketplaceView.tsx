@@ -27,6 +27,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onOrderCreated
   const [selectedListingForDetail, setSelectedListingForDetail] = useState<Listing | null>(null);
   const [selectedListingForOrder, setSelectedListingForOrder] = useState<Listing | null>(null);
   const [favorites, setFavorites] = useState<string[]>([]);
+  const [commissionRate, setCommissionRate] = useState(5);
   const [filters, setFilters] = useState<MarketplaceFilters>({
     platform: 'all',
     category: 'all',
@@ -37,7 +38,8 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onOrderCreated
   const loadMarketplace = async () => {
     try {
       const list = await apiClient.get<Listing[]>('/listings');
-      let filtered = list;
+      const supportedListings = list.filter((item) => ['facebook', 'telegram', 'tiktok', 'youtube'].includes(item.platform));
+      let filtered = supportedListings;
       if (filters.platform && filters.platform !== 'all') filtered = filtered.filter((item) => item.platform === filters.platform);
       if (filters.category && filters.category !== 'all' && filters.category !== 'All') filtered = filtered.filter((item) => item.category === filters.category);
       if (filters.searchKeyword?.trim()) {
@@ -49,7 +51,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onOrderCreated
       else if (filters.sortBy === 'newest') filtered = [...filtered].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
       else if (filters.sortBy === 'followers_desc') filtered = [...filtered].sort((a, b) => b.followersCount - a.followersCount);
       setListings(filtered);
-      setCategories(Array.from(new Set(list.map((item) => item.category).filter(Boolean))));
+      setCategories(Array.from(new Set(supportedListings.map((item) => item.category).filter(Boolean))));
       if (user) setFavorites(buyerService.getFavoriteListingIds(user.id));
       else setFavorites([]);
     } catch (err) {
@@ -63,6 +65,14 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onOrderCreated
     loadMarketplace();
   }, [filters, user]);
 
+  useEffect(() => {
+    let active = true;
+    apiClient.get<{ percentage: number }>('/admin/commission')
+      .then((settings) => { if (active && Number.isFinite(settings?.percentage)) setCommissionRate(settings.percentage); })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, []);
+
   const handleFilterChange = (updated: Partial<MarketplaceFilters>) => {
     setFilters((prev) => ({ ...prev, ...updated }));
   };
@@ -75,7 +85,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onOrderCreated
 
   return (
     <div className="w-full max-w-7xl mx-auto space-y-6 pb-24 text-left">
-      {/* Escrow Guarantee Banner */}
+      {/* Order Payment Safety Banner */}
       <div className="relative p-6 sm:p-8 rounded-3xl overflow-hidden border border-indigo-500/30 shadow-2xl group">
         {/* Animated Background Gradients */}
         <div className="absolute inset-0 bg-[#070B14]" />
@@ -90,22 +100,22 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onOrderCreated
             <div className="space-y-1.5">
               <div className="flex items-center gap-3 flex-wrap">
                 <h3 className="text-xl sm:text-2xl font-black text-slate-100 tracking-tighter uppercase">
-                  ኢትዮ ONLINE MARKET SECURE ESCROW
+                  EMNET EXCHANGE
                 </h3>
                 <span className="px-2.5 py-1 rounded-lg text-[10px] bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-black tracking-widest uppercase shadow-lg shadow-indigo-500/20">
-                  Locked Integrity
+                  THE SOCIAL EXCHANGE
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-2xl font-medium">
-                Buyer payments remain <span className="text-indigo-400 font-bold">100% secured</span> in the ኢትዮ ONLINE MARKET Vault. Funds are only released to sellers after full admin verification and ownership handover.
+                Every purchase has its own order. Buyers submit payment details for that order, and payment status changes only after the submitted evidence has been reviewed.
               </p>
             </div>
           </div>
           
           <div className="flex items-center gap-4 w-full sm:w-auto">
             <div className="flex flex-col items-end hidden sm:flex">
-              <span className="text-[10px] text-slate-500 uppercase font-black tracking-widest">Market Fee</span>
-              <span className="text-lg font-black text-amber-500 font-mono">25% Locked</span>
+              <span className="text-[10px] text-slate-500 uppercase font-black tracking-widest">Platform Fee</span>
+              <span className="text-lg font-black text-amber-500 font-mono">{commissionRate}%</span>
             </div>
           </div>
         </div>

@@ -39,12 +39,12 @@ const MainApp: React.FC = () => {
     // Fetch the server-created transaction. Never read transaction state from a browser-local service.
     try {
       const tx = await apiClient.get<Transaction>(`/transactions/order/${order.id}`);
-      if (!tx) throw new Error('Escrow transaction was not created for this order.');
+      if (!tx) throw new Error('The order payment record was not created for this order.');
       setActivePaymentOrder(order);
       setActivePaymentTx(tx);
       setCurrentTab('order');
     } catch (error) {
-      console.error('Failed to load the escrow transaction after order creation:', error);
+      console.error('Failed to load the order payment record after order creation:', error);
       setActivePaymentOrder(null);
       setActivePaymentTx(null);
       setCurrentTab('order');
@@ -79,7 +79,7 @@ const MainApp: React.FC = () => {
               </div>
               <h3 className="text-base font-bold text-slate-100">Access Restricted</h3>
               <p className="text-xs text-slate-400 leading-relaxed">
-                The Admin Control Center is strictly restricted to authorized Ethio Online Market Escrow Officers and Administrators (@mr_ebek & @EXO_SMM).
+                The Admin Control Center is strictly restricted to authorized EMNET EXCHANGE administrators (@mr_ebek & @EXO_SMM).
               </p>
               <Button variant="secondary" size="md" onClick={() => setCurrentTab('marketplace')}>
                 Return to Marketplace
@@ -107,7 +107,7 @@ const MainApp: React.FC = () => {
       </main>
 
       {/* Desktop / Global Footer */}
-      <Footer onOpenAdminSupport={() => setIsAdminSupportOpen(true)} />
+      <Footer onNavigate={handleTabChange} onOpenAdminSupport={() => setIsAdminSupportOpen(true)} />
 
       {/* Mobile Bottom Navigation */}
       <BottomNav
@@ -120,13 +120,13 @@ const MainApp: React.FC = () => {
       {/* Global Auth Modal */}
       <AuthModal />
 
-      {/* Admin Escrow Support & Bank Info Modal */}
+      {/* EMNET Support & Payment Information Modal */}
       <AdminSupportModal
         isOpen={isAdminSupportOpen}
         onClose={() => setIsAdminSupportOpen(false)}
       />
 
-      {/* Quick Buyer Payment Deposit Modal */}
+      {/* Order-specific Buyer Payment Modal */}
       {activePaymentOrder && activePaymentTx && (
         <BuyerPaymentModal
           isOpen={Boolean(activePaymentOrder)}
