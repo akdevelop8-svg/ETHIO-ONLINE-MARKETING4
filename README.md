@@ -2,9 +2,9 @@
 <img width="1200" height="475" alt="Ethio Online Market" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
 </div>
 
-# Ethio Online Market (EOM)
+# BIRQ GEBEYA
 
-Ethio Online Market is a React/Vite marketplace with an Express API and Supabase PostgreSQL persistence.
+BIRQ GEBEYA is a React/Vite marketplace with an Express API and Supabase PostgreSQL persistence.
 
 **Deployment stack:** GitHub + Vercel + Supabase only. No Render service is required.
 
@@ -68,7 +68,7 @@ Only data written to the connected production Supabase database persists between
 
 - Customer accounts can register and sign in; email verification is not required by the current flow.
 - Normal customers use role \`USER\` and can browse the marketplace and submit listings for review.
-- Authorized admin usernames are \`@mr_ebek\` and \`@EXO_SMM\`; their password must be configured server-side.
+- The single authorized administrator username is `@BIRQ_GEBEYA`; its password is configured only as the server-side `ADMIN_PASSWORD` environment variable.
 - New seller listings enter \`PENDING_REVIEW\` and become public only after an authorized administrator approves them.
 - The stated marketplace commission is 25%; seller payout is 75% of the order amount.
 - Payment evidence must be checked by an authorized administrator. Uploading proof alone does not mean a payment is verified.

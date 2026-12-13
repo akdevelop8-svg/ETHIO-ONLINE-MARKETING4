@@ -83,7 +83,7 @@ export const SignInForm: React.FC = () => {
           isLoading={isSubmitting}
           leftIcon={<LogIn className="w-4 h-4" />}
         >
-          Sign In to EMNET EXCHANGE
+          Sign In to BIRQ GEBEYA
         </Button>
       </form>
 

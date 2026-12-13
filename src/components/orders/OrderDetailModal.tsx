@@ -144,7 +144,7 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
             <span className="font-mono text-slate-200">{order.amountETB.toLocaleString()} ETB</span>
           </div>
           <div className="flex items-center justify-between text-slate-400">
-            <span>EMNET Commission:</span>
+            <span>Platform Commission:</span>
             <span className="font-mono text-slate-300">{order.platformFeeETB.toLocaleString()} ETB</span>
           </div>
           <div className="flex items-center justify-between text-emerald-400 font-semibold pt-1 border-t border-slate-800/80">

@@ -1,7 +1,7 @@
 import React from 'react';
-import { Users, Eye, CheckCircle2, ChevronRight, Heart, ShieldCheck } from 'lucide-react';
+import { Users, Eye, ChevronRight, Heart, BadgeCheck } from 'lucide-react';
 import { Listing } from '../../types';
-import { PlatformBadge, VerificationBadge, ListingStatusBadge, NewBadge } from '../common/Badge';
+import { PlatformBadge, VerificationBadge, ListingStatusBadge, NewBadge, PlatformIcon } from '../common/Badge';
 
 export interface ListingCardProps {
   listing: Listing;
@@ -11,134 +11,113 @@ export interface ListingCardProps {
   index?: number;
 }
 
+const platformAccent: Record<string, string> = {
+  facebook: '#2584ed',
+  telegram: '#27a6dc',
+  tiktok: '#26d5d0',
+  youtube: '#ef4444'
+};
+
 export const ListingCard: React.FC<ListingCardProps> = ({
   listing,
   onSelect,
   onToggleFavorite,
-  isFavorite = false,
-  index = 0
+  isFavorite = false
 }) => {
   const isSold = listing.status === 'SOLD' || listing.status === 'SOLD_OUT';
   const isInProgress = listing.status === 'ON_PROGRESS';
-  const audienceCount = listing.followersCount || listing.subscriberCount || listing.subscribersCount || 0;
-  const avgViewsCount = listing.averageViews || listing.avgViews;
+  const audienceCount = listing.followersCount || listing.subscribersCount || 0;
+  const reachCount = listing.averageViews || listing.totalViews || listing.totalLikes || 0;
+  const metricLabel = listing.platform === 'youtube' || listing.platform === 'telegram' ? 'Subscribers' : 'Followers';
+  const accent = platformAccent[listing.platform] || '#d5a93f';
 
-  const getMetricLabel = () => {
-    switch (listing.platform) {
-      case 'youtube':
-      case 'telegram':
-        return 'Subscribers';
-      default:
-        return 'Followers';
-    }
+  const toggleFavorite = (event: React.MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+    onToggleFavorite?.(listing.id);
   };
 
   return (
-    <div
+    <article
+      role="button"
+      tabIndex={0}
       onClick={() => onSelect(listing)}
-      className="group relative bg-[#05070A] hover:bg-[#090C14] border border-slate-800/80 hover:border-indigo-500/40 rounded-2xl p-4 sm:p-5 transition-all duration-300 shadow-xl hover:shadow-indigo-500/5 flex flex-col justify-between cursor-pointer text-left overflow-hidden animate-flip-3d"
-      style={{ animationDelay: `${index * 1.5}s`, transformStyle: 'preserve-3d' }}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          onSelect(listing);
+        }
+      }}
+      className="group relative overflow-hidden rounded-2xl border border-[#293b53] bg-gradient-to-br from-[#17263b] via-[#111e30] to-[#101a29] p-3 text-left shadow-lg shadow-black/10 transition-all hover:border-amber-400/45 hover:shadow-amber-500/5 focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+      style={{ borderLeftWidth: 3, borderLeftColor: accent }}
     >
-      {/* Background Decor */}
-      <div className="absolute -top-12 -right-12 w-24 h-24 bg-indigo-500/5 blur-3xl group-hover:bg-purple-500/10 transition-colors" />
-      
-      <div className="relative z-10">
-        {/* Top Header: Platform Logo + Name + Verification + Status */}
-        <div className="flex items-center justify-between gap-2 mb-4">
-          <div className="flex items-center gap-1.5 flex-wrap">
+      <div className="flex items-start gap-3">
+        <div className="relative grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl border border-white/10 bg-[#0b1422]" style={{ boxShadow: `0 0 20px ${accent}22` }}>
+          {listing.profileImageUrl ? (
+            <img src={listing.profileImageUrl} alt="" className="h-full w-full object-cover" />
+          ) : (
+            <PlatformIcon platform={listing.platform} className="h-8 w-8" />
+          )}
+          {listing.verificationBadge && (
+            <span className="absolute bottom-0.5 right-0.5 grid h-4 w-4 place-items-center rounded-full border border-[#101a29] bg-emerald-500 text-white">
+              <BadgeCheck className="h-3 w-3" />
+            </span>
+          )}
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <h4 className="line-clamp-1 text-[13px] font-extrabold leading-snug text-slate-50 transition-colors group-hover:text-amber-200">{listing.title}</h4>
+              <p className="mt-0.5 truncate text-[10px] font-semibold text-slate-400">{listing.handle} <span className="px-1 text-slate-600">•</span> {listing.category}</p>
+            </div>
+            <div className="flex shrink-0 items-center gap-1">
+              {onToggleFavorite && (
+                <button
+                  type="button"
+                  onClick={toggleFavorite}
+                  aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+                  className={`grid h-7 w-7 place-items-center rounded-lg transition-colors ${isFavorite ? 'bg-rose-500/15 text-rose-400' : 'text-slate-500 hover:bg-white/5 hover:text-rose-300'}`}
+                >
+                  <Heart className={`h-4 w-4 ${isFavorite ? 'fill-current' : ''}`} />
+                </button>
+              )}
+              <ListingStatusBadge status={listing.status} />
+            </div>
+          </div>
+
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <PlatformBadge platform={listing.platform} />
             {listing.verificationBadge && <VerificationBadge badge={listing.verificationBadge} />}
             {listing.isNew && <NewBadge />}
           </div>
-
-          <div className="flex items-center gap-1 shrink-0">
-            {onToggleFavorite && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onToggleFavorite(listing.id);
-                }}
-                className={`p-1.5 rounded-lg transition-all duration-300 cursor-pointer ${
-                  isFavorite ? 'text-rose-500 bg-rose-500/10 scale-110' : 'text-slate-500 hover:text-indigo-400 hover:bg-indigo-500/10'
-                }`}
-                title={isFavorite ? 'Remove from saved' : 'Save listing'}
-              >
-                <Heart className={`w-4 h-4 ${isFavorite ? 'fill-rose-500' : ''}`} />
-              </button>
-            )}
-            <ListingStatusBadge status={listing.status} />
-          </div>
-        </div>
-
-        {/* Channel Name & Handle */}
-        <div className="mb-3.5 flex items-center gap-3">
-          {listing.profileImageUrl ? (
-            <div className="relative">
-              <img 
-                src={listing.profileImageUrl} 
-                alt="Profile" 
-                className="w-11 h-11 rounded-full object-cover shrink-0 border-2 border-slate-900 group-hover:border-indigo-500/30 transition-colors bg-black"
-              />
-              <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-[#05070A] shadow-sm" />
-            </div>
-          ) : (
-            <div className="w-11 h-11 rounded-full bg-slate-900/50 flex items-center justify-center text-slate-500 border border-slate-800/50">
-              <Users className="w-5 h-5" />
-            </div>
-          )}
-          <div className="min-w-0">
-            <h4 className="text-base font-black text-slate-100 group-hover:text-indigo-400 transition-colors line-clamp-1 leading-snug tracking-tight">
-              {listing.title}
-            </h4>
-            <div className="flex items-center gap-2 text-[11px] text-slate-500 font-bold mt-0.5">
-              {listing.handle && (
-                <span className="font-mono text-indigo-400/80">{listing.handle}</span>
-              )}
-              {listing.handle && <span className="text-slate-700">•</span>}
-              <span className="truncate uppercase tracking-wider">{listing.category}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Channel Metrics Box */}
-        <div className="grid grid-cols-2 gap-2.5 p-3 rounded-xl bg-[#070B14]/50 border border-slate-800/50 mb-4 text-xs group-hover:border-indigo-500/20 transition-colors">
-          <div className="flex flex-col gap-1">
-            <span className="text-[9px] text-slate-500 uppercase font-black tracking-widest block">{getMetricLabel()}</span>
-            <div className="flex items-center gap-1.5">
-              <Users className="w-3.5 h-3.5 text-indigo-500/60" />
-              <span className="font-black text-slate-200 font-mono text-sm">
-                {audienceCount > 0 ? audienceCount.toLocaleString() : 'N/A'}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <span className="text-[9px] text-slate-500 uppercase font-black tracking-widest block">Reach Avg</span>
-            <div className="flex items-center gap-1.5">
-              <Eye className="w-3.5 h-3.5 text-purple-500/60" />
-              <span className="font-black text-slate-200 font-mono text-sm">
-                {avgViewsCount ? Number(avgViewsCount).toLocaleString() : 'Active'}
-              </span>
-            </div>
-          </div>
         </div>
       </div>
 
-      {/* Pricing & "View Escrow" Action Footer */}
-      <div className="pt-4 border-t border-slate-800/60 flex items-center justify-between gap-2 mt-auto">
-        <div>
-          <span className="text-[9px] text-slate-500 uppercase font-black tracking-widest block mb-0.5">Escrow Asset</span>
-          <span className="text-lg font-black text-amber-500 font-mono tracking-tighter">
-            {Number(listing.priceETB).toLocaleString()} <span className="text-xs">ETB</span>
+      <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl border border-[#2b3c52] bg-[#0c1726]/70 px-3 py-2.5">
+        <div className="min-w-0">
+          <span className="block text-[8px] font-bold uppercase tracking-[0.13em] text-slate-500">{metricLabel}</span>
+          <span className="mt-1 flex items-center gap-1.5 text-[12px] font-black tabular-nums text-slate-100">
+            <Users className="h-3.5 w-3.5 text-sky-400" /> {audienceCount > 0 ? audienceCount.toLocaleString() : 'Not provided'}
           </span>
         </div>
-
-        <div className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-500/10 group-hover:bg-gradient-to-r group-hover:from-indigo-500 group-hover:to-purple-600 text-indigo-400 group-hover:text-white text-[11px] font-black uppercase transition-all duration-300 border border-indigo-500/20 group-hover:border-indigo-400 group-hover:shadow-lg group-hover:shadow-indigo-500/20">
-          <span>{isSold ? 'Sold Out' : isInProgress ? 'On Progress' : 'Buy Now'}</span>
-          <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+        <div className="min-w-0">
+          <span className="block text-[8px] font-bold uppercase tracking-[0.13em] text-slate-500">Average Reach</span>
+          <span className="mt-1 flex items-center gap-1.5 text-[12px] font-black tabular-nums text-slate-100">
+            <Eye className="h-3.5 w-3.5 text-cyan-400" /> {reachCount > 0 ? reachCount.toLocaleString() : 'Not provided'}
+          </span>
         </div>
       </div>
-    </div>
+
+      <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/5 pt-2.5">
+        <div className="min-w-0">
+          <span className="block text-[8px] font-bold uppercase tracking-[0.13em] text-slate-500">Listing Price</span>
+          <span className="font-mono text-[17px] font-black tracking-tight text-amber-300">{Number(listing.priceETB).toLocaleString()} <span className="text-[10px]">ETB</span></span>
+        </div>
+        <span className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-[10px] font-black uppercase tracking-wide ${isSold ? 'bg-slate-700 text-slate-300' : isInProgress ? 'bg-amber-400/15 text-amber-200' : 'bg-[#0876df] text-white shadow-md shadow-blue-900/20'}`}>
+          {isSold ? 'Sold Out' : isInProgress ? 'In Progress' : 'View / Buy'}
+          <ChevronRight className="h-3.5 w-3.5" />
+        </span>
+      </div>
+    </article>
   );
 };

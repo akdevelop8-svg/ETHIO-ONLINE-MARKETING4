@@ -14,7 +14,7 @@ export interface AdminSupportModalProps {
 export const AdminSupportModal: React.FC<AdminSupportModalProps> = ({
   isOpen,
   onClose,
-  title = 'EMNET EXCHANGE Support',
+  title = 'BIRQ GEBEYA Support',
   contextMessage
 }) => {
   return (
@@ -26,7 +26,7 @@ export const AdminSupportModal: React.FC<AdminSupportModalProps> = ({
           </div>
         ) : (
           <p className="text-xs text-slate-400">
-            Contact the EMNET EXCHANGE operations team for order payment review, listing support, and dispute assistance.
+            Contact the BIRQ GEBEYA operations team for order payment review, listing support, and dispute assistance.
           </p>
         )}
 
@@ -81,7 +81,7 @@ export const AdminSupportModal: React.FC<AdminSupportModalProps> = ({
             <span>Payment Safety Reminder</span>
           </div>
           <p className="leading-normal">
-            Use only the payment details shown for the specific order. EMNET EXCHANGE staff will never ask for your social account password, OTP, or recovery codes.
+            Use only the payment details shown for the specific order. BIRQ GEBEYA staff will never ask for your social account password, OTP, or recovery codes.
           </p>
         </div>
 

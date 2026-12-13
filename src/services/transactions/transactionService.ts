@@ -111,7 +111,7 @@ export class TransactionService {
     const platformFeeETB = Math.round((amountETB * platformSettingsService.getCommissionRate()) / 100);
     const sellerPayoutETB = amountETB - platformFeeETB;
     const timestamp = new Date().toISOString();
-    const transactionNumber = `EMNET-TX-${new Date().getFullYear()}-${Math.floor(10000 + Math.random() * 90000)}`;
+    const transactionNumber = `BIRQ-TX-${new Date().getFullYear()}-${Math.floor(10000 + Math.random() * 90000)}`;
     const escrowAccount = OFFICIAL_ESCROW_ACCOUNTS[paymentMethod] || OFFICIAL_ESCROW_ACCOUNTS.TELEBIRR;
 
     const newTx: Transaction = {
@@ -344,9 +344,9 @@ export class TransactionService {
     const timestamp = new Date().toISOString();
     tx.status = 'PAYMENT_VERIFIED';
     tx.verificationStatus = 'VERIFIED';
-    tx.escrowStatus = 'HELD';
+    tx.escrowStatus = 'PENDING';
     tx.verifiedAt = timestamp;
-    tx.verifiedByAdmin = admin.fullName || admin.username || '@mr_ebek';
+    tx.verifiedByAdmin = admin.fullName || admin.username || '@BIRQ_GEBEYA';
     if (options?.adminNotes) {
       tx.adminNotes = options.adminNotes;
     }
@@ -355,7 +355,7 @@ export class TransactionService {
     // Issue a durable buyer handover ticket exactly once after payment verification.
     if (!tx.purchaseTicket) {
       tx.purchaseTicket = {
-        ticketId: `EMNET-TKT-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`,
+        ticketId: `BIRQ-TKT-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`,
         orderId: tx.orderId,
         orderNumber: tx.orderNumber,
         transactionId: tx.id,
@@ -365,10 +365,7 @@ export class TransactionService {
         buyerId: tx.buyerId,
         buyerName: tx.buyerName,
         instructions: 'Keep this order record for your reference and use the in-app support flow to coordinate approved ownership steps. Never share passwords, OTPs, or recovery codes.',
-        admins: [
-          { name: 'Operations Administrator', telegram: '@mr_ebek' },
-          { name: 'Operations & Moderation Admin', telegram: '@EXO_SMM' }
-        ],
+        admins: [{ name: 'BIRQ GEBEYA', telegram: '@BIRQ_GEBEYA' }],
         issuedAt: timestamp,
         status: 'ACTIVE'
       };
@@ -701,7 +698,7 @@ export class TransactionService {
     const refundRecord: TransactionRefundRecord = {
       refundAmountETB: tx.amountETB,
       reason: reason.trim(),
-      authorizedBy: admin.fullName || admin.username || '@mr_ebek',
+      authorizedBy: admin.fullName || admin.username || '@BIRQ_GEBEYA',
       refundedAt: timestamp,
       refundDestination: refundDestination || tx.buyerPhone || tx.buyerEmail || 'Original Payment Source'
     };

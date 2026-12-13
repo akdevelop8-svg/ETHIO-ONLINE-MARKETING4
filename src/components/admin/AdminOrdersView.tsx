@@ -154,7 +154,7 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
                   <span className="font-semibold text-slate-200">{o.sellerName}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-500 block">EMNET Fee</span>
+                  <span className="text-[10px] text-slate-500 block">Platform Fee</span>
                   <span className="font-mono text-purple-400">{o.platformFeeETB.toLocaleString()} ETB</span>
                 </div>
                 <div>

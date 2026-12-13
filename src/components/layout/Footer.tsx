@@ -26,19 +26,19 @@ export const Footer: React.FC<FooterProps> = ({
           <div className="space-y-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-[#0b1020] flex items-center justify-center border border-white/10 shadow-lg shadow-indigo-500/10 overflow-hidden">
-                <img src="/emnet-exchange-mark.svg" alt="EMNET EXCHANGE" className="w-full h-full object-contain p-1" />
+                <img src="/birq-gebeya-mark.svg" alt="BIRQ GEBEYA" className="w-full h-full object-contain p-1" />
               </div>
               <div>
                 <span className="font-black text-base tracking-tighter text-slate-100 block">
-                  EMNET EXCHANGE
+                  BIRQ GEBEYA
                 </span>
                 <span className="text-[9px] text-indigo-400 font-bold uppercase tracking-widest">
-                  THE SOCIAL EXCHANGE
+                  BUY • SELL • TRADE • GROW
                 </span>
               </div>
             </div>
             <p className="text-xs text-slate-400 leading-relaxed max-w-xs">
-              EMNET EXCHANGE is a social marketplace for approved channel listings and order-based payments. Each payment is linked to a specific order and reviewed before its status is updated.
+              BIRQ GEBEYA is a social marketplace for approved channel listings and order-based payments. Each payment is linked to a specific order and reviewed before its status is updated.
             </p>
             <div className="flex flex-col gap-2">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-[10px] font-bold w-fit">
@@ -112,14 +112,14 @@ export const Footer: React.FC<FooterProps> = ({
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300">Verified Support</h4>
             <div className="space-y-2 text-xs">
               <a
-                href="https://t.me/Ethio_Online_Marketing_Bot"
+                href="https://t.me/BIRQ_GEBEYA"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-between p-2 rounded-xl bg-slate-900/90 border border-sky-500/30 hover:border-sky-400 transition-all text-sky-300 group"
               >
                 <div className="flex items-center gap-2">
                   <Bot className="w-4 h-4 text-sky-400" />
-                  <span className="font-bold">@Ethio_Online_Marketing_Bot</span>
+                  <span className="font-bold">@BIRQ_GEBEYA</span>
                 </div>
                 <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-sky-300" />
               </a>
@@ -127,23 +127,9 @@ export const Footer: React.FC<FooterProps> = ({
               <div className="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800 space-y-1.5">
                 <span className="text-[10px] text-slate-400 font-semibold block uppercase">Operations Support</span>
                 <div className="flex flex-wrap gap-1.5">
-                  <a
-                    href="https://t.me/mr_ebek"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-mono font-bold"
-                  >
+                  <a href="https://t.me/BIRQ_GEBEYA" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-mono font-bold">
                     <Send className="w-3 h-3 text-sky-400" />
-                    <span>@mr_ebek</span>
-                  </a>
-                  <a
-                    href="https://t.me/EXO_SMM"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-mono font-bold"
-                  >
-                    <Send className="w-3 h-3 text-sky-400" />
-                    <span>@EXO_SMM</span>
+                    <span>@BIRQ_GEBEYA</span>
                   </a>
                 </div>
               </div>
@@ -154,8 +140,8 @@ export const Footer: React.FC<FooterProps> = ({
         {/* Bottom Strip */}
         <div className="pt-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-[10px] text-slate-500 font-medium">
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
-            <p>© {new Date().getFullYear()} EMNET EXCHANGE.</p>
-            <span className="font-mono text-slate-600">v2.0.0</span>
+            <p>© {new Date().getFullYear()} BIRQ GEBEYA.</p>
+            <span className="font-mono text-slate-600">v2.5.1</span>
             <a 
               href="https://t.me/AK_DEVELOP2" 
               target="_blank" 

@@ -4,9 +4,9 @@
 
 import { Listing, ListingCategory, PlatformType, LanguageOption, PaymentMethodType } from '../types/index.js';
 
-export const APP_NAME = "EMNET EXCHANGE";
-export const APP_SHORT_NAME = "EMNET";
-export const APP_TAGLINE = "THE SOCIAL EXCHANGE";
+export const APP_NAME = "BIRQ GEBEYA";
+export const APP_SHORT_NAME = "BIRQ";
+export const APP_TAGLINE = "BUY • SELL • TRADE • GROW";
 export const APP_VERSION = "v2.5.1";
 export const PLATFORM_FEE_PERCENTAGE = 5; // Default rate; administrators can change it from the Admin Portal.
 
@@ -32,7 +32,7 @@ export const OFFICIAL_ESCROW_ACCOUNTS: Record<PaymentMethodType, EscrowAccountDe
     instructions: [
       'Open your Telebirr App on your mobile phone',
       'Select "Send Money" or "Pay via Telebirr"',
-      'Send the exact order amount to the EMNET EXCHANGE Telebirr business account shown on this order.',
+      'Send the exact order amount to the BIRQ GEBEYA Telebirr business account shown on this order.',
       'Pay the exact amount shown for this order.',
       'Copy the Telebirr Transaction ID (e.g., TB2026889921) and paste below'
     ],
@@ -190,13 +190,11 @@ export const SUPPORTED_BANKS = [
 ];
 
 export const AUTHORIZED_ADMIN_USERNAMES = [
-  '@mr_ebek',
-  '@EXO_SMM',
-  'mr_ebek',
-  'EXO_SMM'
+  '@BIRQ_GEBEYA',
+  'birq_gebeya'
 ] as const;
 
-export const OFFICIAL_BOT_USERNAME = '@Ethio_Online_Marketing_Bot';
+export const OFFICIAL_BOT_USERNAME = '@BIRQ_GEBEYA';
 
 export interface OfficialContact {
   id: string;
@@ -211,32 +209,13 @@ export interface OfficialContact {
 
 export const OFFICIAL_EOM_CONTACTS: OfficialContact[] = [
   {
-    id: 'admin_1',
-    name: 'Admin 1',
-    username: '@mr_ebek',
-    role: 'Operations Administrator',
-    url: 'https://t.me/mr_ebek',
-    badge: 'LEAD ADMIN',
-    description: 'Order payment review, transaction support, and dispute assistance.'
-  },
-  {
-    id: 'admin_2',
-    name: 'Admin 2',
-    username: '@EXO_SMM',
-    role: 'Operations & Moderation Admin',
-    url: 'https://t.me/EXO_SMM',
-    badge: 'OPERATIONS',
-    description: 'Listing review, analytics checks, and seller onboarding.'
-  },
-  {
-    id: 'bot_official',
-    name: 'EMNET EXCHANGE Bot',
-    username: '@Ethio_Online_Marketing_Bot',
-    role: 'Automated Order Updates',
-    url: 'https://t.me/Ethio_Online_Marketing_Bot',
-    badge: 'OFFICIAL BOT',
-    description: 'Instant notification service for order, payment-review, and listing updates.',
-    isBot: true
+    id: 'birq_gebeya_admin',
+    name: 'BIRQ GEBEYA',
+    username: '@BIRQ_GEBEYA',
+    role: 'Platform Administrator & Support',
+    url: 'https://t.me/BIRQ_GEBEYA',
+    badge: 'OFFICIAL ADMIN',
+    description: 'Order payment review, listing moderation, seller payout coordination, and dispute support.'
   }
 ];
 
@@ -433,7 +412,7 @@ export const INITIAL_PENDING_LISTINGS: Listing[] = [
       {
         id: 'mod-hist-03',
         adminId: 'admin_2',
-        adminUsername: '@EXO_SMM',
+        adminUsername: '@BIRQ_GEBEYA',
         action: 'CHANGES_REQUESTED',
         reason: 'Analytics screenshot cuts off handle verification header. Please re-upload uncropped proof.',
         timestamp: '2026-08-29T14:20:00Z'
@@ -464,14 +443,14 @@ export const INITIAL_PENDING_LISTINGS: Listing[] = [
     moderationStatus: 'REJECTED',
     isSeedData: true,
     isDemo: true,
-    rejectionReason: 'Detected artificial bot followers violating EMNET listing review standards.',
+    rejectionReason: 'Detected artificial bot followers violating BIRQ GEBEYA listing review standards.',
     moderationHistory: [
       {
         id: 'mod-hist-04',
         adminId: 'admin_1',
-        adminUsername: '@mr_ebek',
+        adminUsername: '@BIRQ_GEBEYA',
         action: 'REJECTED',
-        reason: 'Detected artificial bot followers violating EMNET listing review standards. Ownership verification rejected.',
+        reason: 'Detected artificial bot followers violating BIRQ GEBEYA listing review standards. Ownership verification rejected.',
         timestamp: '2026-08-28T09:15:00Z'
       }
     ],
@@ -506,16 +485,10 @@ export const DEMO_ACCOUNTS = [
 
 export const ESCROW_ADMINS = [
   {
-    name: 'Admin 1 (Lead Operations)',
-    telegram: '@mr_ebek',
-    role: 'Lead Operations Administrator',
-    description: 'Direct transaction disputes, identity verification & bank release approvals.'
-  },
-  {
-    name: 'Admin 2 (Operations & Moderation)',
-    telegram: '@EXO_SMM',
-    role: 'Operations & Moderation Admin',
-    description: 'Channel listing review, analytics verification & seller onboarding.'
+    name: 'BIRQ GEBEYA',
+    telegram: '@BIRQ_GEBEYA',
+    role: 'Platform Administrator & Support',
+    description: 'Order payment review, listing moderation, seller payout coordination, and dispute support.'
   }
 ];
 

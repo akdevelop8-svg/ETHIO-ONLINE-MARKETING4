@@ -150,7 +150,7 @@ export const AdminPaymentsView: React.FC<AdminPaymentsViewProps> = ({
                   </span>
                 </div>
                 <div className="space-y-1">
-                  <span className="text-[9px] text-slate-600 uppercase font-black tracking-widest block">EMNET Fee</span>
+                  <span className="text-[9px] text-slate-600 uppercase font-black tracking-widest block">Platform Fee</span>
                   <span className="font-mono font-black text-purple-400/80 text-sm block">
                     {tx.platformFeeETB.toLocaleString()} <span className="text-[10px]">ETB</span>
                   </span>

@@ -114,7 +114,7 @@ export const AccountView: React.FC<AccountViewProps> = ({
             </div>
             <div>
               <h3 className="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
-                <span>{user.fullName || user.username || 'EMNET User'}</span>
+                <span>{user.fullName || user.username || 'BIRQ GEBEYA User'}</span>
                 {user.isVerified && (
                   <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
                     Verified
@@ -251,7 +251,7 @@ export const AccountView: React.FC<AccountViewProps> = ({
         </div>
       </form>
 
-      {/* Official Admin Escrow Contact */}
+      {/* Official BIRQ GEBEYA Admin Contact */}
       <div className="p-5 rounded-2xl bg-[#121824] border border-slate-800/80 space-y-3">
         <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
           Operations Support

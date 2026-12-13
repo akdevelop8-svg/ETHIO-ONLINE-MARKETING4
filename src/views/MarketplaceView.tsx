@@ -1,18 +1,12 @@
 import { apiClient } from "../api/client";
 import React, { useState, useEffect } from 'react';
-import { 
-  Store, 
-  ShieldCheck, 
-  Send, 
-  Sparkles, 
-  SlidersHorizontal 
-} from 'lucide-react';
+import { ShieldCheck, Sparkles, Store } from 'lucide-react';
 import { Listing, MarketplaceFilters, Order } from '../types';
 import { ListingCard } from '../components/marketplace/ListingCard';
 import { ListingDetailModal } from '../components/marketplace/ListingDetailModal';
 import { CreateOrderModal } from '../components/marketplace/CreateOrderModal';
 import { MarketplaceFilterBar } from '../components/marketplace/MarketplaceFilterBar';
-import { EmptyState, LoadingState } from '../components/common/StateViews';
+import { EmptyState } from '../components/common/StateViews';
 import { buyerService } from '../services/buyer/buyerService';
 import { useAuth } from '../context/AuthContext';
 
@@ -84,67 +78,48 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onOrderCreated
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto space-y-6 pb-24 text-left">
-      {/* Order Payment Safety Banner */}
-      <div className="relative p-6 sm:p-8 rounded-3xl overflow-hidden border border-indigo-500/30 shadow-2xl group">
-        {/* Animated Background Gradients */}
-        <div className="absolute inset-0 bg-[#070B14]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-indigo-500/20 via-transparent to-transparent opacity-60" />
-        <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-purple-500/10 blur-[100px] rounded-full" />
-        
-        <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-          <div className="flex items-start sm:items-center gap-5">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500/10 to-purple-500/10 text-indigo-400 flex items-center justify-center shrink-0 border border-indigo-500/30 shadow-inner group-hover:scale-105 transition-transform duration-500">
-              <ShieldCheck className="w-8 h-8" />
-            </div>
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-3 flex-wrap">
-                <h3 className="text-xl sm:text-2xl font-black text-slate-100 tracking-tighter uppercase">
-                  EMNET EXCHANGE
-                </h3>
-                <span className="px-2.5 py-1 rounded-lg text-[10px] bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-black tracking-widest uppercase shadow-lg shadow-indigo-500/20">
-                  THE SOCIAL EXCHANGE
-                </span>
-              </div>
-              <p className="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-2xl font-medium">
-                Every purchase has its own order. Buyers submit payment details for that order, and payment status changes only after the submitted evidence has been reviewed.
-              </p>
+    <div className="mx-auto w-full max-w-xl space-y-3.5 pb-24 text-left">
+      <section className="overflow-hidden rounded-2xl border border-[#2c3c53] bg-gradient-to-br from-[#15243a] via-[#101c2e] to-[#0d1726] p-3.5 shadow-lg shadow-black/10">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-amber-400/25 bg-amber-400/10 text-amber-300">
+              <Store className="h-5 w-5" />
+            </span>
+            <div className="min-w-0">
+              <h2 className="truncate text-base font-black tracking-tight text-white">Listing Channel</h2>
+              <p className="text-[10px] leading-relaxed text-slate-400">Browse verified Facebook, Telegram, TikTok and YouTube listings.</p>
             </div>
           </div>
-          
-          <div className="flex items-center gap-4 w-full sm:w-auto">
-            <div className="flex flex-col items-end hidden sm:flex">
-              <span className="text-[10px] text-slate-500 uppercase font-black tracking-widest">Platform Fee</span>
-              <span className="text-lg font-black text-amber-500 font-mono">{commissionRate}%</span>
-            </div>
-          </div>
+          <span className="shrink-0 rounded-lg border border-emerald-400/20 bg-emerald-400/10 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-emerald-300">Live Listings</span>
         </div>
+        <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/5 pt-2.5">
+          <span className="flex min-w-0 items-center gap-1.5 text-[10px] text-slate-400">
+            <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+            <span className="truncate">Order-specific payments · reviewed before status updates</span>
+          </span>
+          <span className="shrink-0 text-[10px] font-bold text-amber-300">Fee {commissionRate}%</span>
+        </div>
+      </section>
+
+      <MarketplaceFilterBar filters={filters} onFilterChange={handleFilterChange} categories={categories} />
+
+      <div className="flex items-center justify-between gap-2 px-0.5">
+        <h3 className="flex items-center gap-2 text-sm font-black text-slate-100">
+          <Sparkles className="h-4 w-4 text-amber-300" />
+          Available Channels
+        </h3>
+        <span className="rounded-lg bg-[#172438] px-2 py-1 text-[10px] font-semibold text-slate-400">{listings.length} listings</span>
       </div>
 
-      {/* Filter and Search Bar */}
-      <MarketplaceFilterBar
-        filters={filters}
-        onFilterChange={handleFilterChange}
-        categories={categories}
-      />
-
-      {/* Listings Grid */}
       {listings.length === 0 ? (
         <EmptyState
           title="No channels found"
           description="Try changing your search terms or selecting a different platform."
           actionText="Clear Filters"
-          onAction={() =>
-            setFilters({
-              platform: 'all',
-              category: 'all',
-              searchKeyword: '',
-              sortBy: 'popular'
-            })
-          }
+          onAction={() => setFilters({ platform: 'all', category: 'all', searchKeyword: '', sortBy: 'popular' })}
         />
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        <div className="grid grid-cols-1 gap-3">
           {listings.map((listing, index) => (
             <ListingCard
               key={listing.id}
@@ -158,7 +133,6 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onOrderCreated
         </div>
       )}
 
-      {/* Modals */}
       {selectedListingForDetail && (
         <ListingDetailModal
           isOpen={Boolean(selectedListingForDetail)}

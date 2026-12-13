@@ -247,7 +247,7 @@ export const AdminPaymentVerificationModal: React.FC<AdminPaymentVerificationMod
               </label>
               <textarea
                 className="w-full bg-[#141B26] text-slate-100 placeholder-slate-500 rounded-xl px-3.5 py-2 text-xs border border-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
-                placeholder="e.g. Verified against BoA ledger by @mr_ebek"
+                placeholder="e.g. Verified against BoA ledger by @BIRQ_GEBEYA"
                 value={adminNotes}
                 onChange={(e) => setAdminNotes(e.target.value)}
                 rows={2}

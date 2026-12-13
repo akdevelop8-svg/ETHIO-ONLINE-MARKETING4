@@ -69,7 +69,7 @@ export const AdminPortalView: React.FC = () => {
         </div>
         <h3 className="text-base font-bold text-slate-100">Admin Authorization Required</h3>
         <p className="text-xs text-slate-400">
-          This portal is restricted to authorized EMNET EXCHANGE administrators for order-payment review, listing moderation, and dispute support.
+          This portal is restricted to authorized BIRQ GEBEYA administrators for order-payment review, listing moderation, and dispute support.
         </p>
       </div>
     );

@@ -170,7 +170,7 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
                 </span>
                 <h3 className="text-lg font-black text-slate-100">Payment Verified</h3>
                 <p className="text-xs text-emerald-200/90 max-w-md mx-auto leading-relaxed mt-1">
-                  Your payment of <strong className="text-amber-400 font-mono">{transaction.amountETB.toLocaleString()} ETB</strong> for order <strong className="text-slate-100">#{transaction.orderNumber}</strong> has been reviewed and marked as verified by EMNET EXCHANGE.
+                  Your payment of <strong className="text-amber-400 font-mono">{transaction.amountETB.toLocaleString()} ETB</strong> for order <strong className="text-slate-100">#{transaction.orderNumber}</strong> has been reviewed and marked as verified by BIRQ GEBEYA.
                 </p>
               </div>
             </div>
@@ -180,7 +180,7 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
               <div className="p-4 rounded-2xl bg-indigo-950/30 border border-indigo-500/30 space-y-3">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <span className="text-[10px] text-indigo-300 uppercase tracking-widest font-black block">EMNET Order Record</span>
+                    <span className="text-[10px] text-indigo-300 uppercase tracking-widest font-black block">BIRQ GEBEYA Order Record</span>
                     <span className="font-mono text-base font-black text-slate-100">{transaction.purchaseTicket.ticketId}</span>
                   </div>
                   <span className="px-2 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-black uppercase">Active</span>
@@ -250,7 +250,7 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
                   const ticket = transaction.purchaseTicket;
                   if (!ticket) return;
                   const lines = [
-                    'EMNET EXCHANGE — ORDER / HANDOVER RECORD',
+                    'BIRQ GEBEYA — ORDER / HANDOVER RECORD',
                     `Ticket ID: ${ticket.ticketId}`,
                     `Order: #${ticket.orderNumber}`,
                     `Ticket ID: ${ticket.ticketId}`,
@@ -263,7 +263,7 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
                     '',
                     ticket.instructions,
                     '',
-                    'Authorized Telegram: @mr_ebek, @EXO_SMM'
+                    'Authorized Telegram: @BIRQ_GEBEYA'
                   ].join('\n');
                   const blob = new Blob([lines], { type: 'text/plain;charset=utf-8' });
                   const url = URL.createObjectURL(blob);
@@ -285,13 +285,13 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
             <div className="pt-2 flex flex-col sm:flex-row items-center justify-end gap-2.5">
               <button
                 type="button"
-                onClick={() => handleCopyAdmin('@mr_ebek')}
+                onClick={() => handleCopyAdmin('@BIRQ_GEBEYA')}
                 className="w-full sm:w-auto px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition-colors flex items-center justify-center gap-1.5"
               >
                 {copiedAdmin ? (
                   <>
                     <Check className="w-4 h-4 text-emerald-400" />
-                    <span className="text-emerald-400">Copied @mr_ebek</span>
+                    <span className="text-emerald-400">Copied @BIRQ_GEBEYA</span>
                   </>
                 ) : (
                   <>
@@ -302,7 +302,7 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
               </button>
 
               <a
-                href="https://t.me/mr_ebek"
+                href="https://t.me/BIRQ_GEBEYA"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full sm:w-auto px-5 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2"
@@ -336,7 +336,7 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
               <ShieldCheck className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
               <div className="text-xs text-amber-200 leading-relaxed">
                 <span className="font-bold text-amber-300 block mb-0.5">Direct Manual Bank Verification</span>
-                Pay the exact amount for this order using the payment details shown below. Upload the receipt. Payment is <strong className="text-amber-300 underline">NOT</strong> considered verified until an authorized EMNET EXCHANGE reviewer checks it.
+                Pay the exact amount for this order using the payment details shown below. Upload the receipt. Payment is <strong className="text-amber-300 underline">NOT</strong> considered verified until an authorized BIRQ GEBEYA reviewer checks it.
               </div>
             </div>
 
@@ -524,7 +524,7 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
               {/* Operational Notice */}
               <div className="p-3 rounded-lg bg-blue-950/30 border border-blue-800/40 text-xs text-blue-200/90 flex items-start gap-2">
                 <Info className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
-                <span>Notice: This order payment is <strong>NOT</strong> marked verified until an authorized EMNET EXCHANGE reviewer checks the transaction record.</span>
+                <span>Notice: This order payment is <strong>NOT</strong> marked verified until an authorized BIRQ GEBEYA reviewer checks the transaction record.</span>
               </div>
 
               {/* Submit Buttons */}

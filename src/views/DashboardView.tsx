@@ -95,7 +95,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateToTab })
   // Authoritative calculations
   const pendingOrders = orders.filter((o) => o.status === 'PROCESSING');
   const completedOrders = orders.filter((o) => o.status === 'SUCCESS');
-  const totalLockedEscrowETB = transactions
+  const pendingOrderPaymentETB = transactions
     .filter((t) => t.status === 'PAYMENT_VERIFIED' || t.status === 'PAYMENT_SUBMITTED')
     .reduce((sum, t) => sum + t.amountETB, 0);
 
@@ -110,7 +110,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateToTab })
           <span className="text-base sm:text-lg font-black text-amber-500 font-mono">
             {isSeller
               ? `${(sellerStats?.availableBalanceETB || 0).toLocaleString()} ETB`
-              : `${totalLockedEscrowETB.toLocaleString()} ETB`}
+              : `${pendingOrderPaymentETB.toLocaleString()} ETB`}
           </span>
           <span className="text-[10px] text-slate-400 block">
             {isSeller ? `${100 - commissionRate}% Net after commission` : `${pendingOrders.length} active orders`}

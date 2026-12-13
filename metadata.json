@@ -1,6 +1,6 @@
 {
-  "name": "ኢትዮ Online Market",
-  "description": "EMNET EXCHANGE is a social marketplace with listing review and order-specific payment verification.",
+  "name": "BIRQ GEBEYA",
+  "description": "BIRQ GEBEYA is a social marketplace with listing review and order-specific payment verification.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
