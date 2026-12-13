@@ -38,7 +38,7 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
   const isPendingReview = listing.moderationStatus === 'PENDING_REVIEW' || listing.status === 'PENDING_REVIEW';
 
   const handleBuyClick = () => {
-    requireAuth('Sign in to initiate escrow purchase for this channel.', () => {
+    requireAuth('Sign in to create a purchase order for this channel.', () => {
       onInitiateBuy(listing);
     });
   };
@@ -140,7 +140,7 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             ) : (
-              <span className="text-slate-500">Provided upon escrow initiation</span>
+              <span className="text-slate-500">Available after the order is created</span>
             )}
           </div>
 
@@ -150,7 +150,7 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
           </div>
         </div>
 
-        {/* Escrow Guarantee Box */}
+        {/* Order Payment Safety Notice */}
         <div className="p-3.5 rounded-xl bg-emerald-950/30 border border-emerald-900/60 flex items-start gap-3">
           <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
           <div className="text-xs text-emerald-200 leading-relaxed">
