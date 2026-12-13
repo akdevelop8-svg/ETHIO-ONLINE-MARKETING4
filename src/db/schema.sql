@@ -54,22 +54,8 @@ CREATE TABLE IF NOT EXISTS listings (
 );
 
 
--- Enforce the current BIRQ GEBEYA platform catalogue for new listing rows.
--- NOT VALID preserves historical rows while enforcing the supported set on new writes.
-DO $
-BEGIN
-  IF NOT EXISTS (
-    SELECT 1
-    FROM pg_constraint
-    WHERE conname = 'listings_supported_platforms_check'
-      AND conrelid = 'listings'::regclass
-  ) THEN
-    ALTER TABLE listings
-      ADD CONSTRAINT listings_supported_platforms_check
-      CHECK (platform IN ('facebook', 'telegram', 'tiktok', 'youtube'))
-      NOT VALID;
-  END IF;
-END $;
+-- Existing databases are protected by the allow-list validation in listingService.
+-- Fresh databases also receive a four-platform CHECK constraint from listings.platform above.
 
 -- 3. ORDERS TABLE
 CREATE TABLE IF NOT EXISTS orders (
