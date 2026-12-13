@@ -46,7 +46,7 @@ export const CreateOrderModal: React.FC<CreateOrderModalProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) {
-      setError('You must be signed in to create an escrow order.');
+      setError('You must be signed in to create a purchase order.');
       return;
     }
 
@@ -60,11 +60,11 @@ export const CreateOrderModal: React.FC<CreateOrderModalProps> = ({
         buyerPhone: buyerPhone.trim() || undefined,
         buyerTelegram: buyerTelegram.trim() || undefined
       });
-      showToast(`Escrow Order #${order.orderNumber} initiated successfully!`, 'success');
+      showToast(`Order #${order.orderNumber} created successfully!`, 'success');
       onOrderCreated(order);
       onClose();
     } catch (err: any) {
-      setError(err.message || 'Failed to initiate escrow order.');
+      setError(err.message || 'Failed to create order.');
     } finally {
       setIsSubmitting(false);
     }
