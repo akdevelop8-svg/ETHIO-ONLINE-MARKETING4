@@ -87,7 +87,7 @@ export const AdminPortalView: React.FC = () => {
 
   return (
     <div className="space-y-6 pb-24 text-left max-w-xl mx-auto">
-      {/* Top Overview Metrics (25% Commission / 75% Payout) */}
+      {/* Marketplace financial overview */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         <div className="p-3.5 rounded-2xl bg-[#121824] border border-slate-800/80 space-y-1">
           <span className="text-[10px] text-slate-500 uppercase font-semibold block">Total Platform GMV</span>
@@ -97,21 +97,21 @@ export const AdminPortalView: React.FC = () => {
         </div>
 
         <div className="p-3.5 rounded-2xl bg-[#121824] border border-slate-800/80 space-y-1">
-          <span className="text-[10px] text-purple-400 uppercase font-semibold block">Platform Revenue ({commissionRate}%)</span>
+          <span className="text-[10px] text-purple-400 uppercase font-semibold block">Platform Revenue</span>
           <span className="text-sm sm:text-base font-black text-purple-300 font-mono">
             {(analytics?.totalPlatformRevenueETB || 0).toLocaleString()} ETB
           </span>
         </div>
 
         <div className="p-3.5 rounded-2xl bg-[#121824] border border-slate-800/80 space-y-1">
-          <span className="text-[10px] text-emerald-400 uppercase font-semibold block">Seller Payouts ({100 - commissionRate}%)</span>
+          <span className="text-[10px] text-emerald-400 uppercase font-semibold block">Seller Payouts</span>
           <span className="text-sm sm:text-base font-black text-emerald-300 font-mono">
             {((analytics?.totalSalesVolumeETB || 0) - (analytics?.totalPlatformRevenueETB || 0)).toLocaleString()} ETB
           </span>
         </div>
 
         <div className="p-3.5 rounded-2xl bg-[#121824] border border-slate-800/80 space-y-1">
-          <span className="text-[10px] text-amber-400 uppercase font-semibold block">Locked Escrow</span>
+          <span className="text-[10px] text-amber-400 uppercase font-semibold block">Pending Order Payments</span>
           <span className="text-sm sm:text-base font-black text-amber-300 font-mono">
             {(analytics?.totalEscrowLockedETB || 0).toLocaleString()} ETB
           </span>
