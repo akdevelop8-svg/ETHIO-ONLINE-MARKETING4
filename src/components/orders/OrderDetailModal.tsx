@@ -134,7 +134,7 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
           </div>
         </div>
 
-        {/* Financial Breakdown (25% Commission / 75% Seller Payout) */}
+        {/* Order payment and configured commission breakdown */}
         <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2 text-xs">
           <span className="text-[10px] font-bold text-amber-400 uppercase tracking-wider block">
             Order Financial Breakdown
