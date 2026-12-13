@@ -83,7 +83,14 @@ export const SellView: React.FC = () => {
   }
 
   return (
-    <div className="space-y-6 pb-24 text-left max-w-xl mx-auto">
+    <div className="space-y-5 pb-24 text-left max-w-xl mx-auto">
+      <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#293b53] bg-gradient-to-r from-[#17263b] to-[#101b2b] p-3.5">
+        <div>
+          <h2 className="text-base font-black tracking-tight text-white">My Channels</h2>
+          <p className="mt-0.5 text-[10px] text-slate-400">Manage your listings, review status, sales and payouts.</p>
+        </div>
+        <span className="shrink-0 rounded-lg border border-amber-400/25 bg-amber-400/10 px-2 py-1 text-[10px] font-bold text-amber-300">{listings.length} Total</span>
+      </div>
       {/* Seller Financial Summary Bar */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="p-4 rounded-2xl bg-[#070B14] border border-slate-800/80 space-y-1">

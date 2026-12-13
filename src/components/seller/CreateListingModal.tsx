@@ -46,6 +46,7 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
   const [ownershipProofUrl, setOwnershipProofUrl] = useState('');
   const [profileImageUrl, setProfileImageUrl] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [ownershipConfirmed, setOwnershipConfirmed] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const calculatedFee = priceETB ? Math.round((Number(priceETB) * commissionRate) / 100) : 0;
@@ -84,6 +85,10 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
     }
     if (!title.trim() || !channelUrl.trim() || !priceETB) {
       setError('Please fill in all required fields.');
+      return;
+    }
+    if (!ownershipConfirmed) {
+      setError('Confirm that you own or are authorized to list this channel. Do not submit passwords, OTPs, or recovery codes.');
       return;
     }
     if (Number(priceETB) < 100) {
@@ -252,11 +257,11 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
           </label>
         </div>
 
-        {/* EMNET Commission Calculator */}
+        {/* BIRQ GEBEYA Commission Calculator */}
         {priceETB && Number(priceETB) > 0 && (
           <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-xs space-y-1">
             <div className="flex justify-between text-slate-400">
-              <span>EMNET Commission ({commissionRate}%):</span>
+              <span>BIRQ GEBEYA Platform Fee ({commissionRate}%):</span>
               <span className="font-mono text-slate-300">{calculatedFee.toLocaleString()} ETB</span>
             </div>
             <div className="flex justify-between text-emerald-400 font-bold">
@@ -301,6 +306,13 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
             />
             {ownershipProofUrl && <p className="text-[10px] text-emerald-400 mt-1">Image selected</p>}
           </div>
+        </div>
+
+        <div className="rounded-xl border border-amber-400/20 bg-amber-400/5 p-3">
+          <label className="flex items-start gap-2.5 text-[11px] leading-relaxed text-slate-300">
+            <input type="checkbox" checked={ownershipConfirmed} onChange={(event) => setOwnershipConfirmed(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-600 bg-[#0b1625] text-amber-400 focus:ring-amber-400/30" />
+            <span>I confirm I own this channel or have clear authorization to list it. I will not include any account password, one-time code, or recovery code in the listing, description, chat, or uploaded proof.</span>
+          </label>
         </div>
 
         <div className="pt-2 flex items-center justify-end gap-2.5">
