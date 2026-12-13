@@ -676,7 +676,7 @@ class OrderService {
       targetUserId: order.sellerId,
       type: 'ORDER_STATUS_CHANGED',
       title: `Order #${order.orderNumber} Update: ${newStatus}`,
-      message: `The escrow status for "${order.listingTitle}" is now ${order.escrowStatus}. ${newStatus === 'SUCCESS' ? 'Payout will be released to your bank account.' : ''}`,
+      message: `The order payment status for "${order.listingTitle}" is now ${order.escrowStatus}. ${newStatus === 'SUCCESS' ? 'Payout will be released to your bank account.' : ''}`,
       referenceId: order.id,
       referenceType: 'order'
     });
