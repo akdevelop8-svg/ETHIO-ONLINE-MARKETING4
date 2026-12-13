@@ -74,7 +74,7 @@ export const CreateOrderModal: React.FC<CreateOrderModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Initiate Escrow Purchase"
+      title="Create Purchase Order"
       maxWidth="max-w-lg"
     >
       <form onSubmit={handleSubmit} className="space-y-4 text-left">
@@ -82,8 +82,8 @@ export const CreateOrderModal: React.FC<CreateOrderModalProps> = ({
         <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-2.5 text-xs text-amber-200">
           <ShieldCheck className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
           <div>
-            <span className="font-bold text-amber-300 block mb-0.5">Secure Purchase Flow</span>
-            Create the order first, then transfer the exact amount using Telebirr, CBE, or Bank of Abyssinia. Admin verification locks the payment in escrow.
+            <span className="font-bold text-amber-300 block mb-0.5">Order-based payment</span>
+            Create this order first, then pay the exact amount shown for this order. Submit the payment reference and receipt so the payment can be reviewed.
           </div>
         </div>
 
@@ -110,7 +110,7 @@ export const CreateOrderModal: React.FC<CreateOrderModalProps> = ({
         {/* Payment Method Selector */}
         <div>
           <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-            Select Escrow Payment Channel
+            Select Payment Method
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {PAYMENT_METHODS_DATA.map((method) => {
