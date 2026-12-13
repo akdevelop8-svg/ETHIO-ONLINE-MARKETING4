@@ -12,9 +12,33 @@ import { adminActionLogger } from '../services/audit/adminActionLogger.js';
 import { PaymentProviderRegistry } from '../services/payments/paymentProvider.js';
 import { webhookEventRepository } from '../services/payments/webhookService.js';
 import { User } from '../types/index.js';
+import { platformSettingsService } from '../services/platformSettings.js';
 import { requireAuth, requireAdmin, AuthRequest } from '../middleware/authMiddleware.js';
 
 export const adminRouter = Router();
+
+adminRouter.get('/commission', (_req, res: any) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ percentage: platformSettingsService.getCommissionRate() });
+});
+
+adminRouter.post('/commission', requireAuth, requireAdmin, (req: AuthRequest, res: any) => {
+  try {
+    const adminUser = req.user as User;
+    const percentage = Number(req.body?.percentage);
+    const saved = platformSettingsService.setCommissionRate(percentage, adminUser.id);
+    adminActionLogger.logAction({
+      admin: adminUser,
+      actionType: 'COMMISSION_SETTING_UPDATE',
+      targetEntityType: 'SYSTEM',
+      details: 'Commission rate updated to ' + saved.percentage + '% by ' + (adminUser.username || adminUser.email) + '.'
+    });
+    res.json({ percentage: saved.percentage, updatedAt: saved.updatedAt });
+  } catch (err: any) {
+    res.status(400).json({ error: err.message || 'Invalid commission setting.' });
+  }
+});
+
 
 adminRouter.get('/stats', requireAuth, requireAdmin, async (req: AuthRequest, res: any) => {
   try {
