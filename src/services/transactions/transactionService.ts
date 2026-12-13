@@ -355,7 +355,7 @@ export class TransactionService {
     // Issue a durable buyer handover ticket exactly once after payment verification.
     if (!tx.purchaseTicket) {
       tx.purchaseTicket = {
-        ticketId: `EOM-TKT-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`,
+        ticketId: `EMNET-TKT-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`,
         orderId: tx.orderId,
         orderNumber: tx.orderNumber,
         transactionId: tx.id,
@@ -364,9 +364,9 @@ export class TransactionService {
         platform: tx.platform,
         buyerId: tx.buyerId,
         buyerName: tx.buyerName,
-        instructions: 'Screenshot or download this ticket and send it to @mr_ebek or @EXO_SMM on Telegram to start the ownership handover. Do not share your password outside the official EOM admins.',
+        instructions: 'Keep this order record for your reference and use the in-app support flow to coordinate approved ownership steps. Never share passwords, OTPs, or recovery codes.',
         admins: [
-          { name: 'Lead Escrow Officer', telegram: '@mr_ebek' },
+          { name: 'Operations Administrator', telegram: '@mr_ebek' },
           { name: 'Operations & Moderation Admin', telegram: '@EXO_SMM' }
         ],
         issuedAt: timestamp,
@@ -573,8 +573,8 @@ export class TransactionService {
         accountHolder: payoutAccount.accountHolder,
         payoutAmountETB: tx.sellerPayoutETB,
         processedAt: timestamp,
-        processedByAdmin: isAdmin ? actor.fullName || '@mr_ebek' : 'System Escrow Release',
-        payoutReference: `EOM-PAY-${Math.floor(100000 + Math.random() * 900000)}`
+        processedByAdmin: isAdmin ? actor.fullName || '@mr_ebek' : 'EMNET Payout Processing',
+        payoutReference: `EMNET-PAY-${Math.floor(100000 + Math.random() * 900000)}`
       };
     } else if (!tx.payoutDetails) {
       tx.payoutDetails = {
@@ -584,7 +584,7 @@ export class TransactionService {
         payoutAmountETB: tx.sellerPayoutETB,
         processedAt: timestamp,
         processedByAdmin: isAdmin ? actor.fullName || '@mr_ebek' : 'System Escrow Release',
-        payoutReference: `EOM-PAY-${Math.floor(100000 + Math.random() * 900000)}`
+        payoutReference: `EMNET-PAY-${Math.floor(100000 + Math.random() * 900000)}`
       };
     }
 
@@ -853,7 +853,7 @@ export class TransactionService {
         payoutAmountETB: netPayout,
         processedAt: timestamp,
         processedByAdmin: admin.fullName || '@mr_ebek',
-        payoutReference: `EOM-ARB-${Math.floor(100000 + Math.random() * 900000)}`
+        payoutReference: `EMNET-ARB-${Math.floor(100000 + Math.random() * 900000)}`
       };
     } else if (decision.outcome === 'SPLIT_SETTLEMENT') {
       tx.status = 'COMPLETED';
@@ -869,7 +869,7 @@ export class TransactionService {
         payoutAmountETB: netPayout,
         processedAt: timestamp,
         processedByAdmin: admin.fullName || '@mr_ebek',
-        payoutReference: `EOM-SPLIT-${Math.floor(100000 + Math.random() * 900000)}`
+        payoutReference: `EMNET-SPLIT-${Math.floor(100000 + Math.random() * 900000)}`
       };
       
       tx.refundDetails = {
