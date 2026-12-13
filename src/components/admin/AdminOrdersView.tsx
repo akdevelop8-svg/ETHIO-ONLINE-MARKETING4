@@ -154,11 +154,11 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
                   <span className="font-semibold text-slate-200">{o.sellerName}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-500 block">Platform Fee (25%)</span>
+                  <span className="text-[10px] text-slate-500 block">EMNET Fee</span>
                   <span className="font-mono text-purple-400">{o.platformFeeETB.toLocaleString()} ETB</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-500 block">Seller Net (75%)</span>
+                  <span className="text-[10px] text-slate-500 block">Seller Payout</span>
                   <span className="font-mono text-emerald-400">{o.sellerPayoutETB.toLocaleString()} ETB</span>
                 </div>
               </div>
@@ -173,7 +173,7 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
               {/* Admin Actions */}
               <div className="pt-2 border-t border-slate-800 flex items-center justify-between gap-2 flex-wrap text-xs">
                 <span className="text-slate-400">
-                  Escrow Vault: <strong className="text-amber-400">{o.escrowStatus}</strong>
+                  Order Payment Status: <strong className="text-amber-400">{o.escrowStatus}</strong>
                 </span>
 
                 <div className="flex items-center gap-2">
@@ -184,7 +184,7 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
                       onClick={() => handleUpdateStatus(o.id, 'SUCCESS')}
                       leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}
                     >
-                      Release & Disburse
+                      Confirm Handover & Queue Payout
                     </Button>
                   )}
 
