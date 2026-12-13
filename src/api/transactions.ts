@@ -93,3 +93,18 @@ transactionsRouter.post('/:id/submit', requireAuth, transactionRateLimiter, (req
     res.status(400).json({ error: err.message });
   }
 });
+
+/**
+ * Record a seller payout only after an administrator has actually sent it.
+ * This route records the bank/Telebirr transfer reference; it does not initiate a transfer.
+ */
+transactionsRouter.post('/:id/payout/confirm', requireAuth, transactionRateLimiter, (req: AuthRequest, res: Response) => {
+  try {
+    const user = req.user as User;
+    const tx = transactionService.confirmSellerPayout(user, req.params.id, req.body?.reference);
+    res.json(tx);
+  } catch (err: any) {
+    const status = /Unauthorized/.test(err.message) ? 403 : 400;
+    res.status(status).json({ error: err.message });
+  }
+});
