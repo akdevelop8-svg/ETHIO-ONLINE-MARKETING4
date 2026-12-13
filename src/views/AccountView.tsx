@@ -12,7 +12,15 @@ import {
   Heart, 
   FileText,
   Bell,
-  CheckCheck
+  CheckCheck,
+  LayoutDashboard,
+  ListChecks,
+  ShoppingBag,
+  MessageSquare,
+  Wallet,
+  LockKeyhole,
+  ChevronRight,
+  Star
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/common/Button';
@@ -39,6 +47,7 @@ export const AccountView: React.FC<AccountViewProps> = ({
   const [isSaving, setIsSaving] = useState(false);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [loadingNotifications, setLoadingNotifications] = useState(false);
+  const [showSecurityDetails, setShowSecurityDetails] = useState(false);
 
   useEffect(() => {
     if (!user) {
@@ -153,8 +162,42 @@ export const AccountView: React.FC<AccountViewProps> = ({
         )}
       </div>
 
+      {/* Account shortcuts inspired by the reference account screen */}
+      <section className="rounded-2xl border border-slate-800/80 bg-[#10191d] p-4">
+        <div className="mb-3 flex items-center justify-between">
+          <h4 className="text-xs font-black uppercase tracking-wider text-slate-300">Account menu</h4>
+          <span className="text-[10px] text-slate-500">Quick access</span>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <button onClick={() => onNavigateToTab('dashboard')} className="flex items-center gap-2 rounded-xl border border-slate-800 bg-[#0b1317] p-3 text-left hover:border-emerald-500/40"><LayoutDashboard className="h-4 w-4 text-emerald-300" /><span className="text-xs font-semibold text-slate-200">Dashboard</span><ChevronRight className="ml-auto h-3.5 w-3.5 text-slate-600" /></button>
+          <button onClick={() => onNavigateToTab('sell')} className="flex items-center gap-2 rounded-xl border border-slate-800 bg-[#0b1317] p-3 text-left hover:border-emerald-500/40"><ListChecks className="h-4 w-4 text-amber-300" /><span className="text-xs font-semibold text-slate-200">My channels</span><ChevronRight className="ml-auto h-3.5 w-3.5 text-slate-600" /></button>
+          <button onClick={() => onNavigateToTab('favorites')} className="flex items-center gap-2 rounded-xl border border-slate-800 bg-[#0b1317] p-3 text-left hover:border-emerald-500/40"><Star className="h-4 w-4 text-amber-300" /><span className="text-xs font-semibold text-slate-200">Saved listings</span><ChevronRight className="ml-auto h-3.5 w-3.5 text-slate-600" /></button>
+          <button onClick={() => onNavigateToTab('order')} className="flex items-center gap-2 rounded-xl border border-slate-800 bg-[#0b1317] p-3 text-left hover:border-emerald-500/40"><ShoppingBag className="h-4 w-4 text-sky-300" /><span className="text-xs font-semibold text-slate-200">My orders</span><ChevronRight className="ml-auto h-3.5 w-3.5 text-slate-600" /></button>
+          <button onClick={() => onNavigateToTab('community')} className="flex items-center gap-2 rounded-xl border border-slate-800 bg-[#0b1317] p-3 text-left hover:border-emerald-500/40"><MessageSquare className="h-4 w-4 text-sky-300" /><span className="text-xs font-semibold text-slate-200">Inbox & community</span><ChevronRight className="ml-auto h-3.5 w-3.5 text-slate-600" /></button>
+          <button onClick={() => document.getElementById('account-notifications')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="flex items-center gap-2 rounded-xl border border-slate-800 bg-[#0b1317] p-3 text-left hover:border-emerald-500/40"><Bell className="h-4 w-4 text-amber-300" /><span className="text-xs font-semibold text-slate-200">Notifications</span><ChevronRight className="ml-auto h-3.5 w-3.5 text-slate-600" /></button>
+          <button onClick={onOpenAdminSupport} className="col-span-2 flex items-center gap-2 rounded-xl border border-slate-800 bg-[#0b1317] p-3 text-left hover:border-emerald-500/40"><HelpCircle className="h-4 w-4 text-emerald-300" /><span className="text-xs font-semibold text-slate-200">Chat with BIRQ GEBEYA support</span><ExternalLink className="ml-auto h-3.5 w-3.5 text-slate-600" /></button>
+        </div>
+      </section>
+
+      {/* Wallet summary: payments remain linked to individual orders; no buyer top-up flow */}
+      <section className="rounded-2xl border border-emerald-900/60 bg-[#0d1917] p-4">
+        <div className="mb-3 flex items-center gap-2"><Wallet className="h-4 w-4 text-emerald-300" /><h4 className="text-xs font-black uppercase tracking-wider text-slate-300">Wallet & transaction summary</h4></div>
+        <div className="grid grid-cols-2 gap-2">
+          <div className="rounded-xl bg-[#07100f] p-3"><span className="block text-[10px] text-slate-500">Available</span><strong className="mt-1 block font-mono text-sm text-emerald-300">{Number(user.walletBalanceETB || 0).toLocaleString()} ETB</strong></div>
+          <div className="rounded-xl bg-[#07100f] p-3"><span className="block text-[10px] text-slate-500">Locked / pending</span><strong className="mt-1 block font-mono text-sm text-amber-300">{Number(user.lockedBalanceETB || 0).toLocaleString()} ETB</strong></div>
+        </div>
+        <button onClick={() => onNavigateToTab('dashboard')} className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-300 hover:text-emerald-200">View transactions and payout details <ChevronRight className="h-3.5 w-3.5" /></button>
+        <p className="mt-2 text-[10px] leading-relaxed text-slate-500">Payments are made against a specific order. Buyer wallet deposits are not part of this checkout flow.</p>
+      </section>
+
+      {/* Device and account security */}
+      <section className="rounded-2xl border border-slate-800/80 bg-[#10191d] p-4">
+        <button onClick={() => setShowSecurityDetails((value) => !value)} className="flex w-full items-center gap-2 text-left"><LockKeyhole className="h-4 w-4 text-emerald-300" /><span className="flex-1 text-xs font-bold text-slate-200">Security & devices</span><ChevronRight className={`h-4 w-4 text-slate-500 transition-transform ${showSecurityDetails ? 'rotate-90' : ''}`} /></button>
+        {showSecurityDetails && <div className="mt-3 rounded-xl border border-emerald-900/50 bg-[#081310] p-3"><span className="block text-xs font-bold text-emerald-300">Current signed-in session</span><p className="mt-1 text-[11px] leading-relaxed text-slate-400">This account is currently signed in on this browser. Use Sign Out below to revoke this session. The current service does not yet provide a full list of other devices.</p></div>}
+      </section>
+
       {/* Notifications */}
-      <div className="p-5 rounded-2xl bg-[#121824] border border-slate-800/80 space-y-3">
+      <div id="account-notifications" className="scroll-mt-24 p-5 rounded-2xl bg-[#121824] border border-slate-800/80 space-y-3">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Bell className="w-4 h-4 text-amber-400" />
@@ -254,10 +297,10 @@ export const AccountView: React.FC<AccountViewProps> = ({
       {/* Official Admin Escrow Contact */}
       <div className="p-5 rounded-2xl bg-[#121824] border border-slate-800/80 space-y-3">
         <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-          Official Escrow Administrators
+          Official BIRQ GEBEYA Support
         </h4>
         <p className="text-xs text-slate-300 leading-relaxed">
-          For transaction verification, 2FA credential transfers, or dispute mediation, connect directly with our verified lead admins:
+          For transaction verification, account handover, or dispute mediation, connect through our one official support account:
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">

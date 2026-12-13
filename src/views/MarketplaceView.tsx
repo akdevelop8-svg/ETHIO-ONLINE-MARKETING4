@@ -18,9 +18,10 @@ import { useAuth } from '../context/AuthContext';
 
 export interface MarketplaceViewProps {
   onOrderCreated: (order: Order) => void;
+  showFavoritesOnly?: boolean;
 }
 
-export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onOrderCreated }) => {
+export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onOrderCreated, showFavoritesOnly = false }) => {
   const { user } = useAuth();
   const [listings, setListings] = useState<Listing[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
@@ -37,7 +38,9 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onOrderCreated
   const loadMarketplace = async () => {
     try {
       const list = await apiClient.get<Listing[]>('/listings');
-      let filtered = list;
+      let filtered = list.filter((item) => ['facebook', 'telegram', 'tiktok', 'youtube'].includes(item.platform));
+      const savedIds = user ? buyerService.getFavoriteListingIds(user.id) : [];
+      if (showFavoritesOnly) filtered = filtered.filter((item) => savedIds.includes(item.id));
       if (filters.platform && filters.platform !== 'all') filtered = filtered.filter((item) => item.platform === filters.platform);
       if (filters.category && filters.category !== 'all' && filters.category !== 'All') filtered = filtered.filter((item) => item.category === filters.category);
       if (filters.searchKeyword?.trim()) {
@@ -50,8 +53,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onOrderCreated
       else if (filters.sortBy === 'followers_desc') filtered = [...filtered].sort((a, b) => b.followersCount - a.followersCount);
       setListings(filtered);
       setCategories(Array.from(new Set(list.map((item) => item.category).filter(Boolean))));
-      if (user) setFavorites(buyerService.getFavoriteListingIds(user.id));
-      else setFavorites([]);
+      setFavorites(savedIds);
     } catch (err) {
       console.error('Failed to load marketplace listings', err);
       setListings([]);
@@ -94,8 +96,8 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onOrderCreated
       {/* Listings Grid */}
       {listings.length === 0 ? (
         <EmptyState
-          title="No channels found"
-          description="Try changing your search terms or selecting a different platform."
+          title={showFavoritesOnly ? 'No saved listings yet' : 'No channels found'}
+          description={showFavoritesOnly ? 'Tap the heart on a marketplace card to save it here.' : 'Try changing your search terms or selecting a different platform.'}
           actionText="Clear Filters"
           onAction={() =>
             setFilters({
