@@ -29,8 +29,9 @@ adminRouter.post('/commission', requireAuth, requireAdmin, (req: AuthRequest, re
     const saved = platformSettingsService.setCommissionRate(percentage, adminUser.id);
     adminActionLogger.logAction({
       admin: adminUser,
-      actionType: 'COMMISSION_SETTING_UPDATE',
+      actionType: 'SYSTEM_CONFIG_UPDATE',
       targetEntityType: 'SYSTEM',
+      targetEntityId: 'commission-rate',
       details: 'Commission rate updated to ' + saved.percentage + '% by ' + (adminUser.username || adminUser.email) + '.'
     });
     res.json({ percentage: saved.percentage, updatedAt: saved.updatedAt });
