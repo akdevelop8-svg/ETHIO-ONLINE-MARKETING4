@@ -1,7 +1,7 @@
 import React from 'react';
 import { Send, Bell, Wallet, Shield, LogIn, LayoutDashboard, Users } from 'lucide-react';
 import { AppTab } from '../../types';
-import { APP_SHORT_NAME } from '../../constants';
+import { APP_NAME, APP_TAGLINE } from '../../constants';
 import { useAuth } from '../../context/AuthContext';
 
 export interface HeaderProps {
@@ -42,14 +42,14 @@ export const Header: React.FC<HeaderProps> = ({
             className="flex items-center gap-3 hover:opacity-95 transition-all cursor-pointer text-left group"
           >
             <div className="relative w-10 h-10 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/20 group-hover:shadow-purple-500/30 transition-all duration-500 border border-white/10 overflow-hidden">
-              <img src="/logo.jpg" alt="ኢትዮ ONLINE MARKET" className="w-full h-full object-cover" />
+              <img src="/emnet-exchange-mark.svg" alt="EMNET EXCHANGE logo" className="w-full h-full object-contain p-1" />
             </div>
             <div>
               <h1 className="text-sm sm:text-base font-black text-slate-100 leading-none tracking-tight flex items-center gap-1.5">
-                ኢትዮ ONLINE MARKET
+                {APP_NAME}
               </h1>
               <span className="text-[9px] text-indigo-400 font-bold uppercase tracking-[0.2em]">
-                Verified Escrow Node
+                {APP_TAGLINE}
               </span>
             </div>
           </button>
