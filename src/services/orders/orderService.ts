@@ -4,7 +4,7 @@
  */
 
 import { Order, OrderStatus, EscrowStatus, PaymentMethodType, User, Listing, DisputeTicket } from '../../types/index.js';
-import { PLATFORM_FEE_PERCENTAGE } from '../../constants/index.js';
+import { platformSettingsService } from '../platformSettings.js';
 import { authService } from '../auth/authService.js';
 import { auditService } from '../audit/auditService.js';
 import { notificationService } from '../notifications/notificationService.js';
@@ -322,7 +322,7 @@ class OrderService {
 
     const timestamp = new Date().toISOString();
     const amountETB = Number(listing.priceETB);
-    const platformFeeETB = Math.round((amountETB * PLATFORM_FEE_PERCENTAGE) / 100);
+    const platformFeeETB = Math.round((amountETB * platformSettingsService.getCommissionRate()) / 100);
     const sellerPayoutETB = amountETB - platformFeeETB;
     const orderNumber = `EOM-ORD-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
