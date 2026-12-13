@@ -10,7 +10,7 @@ The marketplace currently supports **Facebook, Telegram, TikTok, and YouTube**. 
 
 ## Main features
 
-- Marketplace search, category and platform filters, sorting, listing details, and saved listings.
+- Public marketplace browsing with search, category and platform filters, sorting, listing details, and saved listings.
 - Seller dashboard and a three-step listing submission flow for channel information, audience/proof, and price/approval.
 - Listing review, order tracking, payment-proof submission, admin verification, dispute records, notifications, and account settings.
 - Responsive mobile navigation with five primary destinations.
