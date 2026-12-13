@@ -40,7 +40,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
         return (
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
             <Clock className="w-3 h-3 text-amber-400 animate-pulse" />
-            <span>In Escrow Transfer</span>
+            <span>Ownership Transfer</span>
           </span>
         );
       case 'CANCELLED':
@@ -106,7 +106,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
               }}
               className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-bold transition-colors cursor-pointer"
             >
-              Deposit / View Reference
+              Pay Order / View Reference
             </button>
           )}
 
