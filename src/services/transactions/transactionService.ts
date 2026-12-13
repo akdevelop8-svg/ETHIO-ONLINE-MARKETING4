@@ -563,7 +563,7 @@ export class TransactionService {
     const timestamp = new Date().toISOString();
     tx.status = 'COMPLETED';
     tx.escrowStatus = 'RELEASED';
-    tx.payoutStatus = 'PAID';
+    tx.payoutStatus = 'PROCESSING';
     tx.completedAt = timestamp;
 
     if (payoutAccount) {
@@ -572,9 +572,6 @@ export class TransactionService {
         accountNumber: payoutAccount.accountNumber,
         accountHolder: payoutAccount.accountHolder,
         payoutAmountETB: tx.sellerPayoutETB,
-        processedAt: timestamp,
-        processedByAdmin: isAdmin ? actor.fullName || '@mr_ebek' : 'EMNET Payout Processing',
-        payoutReference: `EMNET-PAY-${Math.floor(100000 + Math.random() * 900000)}`
       };
     } else if (!tx.payoutDetails) {
       tx.payoutDetails = {
@@ -582,9 +579,6 @@ export class TransactionService {
         accountNumber: tx.sellerPhone || 'On File',
         accountHolder: tx.sellerName,
         payoutAmountETB: tx.sellerPayoutETB,
-        processedAt: timestamp,
-        processedByAdmin: isAdmin ? actor.fullName || '@mr_ebek' : 'System Escrow Release',
-        payoutReference: `EMNET-PAY-${Math.floor(100000 + Math.random() * 900000)}`
       };
     }
 
@@ -596,19 +590,19 @@ export class TransactionService {
       actorId: actor.id,
       actorName: actor.fullName || actor.email,
       actorRole: isAdmin ? 'ADMIN' : 'BUYER',
-      action: 'PAYOUT_PROCESSED',
+      action: 'PAYOUT_REQUESTED',
       entityType: 'PAYOUT',
       entityId: tx.id,
-      details: `Seller payout of ${tx.sellerPayoutETB.toLocaleString()} ETB was recorded for transaction #${tx.transactionNumber}.`,
+      details: `Seller payout of ${tx.sellerPayoutETB.toLocaleString()} ETB is pending manual transfer confirmation for transaction #${tx.transactionNumber}.`,
       metadata: { transactionNumber: tx.transactionNumber, sellerPayoutETB: tx.sellerPayoutETB, platformFeeETB: tx.platformFeeETB }
     });
 
     // Notify Seller
     notificationService.dispatch({
       targetUserId: tx.sellerId,
-      type: 'PAYOUT_PROCESSED',
-      title: 'Seller Payout Disbursed!',
-      message: `Seller payout of ${tx.sellerPayoutETB.toLocaleString()} ETB has been processed for "${tx.listingTitle}".`,
+      type: 'PAYMENT_PENDING',
+      title: 'Seller Payout Pending',
+      message: `Seller payout of ${tx.sellerPayoutETB.toLocaleString()} ETB is awaiting administrator transfer confirmation for "${tx.listingTitle}".`,
       referenceId: tx.id,
       referenceType: 'transaction'
     });
@@ -616,6 +610,57 @@ export class TransactionService {
     return tx;
   }
 
+  /**
+   * ADMIN: Confirm that the seller payout was actually sent outside the platform.
+   * A real bank/Telebirr transfer reference is mandatory; this method does not initiate a transfer.
+   */
+  public confirmSellerPayout(admin: User, transactionIdOrOrderId: string, payoutReference: string): Transaction {
+    if (!admin || (admin.authRole !== 'admin' && admin.role !== 'ADMIN')) {
+      throw new Error('Unauthorized: administrator access is required.');
+    }
+    const reference = String(payoutReference || '').trim();
+    if (reference.length < 4 || reference.length > 120) {
+      throw new Error('Enter the actual bank or Telebirr transfer reference.');
+    }
+    this.init();
+    const tx = this.transactions.find((item) => item.id === transactionIdOrOrderId || item.transactionNumber === transactionIdOrOrderId || item.orderId === transactionIdOrOrderId);
+    if (!tx) throw new Error('Transaction not found.');
+    if (tx.status !== 'COMPLETED') throw new Error('The order must be completed before its seller payout can be confirmed.');
+    if (tx.payoutStatus === 'PAID') throw new Error('This seller payout has already been confirmed.');
+    if (tx.payoutStatus === 'FAILED') throw new Error('This seller payout is marked as failed. Review it before retrying.');
+    const timestamp = new Date().toISOString();
+    tx.payoutStatus = 'PAID';
+    tx.payoutDetails = {
+      accountBank: tx.payoutDetails?.accountBank || 'Seller configured payout method',
+      accountNumber: tx.payoutDetails?.accountNumber || tx.sellerPhone || 'On File',
+      accountHolder: tx.payoutDetails?.accountHolder || tx.sellerName,
+      payoutAmountETB: tx.sellerPayoutETB,
+      processedAt: timestamp,
+      processedByAdmin: admin.fullName || admin.username || admin.email,
+      payoutReference: reference
+    };
+    tx.updatedAt = timestamp;
+    this.persist();
+    auditService.log({
+      actorId: admin.id,
+      actorName: admin.fullName || admin.email,
+      actorRole: 'ADMIN',
+      action: 'PAYOUT_PROCESSED',
+      entityType: 'PAYOUT',
+      entityId: tx.id,
+      details: 'Administrator confirmed seller payout of ' + tx.sellerPayoutETB.toLocaleString() + ' ETB for order #' + tx.orderNumber + ' using transfer reference ' + reference + '.',
+      metadata: { transactionNumber: tx.transactionNumber, orderId: tx.orderId, sellerPayoutETB: tx.sellerPayoutETB, platformFeeETB: tx.platformFeeETB, payoutReference: reference }
+    });
+    notificationService.dispatch({
+      targetUserId: tx.sellerId,
+      type: 'PAYOUT_PROCESSED',
+      title: 'Seller Payout Confirmed',
+      message: 'The administrator recorded the completed payout of ' + tx.sellerPayoutETB.toLocaleString() + ' ETB for order #' + tx.orderNumber + '. Reference: ' + reference + '.',
+      referenceId: tx.id,
+      referenceType: 'transaction'
+    });
+    return tx;
+  }
   /**
    * ADMIN: Issue Refund for Transaction
    * Preserves full history and audit record
