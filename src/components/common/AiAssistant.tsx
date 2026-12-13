@@ -15,7 +15,7 @@ export const AiAssistant: React.FC = () => {
   const [messages, setMessages] = useState<Message[]>([
     {
       role: 'model',
-      parts: [{ text: 'ሰላም! እኔ የኢትዮ ONLINE MARKET ረዳት ነኝ። ስለ መግዛት፣ መሸጥ፣ ክፍያ፣ የተጠቃሚ መለያ ወይም የድረገጹ አጠቃቀም ይጠይቁኝ። AK DEVELOP ™ ነው ያዘጋጀኝ።' }]
+      parts: [{ text: 'ሰላም! እኔ የ EMNET EXCHANGE ረዳት ነኝ። ስለ መግዛት፣ መሸጥ፣ ክፍያ፣ የተጠቃሚ መለያ ወይም የድረገጹ አጠቃቀም ይጠይቁኝ። AK DEVELOP ™ ነው ያዘጋጀኝ።' }]
     }
   ]);
   const [isLoading, setIsLoading] = useState(false);
@@ -80,7 +80,7 @@ export const AiAssistant: React.FC = () => {
           setIsOpen(true);
           setIsMinimized(false);
         }}
-        aria-label="Open Ethio Online AI assistant"
+        aria-label="Open EMNET EXCHANGE AI assistant"
         className={`fixed bottom-24 md:bottom-6 right-6 z-50 p-4 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white shadow-2xl shadow-indigo-500/40 border border-white/20 transition-transform ${isOpen ? 'hidden' : 'flex'}`}
       >
         <div className="relative">
@@ -108,7 +108,7 @@ export const AiAssistant: React.FC = () => {
                   <Bot className="w-4 h-4 text-white" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-black text-white leading-none">Ethio Online AI</h3>
+                  <h3 className="text-sm font-black text-white leading-none">EMNET EXCHANGE AI</h3>
                   <span className="text-[10px] text-indigo-400 font-bold uppercase tracking-wider">mr_ebek & EXO_SMM</span>
                 </div>
               </div>
