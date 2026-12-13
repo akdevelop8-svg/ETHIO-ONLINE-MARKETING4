@@ -12,7 +12,11 @@ import {
   Heart, 
   FileText,
   Bell,
-  CheckCheck
+  CheckCheck,
+  Smartphone,
+  Shield,
+  ShoppingBag,
+  Store
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/common/Button';
@@ -20,18 +24,24 @@ import { Input } from '../components/common/Input';
 import { ESCROW_ADMINS } from '../constants';
 import { useToast } from '../components/common/Toast';
 import { apiClient } from '../api/client';
-import { AppNotification } from '../types';
+import { AppNotification, Listing, Order } from '../types';
+import { buyerService } from '../services/buyer/buyerService';
+import { ListingCard } from '../components/marketplace/ListingCard';
+import { ListingDetailModal } from '../components/marketplace/ListingDetailModal';
+import { CreateOrderModal } from '../components/marketplace/CreateOrderModal';
 
 export interface AccountViewProps {
   onOpenAdminSupport: () => void;
   onNavigateToTab: (tab: string) => void;
+  onOrderCreated?: (order: Order) => void;
 }
 
 export const AccountView: React.FC<AccountViewProps> = ({
   onOpenAdminSupport,
-  onNavigateToTab
+  onNavigateToTab,
+  onOrderCreated
 }) => {
-  const { user, logout, updateProfile, requireAuth } = useAuth();
+  const { user, logout, updateProfile, requireAuth, session } = useAuth();
   const { showToast } = useToast();
   const [fullName, setFullName] = useState(user?.fullName || '');
   const [username, setUsername] = useState(user?.username || '');
@@ -39,9 +49,32 @@ export const AccountView: React.FC<AccountViewProps> = ({
   const [isSaving, setIsSaving] = useState(false);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [loadingNotifications, setLoadingNotifications] = useState(false);
+  const [showFavorites, setShowFavorites] = useState(false);
+  const [showSecurity, setShowSecurity] = useState(false);
+  const [favoriteListings, setFavoriteListings] = useState<Listing[]>([]);
+  const [selectedFavorite, setSelectedFavorite] = useState<Listing | null>(null);
+  const [favoriteOrder, setFavoriteOrder] = useState<Listing | null>(null);
 
   useEffect(() => {
-    if (!user) {
+    useEffect(() => {
+    if (!user || !showFavorites) return;
+    let cancelled = false;
+    const loadFavorites = async () => {
+      try {
+        const [allListings, favoriteIds] = await Promise.all([
+          apiClient.get<Listing[]>('/listings'),
+          Promise.resolve(buyerService.getFavoriteListingIds(user.id))
+        ]);
+        if (!cancelled) setFavoriteListings(allListings.filter((listing) => favoriteIds.includes(listing.id)));
+      } catch (error) {
+        if (!cancelled) setFavoriteListings([]);
+      }
+    };
+    void loadFavorites();
+    return () => { cancelled = true; };
+  }, [user?.id, showFavorites]);
+
+  if (!user) {
       setNotifications([]);
       return;
     }
@@ -152,6 +185,74 @@ export const AccountView: React.FC<AccountViewProps> = ({
           </div>
         )}
       </div>
+
+      {/* Profile shortcuts matching the mobile account menu */}
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <button type="button" onClick={() => onNavigateToTab('sell')} className="flex items-center gap-2 rounded-xl border border-[#2b3b52] bg-[#142236] p-3 text-left text-[10px] font-bold text-slate-200 hover:border-amber-400/40">
+          <Store className="h-4 w-4 text-amber-300" /> My Channels
+        </button>
+        <button type="button" onClick={() => onNavigateToTab('order')} className="flex items-center gap-2 rounded-xl border border-[#2b3b52] bg-[#142236] p-3 text-left text-[10px] font-bold text-slate-200 hover:border-amber-400/40">
+          <ShoppingBag className="h-4 w-4 text-sky-300" /> My Orders
+        </button>
+        <button type="button" onClick={() => onNavigateToTab('community')} className="flex items-center gap-2 rounded-xl border border-[#2b3b52] bg-[#142236] p-3 text-left text-[10px] font-bold text-slate-200 hover:border-amber-400/40">
+          <Send className="h-4 w-4 text-cyan-300" /> Inbox
+        </button>
+        <button type="button" onClick={() => onNavigateToTab('dashboard')} className="flex items-center gap-2 rounded-xl border border-[#2b3b52] bg-[#142236] p-3 text-left text-[10px] font-bold text-slate-200 hover:border-amber-400/40">
+          <FileText className="h-4 w-4 text-violet-300" /> Dashboard
+        </button>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={() => { setShowFavorites((value) => !value); setShowSecurity(false); }} className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-[10px] font-bold ${showFavorites ? 'border-amber-300 bg-amber-400 text-slate-950' : 'border-[#2b3b52] bg-[#142236] text-slate-300'}`}>
+          <Heart className="h-3.5 w-3.5" /> Favorites
+        </button>
+        <button type="button" onClick={() => { setShowSecurity((value) => !value); setShowFavorites(false); }} className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-[10px] font-bold ${showSecurity ? 'border-amber-300 bg-amber-400 text-slate-950' : 'border-[#2b3b52] bg-[#142236] text-slate-300'}`}>
+          <Shield className="h-3.5 w-3.5" /> Security & Devices
+        </button>
+      </div>
+
+      {showFavorites && (
+        <section className="space-y-3 rounded-2xl border border-[#293b53] bg-[#101c2d] p-3">
+          <div className="flex items-center justify-between gap-2">
+            <h4 className="flex items-center gap-2 text-xs font-black text-white"><Heart className="h-4 w-4 text-rose-400" /> Saved Channels</h4>
+            <span className="text-[10px] text-slate-500">{favoriteListings.length} saved</span>
+          </div>
+          {favoriteListings.length === 0 ? (
+            <p className="rounded-xl border border-[#293b53] bg-[#0b1625] p-4 text-center text-[11px] text-slate-400">You have no saved channels yet. Tap the heart on a marketplace listing to add it here.</p>
+          ) : (
+            <div className="grid grid-cols-1 gap-3">
+              {favoriteListings.map((listing) => (
+                <ListingCard
+                  key={listing.id}
+                  listing={listing}
+                  onSelect={setSelectedFavorite}
+                  isFavorite
+                  onToggleFavorite={(id) => {
+                    buyerService.toggleFavorite(user.id, id);
+                    setFavoriteListings((prev) => prev.filter((item) => item.id !== id));
+                  }}
+                />
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {showSecurity && (
+        <section className="space-y-3 rounded-2xl border border-[#293b53] bg-[#101c2d] p-4">
+          <h4 className="flex items-center gap-2 text-xs font-black text-white"><Shield className="h-4 w-4 text-emerald-400" /> Security & Devices</h4>
+          <div className="flex items-start gap-3 rounded-xl border border-[#2b3b52] bg-[#0b1625] p-3">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-emerald-400/10 text-emerald-300"><Smartphone className="h-5 w-5" /></span>
+            <div className="min-w-0">
+              <span className="block text-[11px] font-bold text-slate-100">Current device session</span>
+              <span className="mt-1 block text-[10px] text-slate-400">This browser is currently signed in to your BIRQ GEBEYA account.</span>
+              <span className="mt-1 block break-words text-[9px] text-slate-500">Session expires: {session?.expiresAt ? new Date(session.expiresAt).toLocaleString() : 'Managed securely by the server'}</span>
+            </div>
+          </div>
+          <p className="text-[10px] leading-relaxed text-amber-200/80">Never share your password, one-time verification code, or recovery code with another person or in a listing/chat.</p>
+          <Button type="button" variant="outline" size="sm" onClick={logout} leftIcon={<LogOut className="h-3.5 w-3.5" />}>Sign Out This Device</Button>
+        </section>
+      )}
 
       {/* Notifications */}
       <div className="p-5 rounded-2xl bg-[#121824] border border-slate-800/80 space-y-3">
@@ -290,6 +391,27 @@ export const AccountView: React.FC<AccountViewProps> = ({
           Payment & Support Details
         </Button>
       </div>
+
+      {selectedFavorite && (
+        <ListingDetailModal
+          isOpen={Boolean(selectedFavorite)}
+          onClose={() => setSelectedFavorite(null)}
+          listing={selectedFavorite}
+          onInitiateBuy={(listing) => { setSelectedFavorite(null); setFavoriteOrder(listing); }}
+        />
+      )}
+      {favoriteOrder && (
+        <CreateOrderModal
+          isOpen={Boolean(favoriteOrder)}
+          onClose={() => setFavoriteOrder(null)}
+          listing={favoriteOrder}
+          onOrderCreated={(order) => {
+            setFavoriteOrder(null);
+            if (onOrderCreated) onOrderCreated(order);
+            else onNavigateToTab('order');
+          }}
+        />
+      )}
 
       {/* Sign Out Button */}
       <div className="pt-2">
