@@ -96,7 +96,7 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
     try {
       const cleanHandle = channelUrl
         .trim()
-        .replace(/^https?:\/\/(www\.)?(t\.me\/|instagram\.com\/|tiktok\.com\/@?|youtube\.com\/@?)/i, '');
+        .replace(/^https?:\/\/(www\.)?(t\.me\/|facebook\.com\/|fb\.com\/|instagram\.com\/|tiktok\.com\/@?|youtube\.com\/@?)/i, '');
       const formattedHandle = cleanHandle.startsWith('@') ? cleanHandle : `@${cleanHandle}`;
 
       const newListing = await apiClient.post<Listing>('/listings/create', {
