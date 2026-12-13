@@ -152,7 +152,7 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={isApproved ? `Payment Approved — Order #${transaction.orderNumber}` : `Direct Bank Escrow Payment — Order #${transaction.orderNumber}`}
+      title={isApproved ? `Payment Approved — Order #${transaction.orderNumber}` : `Order Payment — Order #${transaction.orderNumber}`}
       maxWidth="max-w-xl"
     >
       <div className="space-y-5 text-left">
@@ -168,9 +168,9 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
                 <span className="inline-block px-3 py-0.5 rounded-full text-xs font-black bg-emerald-400 text-slate-950 uppercase tracking-wide mb-1">
                   Payment Approved ✓
                 </span>
-                <h3 className="text-lg font-black text-slate-100">Escrow Funds Verified & Locked</h3>
+                <h3 className="text-lg font-black text-slate-100">Payment Verified</h3>
                 <p className="text-xs text-emerald-200/90 max-w-md mx-auto leading-relaxed mt-1">
-                  Your bank transfer of <strong className="text-amber-400 font-mono">{transaction.amountETB.toLocaleString()} ETB</strong> for order <strong className="text-slate-100">#{transaction.orderNumber}</strong> has been officially verified by EOM administrators.
+                  Your payment of <strong className="text-amber-400 font-mono">{transaction.amountETB.toLocaleString()} ETB</strong> for order <strong className="text-slate-100">#{transaction.orderNumber}</strong> has been reviewed and marked as verified by EMNET EXCHANGE.
                 </p>
               </div>
             </div>
@@ -180,7 +180,7 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
               <div className="p-4 rounded-2xl bg-indigo-950/30 border border-indigo-500/30 space-y-3">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <span className="text-[10px] text-indigo-300 uppercase tracking-widest font-black block">EOM Handover Ticket</span>
+                    <span className="text-[10px] text-indigo-300 uppercase tracking-widest font-black block">EMNET Order Record</span>
                     <span className="font-mono text-base font-black text-slate-100">{transaction.purchaseTicket.ticketId}</span>
                   </div>
                   <span className="px-2 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-black uppercase">Active</span>
@@ -214,7 +214,7 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
                 <span>Next Step: Account Ownership Transfer</span>
               </h4>
               <p className="text-xs text-slate-300 leading-relaxed">
-                Please contact an authorized EOM administrator on Telegram to complete the account-transfer process and receive 2FA credentials.
+                Use the official order chat/support flow to coordinate permitted ownership changes. Never share passwords, OTPs, or recovery codes.
               </p>
 
               {/* Authorized Telegram Contacts */}
@@ -250,7 +250,7 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
                   const ticket = transaction.purchaseTicket;
                   if (!ticket) return;
                   const lines = [
-                    'EOM — PURCHASE / HANDOVER TICKET',
+                    'EMNET EXCHANGE — ORDER / HANDOVER RECORD',
                     `Ticket ID: ${ticket.ticketId}`,
                     `Order: #${ticket.orderNumber}`,
                     `Ticket ID: ${ticket.ticketId}`,
@@ -331,12 +331,12 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
               </div>
             )}
 
-            {/* Escrow Manual Verification Notice */}
+            {/* Order Payment Review */}
             <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-3">
               <ShieldCheck className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
               <div className="text-xs text-amber-200 leading-relaxed">
                 <span className="font-bold text-amber-300 block mb-0.5">Direct Manual Bank Verification</span>
-                Transfer exact funds to the official EOM Bank Account. Upload your payment receipt screenshot. Payment is <strong className="text-amber-300 underline">NOT</strong> considered verified until an authorized EOM administrator reviews it.
+                Pay the exact amount for this order using the payment details shown below. Upload the receipt. Payment is <strong className="text-amber-300 underline">NOT</strong> considered verified until an authorized EMNET EXCHANGE reviewer checks it.
               </div>
             </div>
 
@@ -353,14 +353,14 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
                 <span className="font-bold text-slate-100 truncate max-w-[220px]">{transaction.listingTitle}</span>
               </div>
               <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between">
-                <span className="text-xs text-slate-400 font-semibold">Expected Deposit Amount:</span>
+                <span className="text-xs text-slate-400 font-semibold">Order Payment Amount:</span>
                 <span className="text-lg font-black text-amber-400 font-mono">
                   {transaction.amountETB.toLocaleString()} ETB
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-2 text-[11px] text-slate-400 pt-1">
-                <div>Platform Fee (25%): <span className="font-mono text-slate-300">{transaction.platformFeeETB.toLocaleString()} ETB</span></div>
-                <div>Seller Payout (75%): <span className="font-mono text-slate-300">{transaction.sellerPayoutETB.toLocaleString()} ETB</span></div>
+                <div>Platform Fee: <span className="font-mono text-slate-300">{transaction.platformFeeETB.toLocaleString()} ETB</span></div>
+                <div>Seller Payout: <span className="font-mono text-slate-300">{transaction.sellerPayoutETB.toLocaleString()} ETB</span></div>
               </div>
             </div>
 
@@ -400,9 +400,9 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
             <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-700/80 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-amber-400 uppercase tracking-wider">
-                  Official EOM Bank Account
+                  Order Payment Recipient
                 </span>
-                <span className="text-[10px] text-slate-400">Authorized Escrow</span>
+                <span className="text-[10px] text-slate-400">Payment Recipient</span>
               </div>
 
               <div className="space-y-2">
@@ -524,7 +524,7 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
               {/* Operational Notice */}
               <div className="p-3 rounded-lg bg-blue-950/30 border border-blue-800/40 text-xs text-blue-200/90 flex items-start gap-2">
                 <Info className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
-                <span>Notice: Payment is <strong>NOT</strong> considered verified until an authorized EOM administrator reviews it on the bank ledger.</span>
+                <span>Notice: This order payment is <strong>NOT</strong> marked verified until an authorized EMNET EXCHANGE reviewer checks the transaction record.</span>
               </div>
 
               {/* Submit Buttons */}
