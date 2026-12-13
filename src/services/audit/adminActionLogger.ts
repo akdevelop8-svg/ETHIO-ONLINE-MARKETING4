@@ -293,7 +293,7 @@ export class AdminActionLogger {
       actionType: 'PAYMENT_VERIFICATION',
       targetEntityType: 'PAYMENT',
       targetEntityId: paymentReference,
-      details: `Admin ${this.getCanonicalAdminIdentifier(admin)} verified ${amountETB.toLocaleString()} ETB ${provider} payment for Order ${orderId}. Escrow locked.`,
+      details: `Admin ${this.getCanonicalAdminIdentifier(admin)} verified ${amountETB.toLocaleString()} ETB ${provider} payment for Order ${orderId}.`,
       status: 'SUCCESS',
       metadata: {
         paymentReference,
@@ -342,12 +342,16 @@ export class AdminActionLogger {
     commissionETB: number,
     metadata?: Record<string, unknown>
   ): AdminActionRecord {
+    const totalAmount = sellerPayoutETB + commissionETB;
+    const sellerSharePercent = totalAmount > 0 ? ((sellerPayoutETB / totalAmount) * 100).toFixed(2) : '0.00';
+    const commissionPercent = totalAmount > 0 ? ((commissionETB / totalAmount) * 100).toFixed(2) : '0.00';
+
     return this.logAction({
       admin,
       actionType: 'ESCROW_RELEASE',
       targetEntityType: 'TRANSACTION',
       targetEntityId: transactionId,
-      details: `Admin ${this.getCanonicalAdminIdentifier(admin)} released escrow for Order ${orderId}. Payout: ${sellerPayoutETB.toLocaleString()} ETB (75%), Commission: ${commissionETB.toLocaleString()} ETB (25%).`,
+      details: `Admin ${this.getCanonicalAdminIdentifier(admin)} processed the seller payout for Order ${orderId}. Payout: ${sellerPayoutETB.toLocaleString()} ETB (${sellerSharePercent}%), Commission: ${commissionETB.toLocaleString()} ETB (${commissionPercent}%).`,
       status: 'SUCCESS',
       metadata: {
         orderId,
