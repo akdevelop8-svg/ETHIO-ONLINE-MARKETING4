@@ -71,7 +71,7 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
               filter === 'PROCESSING' ? 'bg-amber-500 text-slate-950' : 'bg-[#141B26] text-slate-300 border border-slate-800'
             }`}
           >
-            In Escrow ({orders.filter((o) => o.status === 'PROCESSING').length})
+            In Progress ({orders.filter((o) => o.status === 'PROCESSING').length})
           </button>
           <button
             onClick={() => setFilter('DISPUTED')}
@@ -122,7 +122,7 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
       {filtered.length === 0 ? (
         <EmptyState
           title="No orders found"
-          description="There are no escrow orders matching this status queue."
+          description="There are no orders matching this status queue."
         />
       ) : (
         <div className="space-y-3">
