@@ -14,7 +14,7 @@ export interface AdminSupportModalProps {
 export const AdminSupportModal: React.FC<AdminSupportModalProps> = ({
   isOpen,
   onClose,
-  title = 'Official EOM Admin & Escrow Support',
+  title = 'EMNET EXCHANGE Support',
   contextMessage
 }) => {
   return (
@@ -26,7 +26,7 @@ export const AdminSupportModal: React.FC<AdminSupportModalProps> = ({
           </div>
         ) : (
           <p className="text-xs text-slate-400">
-            Connect directly with verified Ethio Online Market administrators and automated bots for transaction assistance, escrow verification, and dispute resolution.
+            Contact the EMNET EXCHANGE operations team for order payment review, listing support, and dispute assistance.
           </p>
         )}
 
@@ -78,10 +78,10 @@ export const AdminSupportModal: React.FC<AdminSupportModalProps> = ({
         <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] text-slate-400 space-y-1">
           <div className="flex items-center gap-1.5 text-emerald-400 font-semibold">
             <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>Escrow Protection Guarantee</span>
+            <span>Payment Safety Reminder</span>
           </div>
           <p className="leading-normal">
-            Only conduct transactions through official EOM channels. EOM admins will NEVER ask for your account password or payment to personal unverified accounts.
+            Use only the payment details shown for the specific order. EMNET EXCHANGE staff will never ask for your social account password, OTP, or recovery codes.
           </p>
         </div>
 
