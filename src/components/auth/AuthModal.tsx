@@ -13,9 +13,9 @@ export const AuthModal: React.FC = () => {
   const getTitle = () => {
     switch (authModal.view) {
       case 'signin':
-        return 'Sign In to EOM';
+        return 'Sign In to EMNET EXCHANGE';
       case 'signup':
-        return 'Create EOM Account';
+        return 'Create EMNET EXCHANGE Account';
       case 'verify-email':
         return 'Verify Email Address';
       case 'forgot-password':
