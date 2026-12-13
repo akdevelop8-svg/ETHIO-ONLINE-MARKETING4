@@ -1,4 +1,5 @@
 import { apiClient } from "../api/client";
+import { PLATFORM_FEE_PERCENTAGE } from '../constants';
 import React, { useState, useEffect } from 'react';
 import { 
   Plus, 
@@ -22,6 +23,7 @@ export const SellView: React.FC = () => {
   const [analytics, setAnalytics] = useState<any>(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isPayoutModalOpen, setIsPayoutModalOpen] = useState(false);
+  const [commissionRate, setCommissionRate] = useState(PLATFORM_FEE_PERCENTAGE);
 
   const loadSellerData = async () => {
     if (!user) return;
@@ -49,6 +51,16 @@ export const SellView: React.FC = () => {
     loadSellerData();
   }, [user]);
 
+  useEffect(() => {
+    let active = true;
+    apiClient.get<{ percentage: number }>('/admin/commission')
+      .then((settings) => {
+        if (active && Number.isFinite(settings?.percentage)) setCommissionRate(settings.percentage);
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, []);
+
   if (!user) {
     return (
       <div className="p-8 text-center space-y-4 max-w-md mx-auto">
@@ -57,7 +69,7 @@ export const SellView: React.FC = () => {
         </div>
         <h3 className="text-base font-bold text-slate-100">Sign In to Sell Channels</h3>
         <p className="text-xs text-slate-400">
-          List your Telegram, TikTok, and YouTube channels with official Ethio Online Market escrow guarantee and 75% instant payout.
+          List your Facebook, Telegram, TikTok, or YouTube page or channel. The current commission rate and estimated seller share are shown before submission.
         </p>
         <Button
           variant="primary"
@@ -79,7 +91,7 @@ export const SellView: React.FC = () => {
           <span className="text-base sm:text-lg font-black text-indigo-400 font-mono">
             {(analytics?.availableBalanceETB || 0).toLocaleString()} ETB
           </span>
-          <span className="text-[10px] text-emerald-400 block">75% Net Disbursable</span>
+          <span className="text-[10px] text-emerald-400 block">{100 - commissionRate}% Net after commission</span>
         </div>
 
         <div className="p-4 rounded-2xl bg-[#070B14] border border-slate-800/80 space-y-1">
@@ -87,7 +99,7 @@ export const SellView: React.FC = () => {
           <span className="text-base sm:text-lg font-black text-purple-400 font-mono">
             {(analytics?.lockedBalanceETB || 0).toLocaleString()} ETB
           </span>
-          <span className="text-[10px] text-amber-500/60 block">In Escrow Hold</span>
+          <span className="text-[10px] text-amber-500/60 block">Pending order completion</span>
         </div>
 
         <div className="p-4 rounded-2xl bg-[#070B14] border border-slate-800/80 space-y-1">
@@ -157,7 +169,7 @@ export const SellView: React.FC = () => {
                 </div>
                 <div className="text-right">
                   <span className="text-xs font-bold text-emerald-400 font-mono">
-                    +{Number(soldListing.priceETB * 0.75).toLocaleString()} ETB
+                    +{Number(soldListing.priceETB * (1 - commissionRate / 100)).toLocaleString()} ETB
                   </span>
                   <span className="text-[10px] text-slate-500 block mt-0.5">Net Payout</span>
                 </div>
