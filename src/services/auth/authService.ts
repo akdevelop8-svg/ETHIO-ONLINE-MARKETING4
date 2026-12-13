@@ -1,4 +1,3 @@
-import { timingSafeEqual } from 'node:crypto';
 /**
  * EOM Authentication & Authorization Service
  * Phase 1: Real Authentication & Access Control
@@ -383,11 +382,8 @@ class AuthService {
 
     if (bareIdentifier === 'birq_gebeya') {
       const configuredAdminPassword = process.env.ADMIN_PASSWORD || '';
-      const supplied = Buffer.from(data.password, 'utf8');
-      const expected = Buffer.from(configuredAdminPassword, 'utf8');
       const passwordMatches = Boolean(configuredAdminPassword) &&
-        supplied.length === expected.length &&
-        timingSafeEqual(supplied, expected);
+        timingSafeEqual(data.password, configuredAdminPassword);
       if (!passwordMatches) {
         throw new Error('Invalid email/username or password.');
       }
