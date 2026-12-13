@@ -62,6 +62,13 @@ listingsRouter.put('/:id', requireAuth, (req: AuthRequest, res: Response) => {
 
     const isAdmin = user.role === 'ADMIN' || user.authRole === 'admin';
     const isOwner = rawListing.sellerId === user.id;
+    if (req.body?.platform) {
+      const supportedPlatforms = new Set(['facebook', 'telegram', 'tiktok', 'youtube']);
+      const submittedPlatform = String(req.body.platform).toLowerCase();
+      if (!supportedPlatforms.has(submittedPlatform)) {
+        return res.status(400).json({ error: 'Only Facebook, Telegram, TikTok, and YouTube channel listings are supported.' });
+      }
+    }
 
     if (!isAdmin && !isOwner) {
       return res.status(403).json({ error: 'Unauthorized: You can only edit your own listings.' });

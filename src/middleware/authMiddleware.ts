@@ -116,6 +116,18 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
       return res.status(401).json({ error: 'Unauthorized: User account not found' });
     }
 
+    // Revoke old administrator sessions, including JWTs issued before the rebrand.
+    const resolvedUsername = String(user.username || '').trim().toLowerCase().replace(/^@/, '');
+    const retiredAdminIdentity =
+      ['usr-admin-01', 'usr-admin-02'].includes(decodedId) ||
+      ['mr_ebek', 'exo_smm'].includes(resolvedUsername) ||
+      ['mr_ebek@eom.et', 'exo_smm@eom.et', 'mr_ebek@ethioonline.market', 'exo_smm@ethioonline.market'].includes(decodedEmail) ||
+      String(user.email || '').toLowerCase() === 'mr_ebek@eom.et' ||
+      String(user.email || '').toLowerCase() === 'exo_smm@eom.et';
+    if (retiredAdminIdentity) {
+      return res.status(401).json({ error: 'This administrator session has been retired. Sign in using @BIRQ_GEBEYA.' });
+    }
+
     if (!user.isActive) {
       return res.status(403).json({ error: 'Forbidden: Account suspended or deactivated' });
     }
