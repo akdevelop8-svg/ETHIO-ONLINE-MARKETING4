@@ -85,7 +85,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onOrderCreated
 
   return (
     <div className="w-full max-w-7xl mx-auto space-y-6 pb-24 text-left">
-      {/* Escrow Guarantee Banner */}
+      {/* Order Payment Safety Banner */}
       <div className="relative p-6 sm:p-8 rounded-3xl overflow-hidden border border-indigo-500/30 shadow-2xl group">
         {/* Animated Background Gradients */}
         <div className="absolute inset-0 bg-[#070B14]" />
