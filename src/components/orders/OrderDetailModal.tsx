@@ -160,7 +160,7 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
           </span>
           <div className="flex items-center gap-2">
             <span className="px-2 py-1 rounded bg-slate-800 font-mono font-semibold text-amber-300">
-              {order.transferDetails?.step || 'VERIFICATION'}
+              {order.transferDetails?.step === 'CREDENTIAL_HANDOVER' ? 'OWNERSHIP HANDOVER' : order.transferDetails?.step || 'VERIFICATION'}
             </span>
             <span className="text-slate-400">
               {order.transferDetails?.step === 'COMPLETED'
