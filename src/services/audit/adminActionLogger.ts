@@ -278,7 +278,7 @@ export class AdminActionLogger {
   }
 
   /**
-   * Log Manual Payment Deposit Verification & Escrow Lock
+   * Log per-order payment verification
    */
   public logPaymentVerification(
     admin: User,
@@ -306,7 +306,7 @@ export class AdminActionLogger {
   }
 
   /**
-   * Log Manual Payment Deposit Rejection
+   * Log rejection of an order-specific payment
    */
   public logPaymentRejection(
     admin: User,
@@ -332,7 +332,7 @@ export class AdminActionLogger {
   }
 
   /**
-   * Log Escrow Release and Seller Payout (75% seller / 25% platform)
+   * Log a confirmed seller payout using the recorded commission split
    */
   public logEscrowRelease(
     admin: User,
