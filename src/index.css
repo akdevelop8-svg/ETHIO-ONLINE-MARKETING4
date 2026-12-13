@@ -10,3 +10,17 @@
     100% { transform: perspective(1000px) rotateY(360deg); }
   }
 }
+
+
+:root {
+  color-scheme: dark;
+  background: #070d10;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+}
+html, body, #root { min-height: 100%; }
+body { margin: 0; background: #070d10; color: #e5e7eb; }
+::selection { background: rgba(16, 185, 129, .28); color: #ecfdf5; }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+button { touch-action: manipulation; }

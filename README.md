@@ -1,10 +1,10 @@
 <div align="center">
-<img width="1200" height="475" alt="Ethio Online Market" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
+<img width="1200" height="475" alt="BIRQ GEBEYA" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
 </div>
 
-# Ethio Online Market (EOM)
+# BIRQ GEBEYA (BIRQ GEBEYA)
 
-Ethio Online Market is a React/Vite marketplace with an Express API and Supabase PostgreSQL persistence.
+BIRQ GEBEYA is a React/Vite marketplace with an Express API and Supabase PostgreSQL persistence.
 
 **Deployment stack:** GitHub + Vercel + Supabase only. No Render service is required.
 
