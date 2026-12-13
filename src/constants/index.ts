@@ -217,7 +217,7 @@ export const OFFICIAL_EOM_CONTACTS: OfficialContact[] = [
     role: 'Operations Administrator',
     url: 'https://t.me/mr_ebek',
     badge: 'LEAD ADMIN',
-    description: 'Direct transaction disputes, identity verification & bank release approvals.'
+    description: 'Order payment review, transaction support, and dispute assistance.'
   },
   {
     id: 'admin_2',
@@ -226,11 +226,11 @@ export const OFFICIAL_EOM_CONTACTS: OfficialContact[] = [
     role: 'Operations & Moderation Admin',
     url: 'https://t.me/EXO_SMM',
     badge: 'OPERATIONS',
-    description: 'Channel listing review, analytics verification & seller onboarding.'
+    description: 'Listing review, analytics checks, and seller onboarding.'
   },
   {
     id: 'bot_official',
-    name: 'Official EOM Bot',
+    name: 'EMNET EXCHANGE Bot',
     username: '@Ethio_Online_Marketing_Bot',
     role: 'Automated Order Updates',
     url: 'https://t.me/Ethio_Online_Marketing_Bot',
@@ -471,7 +471,7 @@ export const INITIAL_PENDING_LISTINGS: Listing[] = [
         adminId: 'admin_1',
         adminUsername: '@mr_ebek',
         action: 'REJECTED',
-        reason: 'Detected artificial bot followers violating EOM authentic channel policies. Ownership verification rejected.',
+        reason: 'Detected artificial bot followers violating EMNET listing review standards. Ownership verification rejected.',
         timestamp: '2026-08-28T09:15:00Z'
       }
     ],
@@ -506,9 +506,9 @@ export const DEMO_ACCOUNTS = [
 
 export const ESCROW_ADMINS = [
   {
-    name: 'Admin 1 (Lead Escrow Officer)',
+    name: 'Admin 1 (Lead Operations)',
     telegram: '@mr_ebek',
-    role: 'Lead Administrator & Escrow Officer',
+    role: 'Lead Operations Administrator',
     description: 'Direct transaction disputes, identity verification & bank release approvals.'
   },
   {
