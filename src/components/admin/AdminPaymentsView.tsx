@@ -121,19 +121,19 @@ export const AdminPaymentsView: React.FC<AdminPaymentsViewProps> = ({
               {/* Breakdown Row */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-2xl bg-[#070B14]/60 border border-slate-800/40 mb-5">
                 <div className="space-y-1">
-                  <span className="text-[9px] text-slate-600 uppercase font-black tracking-widest block">Total Deposit</span>
+                  <span className="text-[9px] text-slate-600 uppercase font-black tracking-widest block">Order Payment</span>
                   <span className="font-mono font-black text-slate-200 text-sm block">
                     {tx.amountETB.toLocaleString()} <span className="text-[10px] text-slate-500">ETB</span>
                   </span>
                 </div>
                 <div className="space-y-1">
-                  <span className="text-[9px] text-slate-600 uppercase font-black tracking-widest block">EOM Fee (25%)</span>
+                  <span className="text-[9px] text-slate-600 uppercase font-black tracking-widest block">EMNET Fee</span>
                   <span className="font-mono font-black text-purple-400/80 text-sm block">
                     {tx.platformFeeETB.toLocaleString()} <span className="text-[10px]">ETB</span>
                   </span>
                 </div>
                 <div className="space-y-1">
-                  <span className="text-[9px] text-slate-600 uppercase font-black tracking-widest block">Seller Pay (75%)</span>
+                  <span className="text-[9px] text-slate-600 uppercase font-black tracking-widest block">Seller Payout</span>
                   <span className="font-mono font-black text-emerald-400/80 text-sm block">
                     {tx.sellerPayoutETB.toLocaleString()} <span className="text-[10px]">ETB</span>
                   </span>
@@ -213,7 +213,7 @@ export const AdminPaymentsView: React.FC<AdminPaymentsViewProps> = ({
                     className="shadow-lg shadow-amber-500/10"
                     leftIcon={<ShieldCheck className="w-4 h-4" />}
                   >
-                    Verify & Lock Escrow
+                    Verify Payment
                   </Button>
                 )}
 
@@ -225,7 +225,7 @@ export const AdminPaymentsView: React.FC<AdminPaymentsViewProps> = ({
                     className="border-red-500/30 text-red-400 hover:bg-red-500/10"
                     leftIcon={<RotateCcw className="w-4 h-4" />}
                   >
-                    Reverse Escrow
+                    Reverse Payment
                   </Button>
                 )}
               </div>
