@@ -65,13 +65,12 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
       }
     }
 
-    // Development / no-DB fallback: generic users collection first.
+    // No-DB development fallback: generic users collection is the source of truth.
     if (!user) {
       const users = defaultStorageAdapter.getAll<User>('users');
       user = users.find((u) => u.id === decodedId || u.email.toLowerCase() === decodedEmail);
     }
 
-    // Legacy vault fallback for existing non-DB deployments.
     if (!user) {
       try {
         const adminProbe = {
