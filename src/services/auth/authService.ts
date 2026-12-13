@@ -262,7 +262,7 @@ class AuthService {
     // 7. Check uniqueness (Email and Phone) and Reserved Admin Usernames
     const rawUsername = (data.username || '').replace(/^@/, '').toLowerCase();
     const formattedUsername = rawUsername ? `@${rawUsername}` : '';
-    if (rawUsername === 'birq_gebeya' || rawUsername === 'birq_gebeya' || rawUsername === 'mr_ebek' || rawUsername === 'exo_smm' || cleanEmail.includes('birq_gebeya') || cleanEmail.includes('mr_ebek') || cleanEmail.includes('exo_smm')) {
+    if (rawUsername === 'birq_gebeya' || rawUsername === 'mr_ebek' || rawUsername === 'exo_smm' || cleanEmail.includes('birq_gebeya') || cleanEmail.includes('mr_ebek') || cleanEmail.includes('exo_smm')) {
       throw new Error('This username or email address is reserved by BIRQ GEBEYA administration.');
     }
 
@@ -758,7 +758,7 @@ class AuthService {
       if (!rawUsername) {
         throw new Error('Username is required.');
       }
-      if (rawUsername === 'mr_ebek' || rawUsername === 'exo_smm') {
+      if (rawUsername === 'birq_gebeya' || rawUsername === 'mr_ebek' || rawUsername === 'exo_smm') {
         throw new Error('This username is reserved by BIRQ GEBEYA administration.');
       }
       const normalizedUsername = `@${rawUsername}`;
