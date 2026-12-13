@@ -43,7 +43,7 @@ export const OrderView: React.FC = () => {
         </div>
         <h3 className="text-base font-bold text-slate-100">Sign In to View Orders</h3>
         <p className="text-xs text-slate-400">
-          Manage channel transfers, confirm receipt, and view escrow verification status.
+          Manage each order, submit order-specific payment evidence, and track the review status.
         </p>
       </div>
     );
@@ -84,7 +84,7 @@ export const OrderView: React.FC = () => {
       <div className="flex items-center justify-between">
         <h3 className="text-base font-bold text-slate-100 flex items-center gap-2">
           <ShoppingBag className="w-5 h-5 text-amber-400" />
-          <span>My Escrow Orders</span>
+          <span>My Orders</span>
         </h3>
         <span className="text-xs text-slate-400 font-mono">
           {orders.length} total orders
