@@ -169,9 +169,9 @@ export const SellView: React.FC = () => {
                 </div>
                 <div className="text-right">
                   <span className="text-xs font-bold text-emerald-400 font-mono">
-                    +{Number(soldListing.priceETB * (1 - commissionRate / 100)).toLocaleString()} ETB
+                    +{Number(soldListing.priceETB).toLocaleString()} ETB
                   </span>
-                  <span className="text-[10px] text-slate-500 block mt-0.5">Net Payout</span>
+                  <span className="text-[10px] text-slate-500 block mt-0.5">Sale Amount</span>
                 </div>
               </div>
             ))
