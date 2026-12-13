@@ -766,9 +766,10 @@ class AuthService {
     const rawEmail = (user.email || '').toLowerCase();
     const isAuthorizedAdminIdentity =
       user.id === 'usr-birq-gebeya-admin' &&
-      rawUsername === (process.env.BIRQ_ADMIN_USERNAME || '@BIRQ_GEBEYA').toLowerCase().replace(/^@/, '') ||
-      user.id === 'usr-birq-gebeya-admin' &&
-      rawEmail === (process.env.BIRQ_ADMIN_EMAIL || 'admin@birqgebeya.local').toLowerCase()
+      (
+        rawUsername === (process.env.BIRQ_ADMIN_USERNAME || '@BIRQ_GEBEYA').toLowerCase().replace(/^@/, '') ||
+        rawEmail === (process.env.BIRQ_ADMIN_EMAIL || 'admin@birqgebeya.local').toLowerCase()
+      );
 
     const hasAdminRole = user.authRole === 'admin' || user.role === 'ADMIN';
 
