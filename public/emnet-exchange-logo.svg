@@ -1,16 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 132" role="img" aria-labelledby="title">
-  <title id="title">EMNET EXCHANGE — THE SOCIAL EXCHANGE</title>
-  <defs><linearGradient id="word" x1="160" y1="16" x2="520" y2="104" gradientUnits="userSpaceOnUse"><stop stop-color="#f8fafc"/><stop offset="1" stop-color="#c4b5fd"/></linearGradient></defs>
-  <g transform="translate(4 2) scale(.98)">
-    <rect x="4" y="4" width="120" height="120" rx="30" fill="#0b1020" stroke="#8b5cf6" stroke-opacity=".6" stroke-width="2"/>
-    <path d="M38 47a34 34 0 0 1 57-9l8 8" fill="none" stroke="#8b5cf6" stroke-width="9" stroke-linecap="round"/>
-    <path d="m88 28 16 18-23 3" fill="none" stroke="#8b5cf6" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M90 81a34 34 0 0 1-57 9l-8-8" fill="none" stroke="#f59e0b" stroke-width="9" stroke-linecap="round"/>
-    <path d="m40 100-16-18 23-3" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M64 42 84 53v17c0 14-9 23-20 29-11-6-20-15-20-29V53l20-11Z" fill="#11162c" stroke="#c4b5fd" stroke-width="3"/>
-    <path d="m54 66 7 7 14-16" fill="none" stroke="#fbbf24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 170" role="img" aria-labelledby="title desc">
+  <title id="title">BIRQ GEBEYA</title><desc id="desc">BIRQ GEBEYA digital marketplace logo</desc>
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe18a"/><stop offset=".46" stop-color="#f5b91b"/><stop offset="1" stop-color="#b97706"/></linearGradient>
+    <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b9c7d8"/></linearGradient>
+  </defs>
+  <g transform="translate(8 5)">
+    <path d="M52 20 C28 20 18 35 18 55 L18 117 C18 134 30 144 48 144 L91 144 C113 144 127 129 127 108 C127 94 120 84 107 79 C117 72 121 62 121 49 C121 29 108 17 86 17 Z" fill="none" stroke="url(#gold)" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M42 36 L80 36 C92 36 99 42 99 52 C99 62 92 68 80 68 L42 68 Z M42 84 L86 84 C99 84 106 91 106 102 C106 113 98 120 85 120 L42 120 Z" fill="url(#gold)"/>
+    <path d="M20 131 L127 131" stroke="#f7c64c" stroke-width="5" stroke-linecap="round"/>
+    <path d="M110 133 L133 133 L145 105 L122 105" fill="none" stroke="url(#gold)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="123" cy="148" r="5" fill="#f7c64c"/><circle cx="141" cy="148" r="5" fill="#f7c64c"/>
   </g>
-  <text x="154" y="58" fill="url(#word)" font-family="Inter,Arial,sans-serif" font-size="38" font-weight="800" letter-spacing="1.4">EMNET EXCHANGE</text>
-  <text x="157" y="91" fill="#a78bfa" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="700" letter-spacing="5">THE SOCIAL EXCHANGE</text>
-  <path d="M157 105h300" stroke="#7c3aed" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>
+  <text x="180" y="83" font-size="62" font-weight="900" font-family="Inter,Arial,sans-serif" letter-spacing="-2">
+    <tspan fill="url(#silver)">BIRQ</tspan><tspan fill="url(#gold)"> GEBEYA</tspan>
+  </text>
+  <text x="184" y="121" fill="#b7c4d5" font-size="19" font-weight="700" font-family="Inter,Arial,sans-serif" letter-spacing="3">BUY • SELL • TRADE • GROW</text>
 </svg>
