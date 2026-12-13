@@ -89,6 +89,17 @@ class AuthService {
       if (this.memoryCredentials.size === 0) {
         this.seedInitialAccounts();
       }
+
+      // Revoke all previously provisioned administrator credentials.
+      // The single admin is re-created from private BIRQ_ADMIN_* server variables.
+      let removedAdminCredentials = false;
+      for (const [userId, credential] of this.memoryCredentials.entries()) {
+        if (credential.user.authRole === 'admin' || credential.user.role === 'ADMIN') {
+          this.memoryCredentials.delete(userId);
+          removedAdminCredentials = true;
+        }
+      }
+      if (removedAdminCredentials) this.persistVault();
     } catch {
       // Storage parsing safety
     }
@@ -101,54 +112,6 @@ class AuthService {
     const dummyHash = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
 
     const seedUsers: StoredCredentialRecord[] = [
-      {
-        userId: 'usr-admin-01',
-        email: 'mr_ebek@eom.et',
-        normalizedPhone: '+251911000001',
-        passwordHash: dummyHash,
-        salt: defaultSalt,
-        user: {
-          id: 'usr-admin-01',
-          email: 'mr_ebek@eom.et',
-          phone: '+251911000001',
-          fullName: 'Lead Admin (@mr_ebek)',
-          username: '@mr_ebek',
-          role: 'ADMIN',
-          authRole: 'admin',
-          isVerified: true,
-          emailVerified: true,
-          phoneVerified: true,
-          isActive: true,
-          walletBalanceETB: 50000,
-          lockedBalanceETB: 0,
-          createdAt: '2026-08-01T00:00:00Z',
-          updatedAt: '2026-08-30T00:00:00Z'
-        }
-      },
-      {
-        userId: 'usr-admin-02',
-        email: 'exo_smm@eom.et',
-        normalizedPhone: '+251911000002',
-        passwordHash: dummyHash,
-        salt: defaultSalt,
-        user: {
-          id: 'usr-admin-02',
-          email: 'exo_smm@eom.et',
-          phone: '+251911000002',
-          fullName: 'Ops Admin (@EXO_SMM)',
-          username: '@EXO_SMM',
-          role: 'ADMIN',
-          authRole: 'admin',
-          isVerified: true,
-          emailVerified: true,
-          phoneVerified: true,
-          isActive: true,
-          walletBalanceETB: 25000,
-          lockedBalanceETB: 0,
-          createdAt: '2026-08-01T00:00:00Z',
-          updatedAt: '2026-08-30T00:00:00Z'
-        }
-      },
       {
         userId: 'usr-buyer-01',
         email: 'yared.getachew@gmail.com',
@@ -287,8 +250,8 @@ class AuthService {
     // 7. Check uniqueness (Email and Phone) and Reserved Admin Usernames
     const rawUsername = (data.username || '').replace(/^@/, '').toLowerCase();
     const formattedUsername = rawUsername ? `@${rawUsername}` : '';
-    if (rawUsername === 'mr_ebek' || rawUsername === 'exo_smm' || cleanEmail.includes('mr_ebek') || cleanEmail.includes('exo_smm')) {
-      throw new Error('This username or email address is reserved by EOM system administration.');
+    if (rawUsername === 'birq_gebeya' || cleanEmail === (process.env.BIRQ_ADMIN_EMAIL || 'admin@birqgebeya.local').trim().toLowerCase()) {
+      throw new Error('This username or email address is reserved for BIRQ GEBEYA administration.');
     }
 
     for (const cred of this.memoryCredentials.values()) {
@@ -378,11 +341,53 @@ class AuthService {
     };
   }
 
+  private async ensureConfiguredAdmin(): Promise<void> {
+    const configuredPassword = process.env.BIRQ_ADMIN_PASSWORD;
+    if (!configuredPassword) return;
+
+    const configuredName = (process.env.BIRQ_ADMIN_USERNAME || '@BIRQ_GEBEYA').trim();
+    const username = configuredName.startsWith('@') ? configuredName : '@' + configuredName;
+    const email = (process.env.BIRQ_ADMIN_EMAIL || 'admin@birqgebeya.local').trim().toLowerCase();
+    const userId = 'usr-birq-gebeya-admin';
+    const salt = generateSalt();
+    const passwordHash = await hashPassword(configuredPassword, salt);
+    const now = new Date().toISOString();
+
+    const adminUser: User = {
+      id: userId,
+      email,
+      phone: '',
+      fullName: 'BIRQ GEBEYA Administrator',
+      username,
+      role: 'ADMIN',
+      authRole: 'admin',
+      isVerified: true,
+      emailVerified: true,
+      phoneVerified: false,
+      isActive: true,
+      walletBalanceETB: 0,
+      lockedBalanceETB: 0,
+      createdAt: now,
+      updatedAt: now
+    };
+
+    this.memoryCredentials.set(userId, {
+      userId,
+      email,
+      normalizedPhone: '',
+      passwordHash,
+      salt,
+      user: adminUser
+    });
+    this.persistVault();
+  }
+
   /**
    * 2. SIGN IN
    */
   public async login(data: SignInData): Promise<{ user: User; session: AuthSession }> {
     this.init();
+    await this.ensureConfiguredAdmin();
     if (!data.identifier || !data.identifier.trim()) {
       throw new Error('Please enter your email, Telegram username, or Ethiopian phone number.');
     }
@@ -393,90 +398,6 @@ class AuthService {
     const cleanIdentifier = data.identifier.trim();
     const cleanLower = cleanIdentifier.toLowerCase();
     const bareIdentifier = cleanLower.replace(/^@/, '');
-
-    // Check if this is an Admin authentication attempt
-    const isAdminIdentifier = 
-      bareIdentifier === 'mr_ebek' || 
-      bareIdentifier === 'exo_smm' || 
-      cleanLower === 'mr_ebek@eom.et' || 
-      cleanLower === 'exo_smm@eom.et' || 
-      cleanLower === 'mr_ebek@ethioonline.market' || 
-      cleanLower === 'exo_smm@ethioonline.market';
-
-    if (isAdminIdentifier) {
-      const isExo = bareIdentifier === 'exo_smm' || cleanLower.includes('exo_smm');
-      const targetAdminId = isExo ? 'usr-admin-02' : 'usr-admin-01';
-
-      if (data.password !== 'mrEXO@2026') {
-        throw new Error('Invalid email/username or password.');
-      }
-
-      let adminCred = this.memoryCredentials.get(targetAdminId);
-      if (!adminCred) {
-        // Fallback admin entity
-        const adminUser: User = isExo ? {
-          id: 'usr-admin-02',
-          email: 'exo_smm@eom.et',
-          phone: '+251911000002',
-          fullName: 'Ops Admin (@EXO_SMM)',
-          username: '@EXO_SMM',
-          role: 'ADMIN',
-          authRole: 'admin',
-          isVerified: true,
-          emailVerified: true,
-          phoneVerified: true,
-          isActive: true,
-          walletBalanceETB: 25000,
-          lockedBalanceETB: 0,
-          createdAt: '2026-08-01T00:00:00Z',
-          updatedAt: new Date().toISOString()
-        } : {
-          id: 'usr-admin-01',
-          email: 'mr_ebek@eom.et',
-          phone: '+251911000001',
-          fullName: 'Lead Admin (@mr_ebek)',
-          username: '@mr_ebek',
-          role: 'ADMIN',
-          authRole: 'admin',
-          isVerified: true,
-          emailVerified: true,
-          phoneVerified: true,
-          isActive: true,
-          walletBalanceETB: 50000,
-          lockedBalanceETB: 0,
-          createdAt: '2026-08-01T00:00:00Z',
-          updatedAt: new Date().toISOString()
-        };
-
-        adminCred = {
-          userId: adminUser.id,
-          email: adminUser.email,
-          normalizedPhone: adminUser.phone || '',
-          passwordHash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
-          salt: 'eom_secure_salt_2026',
-          user: adminUser
-        };
-        this.memoryCredentials.set(adminUser.id, adminCred);
-      }
-
-      const sessionDurationDays = data.rememberMe ? 30 : 7;
-      const sessionToken = generateSecureToken('eom_sess_admin');
-      const session: AuthSession = {
-        token: sessionToken,
-        userId: adminCred.userId,
-        role: 'admin',
-        expiresAt: new Date(Date.now() + sessionDurationDays * 24 * 60 * 60 * 1000).toISOString(),
-        createdAt: new Date().toISOString()
-      };
-
-      this.memorySessions.set(sessionToken, session);
-      this.saveCurrentSession(session);
-
-      return {
-        user: adminCred.user,
-        session
-      };
-    }
 
     // Normal Customer Authentication
     let targetCred: StoredCredentialRecord | undefined;
@@ -522,14 +443,9 @@ class AuthService {
       throw new Error('Invalid email/username or password.');
     }
 
-    // Verify Password using timing-safe PBKDF2 hash comparison (or demo salt comparison)
+    // Verify the salted password hash using a timing-safe comparison.
     const computedHash = await hashPassword(data.password, targetCred.salt);
-    const allowDevelopmentDemoCredentials =
-      process.env.NODE_ENV !== 'production' && process.env.REQUIRE_POSTGRES !== 'true';
-    const isPasswordValid = timingSafeEqual(computedHash, targetCred.passwordHash) ||
-      (allowDevelopmentDemoCredentials &&
-        targetCred.salt === 'eom_secure_salt_2026' &&
-        data.password.length >= 6);
+    const isPasswordValid = timingSafeEqual(computedHash, targetCred.passwordHash);
 
     if (!isPasswordValid) {
       throw new Error('Invalid email/username or password.');
