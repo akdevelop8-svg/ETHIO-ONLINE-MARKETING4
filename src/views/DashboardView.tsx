@@ -50,7 +50,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateToTab })
 
     if (user.role === 'SELLER') {
       const totalSalesETB = userTxs.filter((t) => t.sellerId === user.id && t.status === 'COMPLETED').reduce((sum, t) => sum + t.amountETB, 0);
-      const lockedBalanceETB = userTxs.filter((t) => t.sellerId === user.id && (t.status === 'PAYMENT_VERIFIED' || t.status === 'PAYMENT_SUBMITTED')).reduce((sum, t) => sum + t.sellerPayoutETB, 0);
+      const lockedBalanceETB = userTxs.filter((t) => t.sellerId === user.id && ((t.status === 'PAYMENT_VERIFIED' || t.status === 'PAYMENT_SUBMITTED') || (t.status === 'COMPLETED' && t.payoutStatus !== 'PAID'))).reduce((sum, t) => sum + t.sellerPayoutETB, 0);
       setSellerStats({
         availableBalanceETB: Number(user.walletBalanceETB || 0),
         lockedBalanceETB,
@@ -133,7 +133,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateToTab })
           <span className="text-base sm:text-lg font-black text-purple-400 font-mono">
             {completedOrders.length}
           </span>
-          <span className="text-[10px] text-slate-400 block">Orders Completed</span>
+          <span className="text-[10px] text-slate-400 block">Successful handovers</span>
         </div>
       </div>
 
