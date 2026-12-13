@@ -88,8 +88,8 @@ export const SellerListingsView: React.FC<SellerListingsViewProps> = ({
               onClick={() => setFilter(t)}
               className={`px-3.5 py-1.5 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all duration-300 cursor-pointer shrink-0 border ${
                 filter === t 
-                  ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white border-indigo-400 shadow-lg shadow-indigo-500/20' 
-                  : 'bg-[#090C14] text-slate-500 border-slate-800 hover:text-slate-300 hover:border-slate-700'
+                  ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-lg shadow-amber-500/15' 
+                  : 'bg-[#142236] text-slate-400 border-[#2b3b52] hover:text-white hover:border-slate-600'
               }`}
             >
               {t.replace('_', ' ')}
@@ -101,7 +101,7 @@ export const SellerListingsView: React.FC<SellerListingsViewProps> = ({
           variant="primary"
           size="md"
           onClick={onOpenCreateModal}
-          className="w-full sm:w-auto shadow-lg shadow-indigo-500/10 bg-gradient-to-r from-indigo-600 to-purple-600 border-none"
+          className="w-full sm:w-auto shadow-lg shadow-amber-500/10 bg-gradient-to-r from-amber-300 to-yellow-500 border-none text-slate-950"
           leftIcon={<Plus className="w-3.5 h-3.5" />}
         >
           Sell New Channel
@@ -120,7 +120,7 @@ export const SellerListingsView: React.FC<SellerListingsViewProps> = ({
           {filtered.map((listing) => (
             <div
               key={listing.id}
-              className="group p-5 rounded-2xl bg-[#090C14] border border-slate-800/80 hover:border-indigo-500/30 transition-all duration-300 shadow-xl"
+              className="group p-5 rounded-2xl bg-[#121f32] border border-[#293b53] hover:border-amber-400/35 transition-all duration-300 shadow-xl"
             >
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
@@ -128,7 +128,7 @@ export const SellerListingsView: React.FC<SellerListingsViewProps> = ({
                     <PlatformBadge platform={listing.platform} showLabel={false} />
                   </div>
                   <div className="min-w-0">
-                    <span className="text-sm font-black text-slate-100 line-clamp-1 tracking-tight group-hover:text-indigo-400 transition-colors">
+                    <span className="text-sm font-black text-slate-100 line-clamp-1 tracking-tight group-hover:text-amber-300 transition-colors">
                       {listing.title}
                     </span>
                     <div className="flex items-center gap-2 mt-0.5">
@@ -165,7 +165,7 @@ export const SellerListingsView: React.FC<SellerListingsViewProps> = ({
                       href={listing.channelUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-2 rounded-xl bg-slate-900/50 hover:bg-gradient-to-r hover:from-indigo-500 hover:to-purple-500 hover:text-white text-slate-400 transition-all duration-300 border border-slate-800/50 hover:border-indigo-400 shadow-inner"
+                      className="p-2 rounded-xl bg-slate-900/50 hover:bg-amber-400 hover:text-white text-slate-400 transition-all duration-300 border border-slate-800/50 hover:border-amber-300 shadow-inner"
                       title="Visit Channel"
                     >
                       <ExternalLink className="w-4 h-4" />

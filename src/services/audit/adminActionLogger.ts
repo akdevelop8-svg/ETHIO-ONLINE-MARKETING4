@@ -10,7 +10,7 @@
  * - Customer account status updates
  * 
  * Guarantees:
- * - Records timestamp, admin identifier (@mr_ebek / @EXO_SMM), action type, and target entity
+ * - Records timestamp, admin identifier (@BIRQ_GEBEYA / @BIRQ_GEBEYA), action type, and target entity
  * - Strips and redacts any sensitive credentials, passwords, tokens, or private secrets
  * - Provides audit trails for compliance, dispute arbitration, and platform transparency
  */
@@ -21,7 +21,7 @@ import { auditRepository, AuditRepository } from '../persistence/index.js';
 export interface AdminActionRecord {
   id: string;
   timestamp: string;
-  adminIdentifier: string; // e.g. '@mr_ebek' or '@EXO_SMM'
+  adminIdentifier: string; // e.g. '@BIRQ_GEBEYA' or '@BIRQ_GEBEYA'
   adminId: string;
   adminRole: 'ADMIN' | 'admin';
   actionType: 
@@ -144,20 +144,19 @@ export class AdminActionLogger {
   }
 
   /**
-   * Derive canonical admin identifier (e.g. '@mr_ebek' or '@EXO_SMM')
+   * Derive the canonical BIRQ GEBEYA admin identifier.
    */
   public getCanonicalAdminIdentifier(admin: User | { id: string; username?: string; email?: string; fullName?: string }): string {
     if (admin.username) {
       return admin.username.startsWith('@') ? admin.username : `@${admin.username}`;
     }
     if (admin.email) {
-      if (admin.email.includes('mr_ebek')) return '@mr_ebek';
-      if (admin.email.includes('exo_smm')) return '@EXO_SMM';
+      if (admin.email.includes('birqgebeya')) return '@BIRQ_GEBEYA';
       return admin.email;
     }
     if (admin.fullName) {
-      if (admin.fullName.includes('@mr_ebek')) return '@mr_ebek';
-      if (admin.fullName.includes('@EXO_SMM')) return '@EXO_SMM';
+      if (admin.fullName.includes('@BIRQ_GEBEYA')) return '@BIRQ_GEBEYA';
+      if (admin.fullName.includes('@BIRQ_GEBEYA')) return '@BIRQ_GEBEYA';
       return admin.fullName;
     }
     return admin.id;
@@ -278,7 +277,7 @@ export class AdminActionLogger {
   }
 
   /**
-   * Log Manual Payment Deposit Verification & Escrow Lock
+   * Log per-order payment verification
    */
   public logPaymentVerification(
     admin: User,
@@ -293,7 +292,7 @@ export class AdminActionLogger {
       actionType: 'PAYMENT_VERIFICATION',
       targetEntityType: 'PAYMENT',
       targetEntityId: paymentReference,
-      details: `Admin ${this.getCanonicalAdminIdentifier(admin)} verified ${amountETB.toLocaleString()} ETB ${provider} payment for Order ${orderId}. Escrow locked.`,
+      details: `Admin ${this.getCanonicalAdminIdentifier(admin)} verified ${amountETB.toLocaleString()} ETB ${provider} payment for Order ${orderId}.`,
       status: 'SUCCESS',
       metadata: {
         paymentReference,
@@ -306,7 +305,7 @@ export class AdminActionLogger {
   }
 
   /**
-   * Log Manual Payment Deposit Rejection
+   * Log rejection of an order-specific payment
    */
   public logPaymentRejection(
     admin: User,
@@ -332,7 +331,7 @@ export class AdminActionLogger {
   }
 
   /**
-   * Log Escrow Release and Seller Payout (75% seller / 25% platform)
+   * Log a confirmed seller payout using the recorded commission split
    */
   public logEscrowRelease(
     admin: User,
@@ -342,12 +341,16 @@ export class AdminActionLogger {
     commissionETB: number,
     metadata?: Record<string, unknown>
   ): AdminActionRecord {
+    const totalAmount = sellerPayoutETB + commissionETB;
+    const sellerSharePercent = totalAmount > 0 ? ((sellerPayoutETB / totalAmount) * 100).toFixed(2) : '0.00';
+    const commissionPercent = totalAmount > 0 ? ((commissionETB / totalAmount) * 100).toFixed(2) : '0.00';
+
     return this.logAction({
       admin,
       actionType: 'ESCROW_RELEASE',
       targetEntityType: 'TRANSACTION',
       targetEntityId: transactionId,
-      details: `Admin ${this.getCanonicalAdminIdentifier(admin)} released escrow for Order ${orderId}. Payout: ${sellerPayoutETB.toLocaleString()} ETB (75%), Commission: ${commissionETB.toLocaleString()} ETB (25%).`,
+      details: `Admin ${this.getCanonicalAdminIdentifier(admin)} processed the seller payout for Order ${orderId}. Payout: ${sellerPayoutETB.toLocaleString()} ETB (${sellerSharePercent}%), Commission: ${commissionETB.toLocaleString()} ETB (${commissionPercent}%).`,
       status: 'SUCCESS',
       metadata: {
         orderId,

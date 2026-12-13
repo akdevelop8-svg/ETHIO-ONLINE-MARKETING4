@@ -53,7 +53,7 @@ export const AdminPaymentVerificationModal: React.FC<AdminPaymentVerificationMod
       const updated = await apiClient.post<Transaction>(`/admin/transactions/${transaction.id}/verify`, {
         adminNotes: adminNotes.trim() || undefined
       });
-      showToast(`Payment for #${transaction.transactionNumber} verified! Escrow locked.`, 'success');
+      showToast(`Payment for #${transaction.transactionNumber} verified.`, 'success');
       onTransactionUpdated(updated);
       onClose();
     } catch (err: any) {
@@ -104,7 +104,7 @@ export const AdminPaymentVerificationModal: React.FC<AdminPaymentVerificationMod
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="text-xs text-slate-400">Claimed Deposit Amount:</span>
+            <span className="text-xs text-slate-400">Claimed Order Payment:</span>
             <span className="font-mono text-base font-black text-slate-100">
               {transaction.amountETB.toLocaleString()} ETB
             </span>
@@ -112,13 +112,13 @@ export const AdminPaymentVerificationModal: React.FC<AdminPaymentVerificationMod
 
           <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800/80 text-xs">
             <div>
-              <span className="text-[10px] text-slate-400 uppercase block">Platform Fee (25%)</span>
+              <span className="text-[10px] text-slate-400 uppercase block">Platform Fee</span>
               <span className="font-mono font-semibold text-purple-400">
                 {transaction.platformFeeETB.toLocaleString()} ETB
               </span>
             </div>
             <div>
-              <span className="text-[10px] text-slate-400 uppercase block">Seller Payout (75%)</span>
+              <span className="text-[10px] text-slate-400 uppercase block">Seller Payout</span>
               <span className="font-mono font-semibold text-emerald-400">
                 {transaction.sellerPayoutETB.toLocaleString()} ETB
               </span>
@@ -223,7 +223,7 @@ export const AdminPaymentVerificationModal: React.FC<AdminPaymentVerificationMod
             }`}
           >
             <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-            <span>Approve & Lock Escrow</span>
+            <span>Verify Payment</span>
           </button>
           <button
             type="button"
@@ -235,7 +235,7 @@ export const AdminPaymentVerificationModal: React.FC<AdminPaymentVerificationMod
             }`}
           >
             <XCircle className="w-4 h-4 text-rose-400" />
-            <span>Reject Deposit</span>
+            <span>Reject Payment</span>
           </button>
         </div>
 
@@ -247,7 +247,7 @@ export const AdminPaymentVerificationModal: React.FC<AdminPaymentVerificationMod
               </label>
               <textarea
                 className="w-full bg-[#141B26] text-slate-100 placeholder-slate-500 rounded-xl px-3.5 py-2 text-xs border border-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
-                placeholder="e.g. Verified against BoA ledger by @mr_ebek"
+                placeholder="e.g. Verified against BoA ledger by @BIRQ_GEBEYA"
                 value={adminNotes}
                 onChange={(e) => setAdminNotes(e.target.value)}
                 rows={2}

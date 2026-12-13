@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-labelledby="title">
+<title id="title">BIRQ GEBEYA mark</title>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe18a"/><stop offset=".55" stop-color="#f5b91b"/><stop offset="1" stop-color="#b97706"/></linearGradient></defs>
+<path d="M57 19 C31 19 20 34 20 58 L20 116 C20 139 34 153 57 153 L104 153 C130 153 146 136 146 111 C146 96 139 85 125 78 C137 70 141 59 141 45 C141 28 128 18 105 18 Z" fill="none" stroke="url(#g)" stroke-width="9" stroke-linejoin="round"/>
+<path d="M48 40 H97 C111 40 119 47 119 58 C119 69 111 76 97 76 H48 Z M48 91 H104 C118 91 126 98 126 110 C126 122 117 131 103 131 H48 Z" fill="url(#g)"/>
+<path d="M18 145 H139 L151 119 H127" fill="none" stroke="url(#g)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="122" cy="157" r="6" fill="#f5b91b"/><circle cx="145" cy="157" r="6" fill="#f5b91b"/>
+</svg>

@@ -75,8 +75,8 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
     if (!user) {
       try {
         const adminProbe = {
-          id: 'usr-admin-01',
-          email: 'mr_ebek@eom.et',
+          id: 'usr-admin-birq-gebeya',
+          email: 'admin@birqgebeya.local',
           role: 'ADMIN',
           authRole: 'admin',
           isVerified: true,
@@ -93,14 +93,12 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
 
     // Admin login is intentionally backed by a small canonical identity set.
     // This keeps admin access available even when the SQL users table has not been seeded yet.
-    if (!user && (decodedId === 'usr-admin-01' || decodedId === 'usr-admin-02')) {
-      const isExo = decodedId === 'usr-admin-02';
+    if (!user && decodedId === 'usr-admin-birq-gebeya') {
       user = {
-        id: decodedId,
-        email: isExo ? 'exo_smm@eom.et' : 'mr_ebek@eom.et',
-        phone: isExo ? '+251911000002' : '+251911000001',
-        fullName: isExo ? 'Ops Admin (@EXO_SMM)' : 'Lead Admin (@mr_ebek)',
-        username: isExo ? '@EXO_SMM' : '@mr_ebek',
+        id: 'usr-admin-birq-gebeya',
+        email: 'admin@birqgebeya.local',
+        fullName: 'BIRQ GEBEYA Administrator',
+        username: '@BIRQ_GEBEYA',
         role: 'ADMIN',
         authRole: 'admin',
         isVerified: true,
@@ -109,13 +107,25 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
         isActive: true,
         walletBalanceETB: 0,
         lockedBalanceETB: 0,
-        createdAt: '2026-08-01T00:00:00.000Z',
+        createdAt: '2026-12-13T00:00:00.000Z',
         updatedAt: new Date().toISOString()
       };
     }
 
     if (!user) {
       return res.status(401).json({ error: 'Unauthorized: User account not found' });
+    }
+
+    // Revoke old administrator sessions, including JWTs issued before the rebrand.
+    const resolvedUsername = String(user.username || '').trim().toLowerCase().replace(/^@/, '');
+    const retiredAdminIdentity =
+      ['usr-admin-01', 'usr-admin-02'].includes(decodedId) ||
+      ['mr_ebek', 'exo_smm'].includes(resolvedUsername) ||
+      ['mr_ebek@eom.et', 'exo_smm@eom.et', 'mr_ebek@ethioonline.market', 'exo_smm@ethioonline.market'].includes(decodedEmail) ||
+      String(user.email || '').toLowerCase() === 'mr_ebek@eom.et' ||
+      String(user.email || '').toLowerCase() === 'exo_smm@eom.et';
+    if (retiredAdminIdentity) {
+      return res.status(401).json({ error: 'This administrator session has been retired. Sign in using @BIRQ_GEBEYA.' });
     }
 
     if (!user.isActive) {

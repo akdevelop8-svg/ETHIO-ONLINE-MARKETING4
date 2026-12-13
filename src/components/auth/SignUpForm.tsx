@@ -117,7 +117,7 @@ export const SignUpForm: React.FC = () => {
           isLoading={isSubmitting}
           leftIcon={<UserPlus className="w-4 h-4" />}
         >
-          Create EOM Account
+          Create BIRQ GEBEYA Account
         </Button>
       </form>
 

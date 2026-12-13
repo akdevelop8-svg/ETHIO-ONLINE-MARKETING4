@@ -1,5 +1,5 @@
 import { apiClient } from "../../api/client";
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { 
   Send, 
   Upload, 
@@ -14,7 +14,7 @@ import { Button } from '../common/Button';
 import { Input } from '../common/Input';
 import { Alert } from '../common/Alert';
 import { PlatformType, Listing } from '../../types';
-import { PLATFORMS_DATA, CATEGORIES_DATA } from '../../constants';
+import { PLATFORMS_DATA, CATEGORIES_DATA, PLATFORM_FEE_PERCENTAGE } from '../../constants';
 import { PlatformIcon } from '../common/Badge';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../common/Toast';
@@ -33,6 +33,7 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
   const { user } = useAuth();
   const { showToast } = useToast();
   const [platform, setPlatform] = useState<PlatformType>('telegram');
+  const [commissionRate, setCommissionRate] = useState(PLATFORM_FEE_PERCENTAGE);
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState(CATEGORIES_DATA[0]);
   const [channelUrl, setChannelUrl] = useState('');
@@ -45,10 +46,21 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
   const [ownershipProofUrl, setOwnershipProofUrl] = useState('');
   const [profileImageUrl, setProfileImageUrl] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [ownershipConfirmed, setOwnershipConfirmed] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const calculatedFee = priceETB ? Math.round((Number(priceETB) * 25) / 100) : 0;
+  const calculatedFee = priceETB ? Math.round((Number(priceETB) * commissionRate) / 100) : 0;
   const calculatedPayout = priceETB ? Number(priceETB) - calculatedFee : 0;
+
+  useEffect(() => {
+    let active = true;
+    apiClient.get<{ percentage: number }>('/admin/commission')
+      .then((settings) => {
+        if (active && Number.isFinite(settings?.percentage)) setCommissionRate(settings.percentage);
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, []);
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>, setter: React.Dispatch<React.SetStateAction<string>>) => {
     const file = e.target.files?.[0];
@@ -75,6 +87,10 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
       setError('Please fill in all required fields.');
       return;
     }
+    if (!ownershipConfirmed) {
+      setError('Confirm that you own or are authorized to list this channel. Do not submit passwords, OTPs, or recovery codes.');
+      return;
+    }
     if (Number(priceETB) < 100) {
       setError('Minimum listing price is 100 ETB.');
       return;
@@ -85,7 +101,7 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
     try {
       const cleanHandle = channelUrl
         .trim()
-        .replace(/^https?:\/\/(www\.)?(t\.me\/|instagram\.com\/|tiktok\.com\/@?|youtube\.com\/@?)/i, '');
+        .replace(/^https?:\/\/(www\.)?(t\.me\/|facebook\.com\/|fb\.com\/|instagram\.com\/|tiktok\.com\/@?|youtube\.com\/@?)/i, '');
       const formattedHandle = cleanHandle.startsWith('@') ? cleanHandle : `@${cleanHandle}`;
 
       const newListing = await apiClient.post<Listing>('/listings/create', {
@@ -241,15 +257,15 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
           </label>
         </div>
 
-        {/* 25% Escrow Commission Calculator */}
+        {/* BIRQ GEBEYA Commission Calculator */}
         {priceETB && Number(priceETB) > 0 && (
           <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-xs space-y-1">
             <div className="flex justify-between text-slate-400">
-              <span>Platform Escrow Fee (25%):</span>
+              <span>BIRQ GEBEYA Platform Fee ({commissionRate}%):</span>
               <span className="font-mono text-slate-300">{calculatedFee.toLocaleString()} ETB</span>
             </div>
             <div className="flex justify-between text-emerald-400 font-bold">
-              <span>Your Estimated Payout (75%):</span>
+              <span>Your Estimated Payout ({100 - commissionRate}%):</span>
               <span className="font-mono">{calculatedPayout.toLocaleString()} ETB</span>
             </div>
           </div>
@@ -290,6 +306,13 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({
             />
             {ownershipProofUrl && <p className="text-[10px] text-emerald-400 mt-1">Image selected</p>}
           </div>
+        </div>
+
+        <div className="rounded-xl border border-amber-400/20 bg-amber-400/5 p-3">
+          <label className="flex items-start gap-2.5 text-[11px] leading-relaxed text-slate-300">
+            <input type="checkbox" checked={ownershipConfirmed} onChange={(event) => setOwnershipConfirmed(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-600 bg-[#0b1625] text-amber-400 focus:ring-amber-400/30" />
+            <span>I confirm I own this channel or have clear authorization to list it. I will not include any account password, one-time code, or recovery code in the listing, description, chat, or uploaded proof.</span>
+          </label>
         </div>
 
         <div className="pt-2 flex items-center justify-end gap-2.5">

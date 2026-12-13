@@ -35,7 +35,7 @@ export const ForgotPasswordForm: React.FC = () => {
       <div className="text-center space-y-1">
         <h4 className="text-base font-bold text-slate-100">Reset Your Password</h4>
         <p className="text-xs text-slate-400 max-w-xs mx-auto">
-          Enter your registered EOM email address and we will generate a secure reset link.
+          Enter your registered BIRQ GEBEYA account email address and we will generate a secure reset link.
         </p>
       </div>
 

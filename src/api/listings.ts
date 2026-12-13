@@ -5,9 +5,8 @@ import { requireAuth, AuthRequest } from '../middleware/authMiddleware.js';
 
 export const listingsRouter = Router();
 
-listingsRouter.get('/', requireAuth, (req: AuthRequest, res: Response) => {
+listingsRouter.get('/', (req, res: Response) => {
   try {
-    const user = req.user as User;
     const all = listingService.getPublicApprovedListings();
     res.json(all);
   } catch (err: any) {
@@ -41,7 +40,12 @@ listingsRouter.get('/:id', requireAuth, (req: AuthRequest, res: Response) => {
 listingsRouter.post('/create', requireAuth, (req: AuthRequest, res: Response) => {
   try {
     const user = req.user as User;
-    const listing = listingService.submitListing(user, req.body);
+    const supportedPlatforms = new Set(['facebook', 'telegram', 'tiktok', 'youtube']);
+    const submittedPlatform = String(req.body?.platform || '').toLowerCase();
+    if (!supportedPlatforms.has(submittedPlatform)) {
+      return res.status(400).json({ error: 'Only Facebook, Telegram, TikTok, and YouTube channel listings are supported.' });
+    }
+    const listing = listingService.submitListing(user, { ...req.body, platform: submittedPlatform });
     res.json(listing);
   } catch (err: any) {
     res.status(400).json({ error: err.message });
@@ -58,6 +62,13 @@ listingsRouter.put('/:id', requireAuth, (req: AuthRequest, res: Response) => {
 
     const isAdmin = user.role === 'ADMIN' || user.authRole === 'admin';
     const isOwner = rawListing.sellerId === user.id;
+    if (req.body?.platform) {
+      const supportedPlatforms = new Set(['facebook', 'telegram', 'tiktok', 'youtube']);
+      const submittedPlatform = String(req.body.platform).toLowerCase();
+      if (!supportedPlatforms.has(submittedPlatform)) {
+        return res.status(400).json({ error: 'Only Facebook, Telegram, TikTok, and YouTube channel listings are supported.' });
+      }
+    }
 
     if (!isAdmin && !isOwner) {
       return res.status(403).json({ error: 'Unauthorized: You can only edit your own listings.' });

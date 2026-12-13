@@ -75,8 +75,8 @@ export const SellerPayoutModal: React.FC<SellerPayoutModalProps> = ({
     >
       <form onSubmit={handleSubmit} className="space-y-4 text-left">
         <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-200">
-          <span className="font-bold text-emerald-300 block mb-0.5">Authoritative Seller Payout</span>
-          Funds released from completed orders are processed directly to your Ethiopian bank account or Telebirr.
+          <span className="font-bold text-emerald-300 block mb-0.5">Seller Payout Request</span>
+          Seller payouts are reviewed by the operations team and marked completed only after the bank or Telebirr transfer is sent.
         </div>
 
         {error && <Alert variant="error" title="Error" message={error} />}

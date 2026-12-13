@@ -1,4 +1,5 @@
 import { apiClient } from "../api/client";
+import { PLATFORM_FEE_PERCENTAGE } from '../constants';
 import React, { useState, useEffect } from 'react';
 import { 
   DollarSign, 
@@ -36,6 +37,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateToTab })
   const [paymentModalTx, setPaymentModalTx] = useState<Transaction | null>(null);
   const [disputeModalOrder, setDisputeModalOrder] = useState<Order | null>(null);
   const [isPayoutModalOpen, setIsPayoutModalOpen] = useState(false);
+  const [commissionRate, setCommissionRate] = useState(PLATFORM_FEE_PERCENTAGE);
 
   const loadData = async () => {
     if (!user) return;
@@ -48,7 +50,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateToTab })
 
     if (user.role === 'SELLER') {
       const totalSalesETB = userTxs.filter((t) => t.sellerId === user.id && t.status === 'COMPLETED').reduce((sum, t) => sum + t.amountETB, 0);
-      const lockedBalanceETB = userTxs.filter((t) => t.sellerId === user.id && (t.status === 'PAYMENT_VERIFIED' || t.status === 'PAYMENT_SUBMITTED')).reduce((sum, t) => sum + t.sellerPayoutETB, 0);
+      const lockedBalanceETB = userTxs.filter((t) => t.sellerId === user.id && ((t.status === 'PAYMENT_VERIFIED' || t.status === 'PAYMENT_SUBMITTED') || (t.status === 'COMPLETED' && t.payoutStatus !== 'PAID'))).reduce((sum, t) => sum + t.sellerPayoutETB, 0);
       setSellerStats({
         availableBalanceETB: Number(user.walletBalanceETB || 0),
         lockedBalanceETB,
@@ -63,6 +65,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateToTab })
     loadData();
   }, [user]);
 
+  useEffect(() => {
+    let active = true;
+    apiClient.get<{ percentage: number }>('/admin/commission')
+      .then((settings) => {
+        if (active && Number.isFinite(settings?.percentage)) setCommissionRate(settings.percentage);
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, []);
+
   if (!user) {
     return (
       <div className="p-8 text-center space-y-4 max-w-md mx-auto">
@@ -71,7 +83,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateToTab })
         </div>
         <h3 className="text-base font-bold text-slate-100">Sign In to View Dashboard</h3>
         <p className="text-xs text-slate-400">
-          Track escrow deposits, channel handovers, and seller payout balances.
+          Track your orders, payment reviews, channel handovers, and seller payouts.
         </p>
       </div>
     );
@@ -83,7 +95,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateToTab })
   // Authoritative calculations
   const pendingOrders = orders.filter((o) => o.status === 'PROCESSING');
   const completedOrders = orders.filter((o) => o.status === 'SUCCESS');
-  const totalLockedEscrowETB = transactions
+  const pendingOrderPaymentETB = transactions
     .filter((t) => t.status === 'PAYMENT_VERIFIED' || t.status === 'PAYMENT_SUBMITTED')
     .reduce((sum, t) => sum + t.amountETB, 0);
 
@@ -93,15 +105,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateToTab })
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         <div className="p-4 rounded-2xl bg-[#090C14] border border-slate-800/80 space-y-1">
           <span className="text-[10px] text-slate-500 uppercase font-semibold block">
-            {isSeller ? 'Available Payout' : 'Active Escrow Total'}
+            {isSeller ? 'Available Payout' : 'Active Order Payments'}
           </span>
           <span className="text-base sm:text-lg font-black text-amber-500 font-mono">
             {isSeller
               ? `${(sellerStats?.availableBalanceETB || 0).toLocaleString()} ETB`
-              : `${totalLockedEscrowETB.toLocaleString()} ETB`}
+              : `${pendingOrderPaymentETB.toLocaleString()} ETB`}
           </span>
           <span className="text-[10px] text-slate-400 block">
-            {isSeller ? '75% Net Disbursable' : `${pendingOrders.length} active orders`}
+            {isSeller ? `${100 - commissionRate}% Net after commission` : `${pendingOrders.length} active orders`}
           </span>
         </div>
 
@@ -112,7 +124,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateToTab })
           </span>
           <span className="text-[10px] text-indigo-400 block flex items-center gap-1">
             <Clock className="w-3 h-3" />
-            <span>Escrow Mediation</span>
+            <span>Order Support</span>
           </span>
         </div>
 
@@ -121,7 +133,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateToTab })
           <span className="text-base sm:text-lg font-black text-purple-400 font-mono">
             {completedOrders.length}
           </span>
-          <span className="text-[10px] text-slate-400 block">100% Escrow Fulfilled</span>
+          <span className="text-[10px] text-slate-400 block">Successful handovers</span>
         </div>
       </div>
 
@@ -140,7 +152,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateToTab })
             onClick={() => setIsPayoutModalOpen(true)}
             leftIcon={<CreditCard className="w-3.5 h-3.5" />}
           >
-            Withdraw (75%)
+            Request Payout
           </Button>
         </div>
       )}
@@ -150,7 +162,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateToTab })
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-slate-100 flex items-center gap-2">
             <ShoppingBag className="w-4 h-4 text-indigo-400" />
-            <span>Active Escrow Orders</span>
+            <span>Active Orders</span>
           </h3>
           <button
             type="button"
@@ -163,7 +175,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateToTab })
 
         {pendingOrders.length === 0 ? (
           <div className="p-6 rounded-2xl bg-[#090C14] border border-slate-800 text-center text-xs text-slate-400">
-            No active escrow orders at the moment.
+            No active orders at the moment.
           </div>
         ) : (
           <div className="space-y-2.5">
@@ -189,7 +201,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateToTab })
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-slate-100 flex items-center gap-2">
             <DollarSign className="w-4 h-4 text-emerald-400" />
-            <span>Payment & Escrow History</span>
+            <span>Payment History</span>
           </h3>
           <button
             type="button"

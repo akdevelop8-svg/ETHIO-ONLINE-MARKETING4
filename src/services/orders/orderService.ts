@@ -4,7 +4,7 @@
  */
 
 import { Order, OrderStatus, EscrowStatus, PaymentMethodType, User, Listing, DisputeTicket } from '../../types/index.js';
-import { PLATFORM_FEE_PERCENTAGE } from '../../constants/index.js';
+import { platformSettingsService } from '../platformSettings.js';
 import { authService } from '../auth/authService.js';
 import { auditService } from '../audit/auditService.js';
 import { notificationService } from '../notifications/notificationService.js';
@@ -39,7 +39,7 @@ const INITIAL_SAMPLE_ORDERS: Order[] = [
     status: 'PROCESSING',
     escrowStatus: 'HELD',
     paymentMethod: 'TELEBIRR',
-    adminNotes: 'Funds locked in Telebirr escrow. Channel 2FA transfer initiated.',
+    adminNotes: 'Order payment review started. Approved channel ownership transfer is pending.',
     transferDetails: {
       step: 'CREDENTIAL_HANDOVER',
       initiatedAt: '2026-08-30T15:00:00Z',
@@ -71,7 +71,7 @@ const INITIAL_SAMPLE_ORDERS: Order[] = [
     status: 'SUCCESS',
     escrowStatus: 'RELEASED',
     paymentMethod: 'COMMERCIAL_BANK_OF_ETHIOPIA',
-    adminNotes: 'TikTok email transfer verified by buyer. Escrow funds transferred to seller CBE account.',
+    adminNotes: 'TikTok ownership transfer confirmed. Seller payout recorded.',
     transferDetails: {
       step: 'COMPLETED',
       initiatedAt: '2026-08-25T11:00:00Z',
@@ -104,7 +104,7 @@ const INITIAL_SAMPLE_ORDERS: Order[] = [
     status: 'PROCESSING',
     escrowStatus: 'HELD',
     paymentMethod: 'TELEBIRR',
-    adminNotes: 'Buyer deposited via Dashen Amole. YouTube Primary Owner transfer pending 7-day waiting period.',
+    adminNotes: 'Order payment recorded. YouTube ownership transfer is pending.',
     transferDetails: {
       step: 'VERIFICATION',
       initiatedAt: '2026-08-29T09:00:00Z',
@@ -132,7 +132,7 @@ const INITIAL_SAMPLE_ORDERS: Order[] = [
     status: 'CANCELLED',
     escrowStatus: 'REFUNDED',
     paymentMethod: 'TELEBIRR',
-    adminNotes: 'Listing found to be fraudulent. Buyer full deposit refunded to Telebirr.',
+    adminNotes: 'Listing found to be fraudulent. Buyer order payment refund recorded.',
     disputeReason: 'Channel rejected for bot activity.',
     createdAt: '2026-08-28T08:30:00Z',
     updatedAt: '2026-08-28T09:30:00Z'
@@ -306,7 +306,7 @@ class OrderService {
       listing.id.startsWith('demo-') ||
       listing.id.startsWith('list-seed')
     ) {
-      throw new Error('Demo channels cannot be ordered in the live escrow market.');
+      throw new Error('Demo channels cannot be ordered in the live marketplace.');
     }
 
     if (listing.sellerId === buyer.id) {
@@ -317,14 +317,14 @@ class OrderService {
       (o) => o.listingId === listing.id && o.status === 'PROCESSING'
     );
     if (existingActiveOrder) {
-      throw new Error('An active escrow order is already in progress for this channel. Please check back later.');
+      throw new Error('An active order is already in progress for this channel. Please check back later.');
     }
 
     const timestamp = new Date().toISOString();
     const amountETB = Number(listing.priceETB);
-    const platformFeeETB = Math.round((amountETB * PLATFORM_FEE_PERCENTAGE) / 100);
+    const platformFeeETB = Math.round((amountETB * platformSettingsService.getCommissionRate()) / 100);
     const sellerPayoutETB = amountETB - platformFeeETB;
-    const orderNumber = `EOM-ORD-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const orderNumber = `EMNET-ORD-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
     const newOrder: Order = {
       id: `ord-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
@@ -349,7 +349,7 @@ class OrderService {
       status: 'PROCESSING',
       escrowStatus: 'HELD',
       paymentMethod,
-      adminNotes: buyerNotes || 'Escrow deposit initiated. Channel transfer verification in progress.',
+      adminNotes: buyerNotes || 'Order payment details are ready. Payment review and ownership transfer are pending.',
       transferDetails: {
         step: 'VERIFICATION',
         initiatedAt: timestamp
@@ -362,7 +362,7 @@ class OrderService {
     try {
       transactionService.createTransactionForOrder(buyer, newOrder, paymentMethod);
     } catch (err: any) {
-      throw new Error(`Failed to initialize escrow transaction: ${err.message}`);
+      throw new Error(`Failed to create the order payment record: ${err.message}`);
     }
 
     this.orders.unshift(newOrder);
@@ -380,7 +380,7 @@ class OrderService {
       action: 'ORDER_CREATED',
       entityType: 'ORDER',
       entityId: newOrder.id,
-      details: `Created escrow order #${orderNumber} for "${listing.title}" with ${paymentMethod} (${amountETB} ETB).`,
+      details: `Created order #${orderNumber} for "${listing.title}" with ${paymentMethod} (${amountETB} ETB).`,
       metadata: {
         amountETB,
         platformFeeETB,
@@ -393,7 +393,7 @@ class OrderService {
     notificationService.dispatch({
       targetUserId: 'ADMIN',
       type: 'ORDER_CREATED',
-      title: 'New Escrow Order Placed',
+      title: 'New Order Placed',
       message: `Buyer ${buyer.fullName || buyer.email} placed order #${orderNumber} for "${listing.title}" (${amountETB} ETB).`,
       referenceId: newOrder.id,
       referenceType: 'order'
@@ -404,7 +404,7 @@ class OrderService {
       targetUserId: listing.sellerId,
       type: 'ORDER_CREATED',
       title: 'You have a new buyer!',
-      message: `An escrow order has been initiated for "${listing.title}". Escrow funds are secured by EOM admins.`,
+      message: `A new order has been created for "${listing.title}". The buyer will submit payment evidence for review before the ownership handover proceeds.`,
       referenceId: newOrder.id,
       referenceType: 'order'
     });
@@ -414,7 +414,7 @@ class OrderService {
       targetUserId: buyer.id,
       type: 'ORDER_CREATED',
       title: `Order #${orderNumber} Confirmed`,
-      message: `Your escrow order for "${listing.title}" has been created. Admins @mr_ebek and @EXO_SMM are mediating the transfer.`,
+      message: `Your order for "${listing.title}" has been created. Follow the order status and submit payment evidence for this order.`,
       referenceId: newOrder.id,
       referenceType: 'order'
     });
@@ -457,7 +457,7 @@ class OrderService {
     const timestamp = new Date().toISOString();
     order.status = 'SUCCESS';
     order.escrowStatus = 'RELEASED';
-    order.adminNotes = notes || (isAdmin ? `Completed and verified by admin ${actor.fullName || '@mr_ebek'}.` : 'Buyer confirmed channel ownership transfer.');
+    order.adminNotes = notes || (isAdmin ? `Order completion verified by admin ${actor.fullName || '@mr_ebek'}. ` : 'Buyer confirmed channel ownership transfer.');
 
     if (!order.transferDetails) {
       order.transferDetails = {
@@ -503,8 +503,8 @@ class OrderService {
     notificationService.dispatch({
       targetUserId: order.sellerId,
       type: 'ORDER_STATUS_CHANGED',
-      title: `Order #${order.orderNumber} Completed & Escrow Released`,
-      message: `Buyer verified ownership for "${order.listingTitle}". Escrow payout of ${order.sellerPayoutETB.toLocaleString()} ETB is ready.`,
+      title: `Order #${order.orderNumber} Completed`,
+      message: `Buyer confirmed receipt for "${order.listingTitle}". Seller payout of ${order.sellerPayoutETB.toLocaleString()} ETB is ready for processing.`,
       referenceId: order.id,
       referenceType: 'order'
     });
@@ -603,6 +603,16 @@ class OrderService {
       throw new Error(`Order #${orderId} not found.`);
     }
 
+    if (newStatus === 'SUCCESS') {
+      const linkedTransaction = transactionService.getTransactionByOrderId(order.id, adminUser);
+      if (!linkedTransaction) {
+        throw new Error('Cannot complete this order because its order-specific payment record is missing.');
+      }
+      if (linkedTransaction.status !== 'COMPLETED') {
+        transactionService.completeTransactionAndReleaseEscrow(adminUser, order.id);
+      }
+    }
+
     const timestamp = new Date().toISOString();
     const previousStatus = order.status;
     order.status = newStatus;
@@ -654,7 +664,7 @@ class OrderService {
       action: 'ORDER_STATUS_CHANGED',
       entityType: 'ORDER',
       entityId: order.id,
-      details: `Admin changed order #${order.orderNumber} status from "${previousStatus}" to "${newStatus}". Escrow: ${order.escrowStatus}.`,
+      details: `Admin changed order #${order.orderNumber} status from "${previousStatus}" to "${newStatus}". Payment status: ${order.escrowStatus}.`,
       metadata: {
         previousStatus,
         newStatus,
@@ -676,7 +686,7 @@ class OrderService {
       targetUserId: order.sellerId,
       type: 'ORDER_STATUS_CHANGED',
       title: `Order #${order.orderNumber} Update: ${newStatus}`,
-      message: `The escrow status for "${order.listingTitle}" is now ${order.escrowStatus}. ${newStatus === 'SUCCESS' ? 'Payout will be released to your bank account.' : ''}`,
+      message: `The order payment status for "${order.listingTitle}" is now ${order.escrowStatus}. ${newStatus === 'SUCCESS' ? 'Seller payout is awaiting transfer confirmation.' : ''}`,
       referenceId: order.id,
       referenceType: 'order'
     });
@@ -715,7 +725,7 @@ class OrderService {
     order.status = 'CANCELLED';
     order.escrowStatus = 'REFUNDED';
     order.disputeReason = reason;
-    order.adminNotes = `Cancelled by buyer: ${reason}. Escrow deposit flagged for refund.`;
+    order.adminNotes = `Cancelled by buyer: ${reason}. Order payment flagged for refund review.`;
     order.updatedAt = timestamp;
     this.persist();
 
@@ -736,7 +746,7 @@ class OrderService {
       targetUserId: 'ADMIN',
       type: 'ORDER_STATUS_CHANGED',
       title: `Order #${order.orderNumber} Cancelled by Buyer`,
-      message: `Buyer ${buyer.fullName || buyer.email} requested cancellation for order #${order.orderNumber}. Escrow refund required.`,
+      message: `Buyer ${buyer.fullName || buyer.email} requested cancellation for order #${order.orderNumber}. Order payment refund review required.`,
       referenceId: order.id,
       referenceType: 'order'
     });

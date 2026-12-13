@@ -4,8 +4,8 @@
  *
  * CRITICAL ARCHITECTURAL RULE:
  * The client is never authoritative for financial calculations or status transitions.
- * - Commission is strictly 25% (authoritatively computed)
- * - Seller payout is strictly 75% (authoritatively computed)
+ * - Commission is computed from the administrator-configured platform rate
+ * - Seller payout is the remaining order amount
  * - Transitions (PAYMENT_VERIFIED, COMPLETED, REFUNDED) strictly require authenticated authorization
  */
 
@@ -21,7 +21,8 @@ import {
   TransactionRefundRecord,
   SellerPayoutRecord
 } from '../../types/index.js';
-import { PLATFORM_FEE_PERCENTAGE, OFFICIAL_ESCROW_ACCOUNTS } from '../../constants/index.js';
+import { OFFICIAL_ESCROW_ACCOUNTS } from '../../constants/index.js';
+import { platformSettingsService } from '../platformSettings.js';
 import { authService } from '../auth/authService.js';
 import { auditService } from '../audit/auditService.js';
 import { notificationService } from '../notifications/notificationService.js';
@@ -81,7 +82,7 @@ export class TransactionService {
 
   /**
    * Authoritative Transaction Creation linked to an Escrow Order
-   * Computes exact platform commission (25%) and net seller payout (75%) authoritatively from listing price.
+   * Computes the configured platform commission and seller payout authoritatively from the listing price.
    * Client-passed amounts or fee overrides are strictly ignored.
    */
   public createTransactionForOrder(
@@ -107,10 +108,10 @@ export class TransactionService {
     const amountETB = rawListing ? Number(rawListing.priceETB) : Number(order.amountETB);
     
     // Authoritative math
-    const platformFeeETB = Math.round((amountETB * PLATFORM_FEE_PERCENTAGE) / 100);
+    const platformFeeETB = Math.round((amountETB * platformSettingsService.getCommissionRate()) / 100);
     const sellerPayoutETB = amountETB - platformFeeETB;
     const timestamp = new Date().toISOString();
-    const transactionNumber = `EOM-TX-${new Date().getFullYear()}-${Math.floor(10000 + Math.random() * 90000)}`;
+    const transactionNumber = `BIRQ-TX-${new Date().getFullYear()}-${Math.floor(10000 + Math.random() * 90000)}`;
     const escrowAccount = OFFICIAL_ESCROW_ACCOUNTS[paymentMethod] || OFFICIAL_ESCROW_ACCOUNTS.TELEBIRR;
 
     const newTx: Transaction = {
@@ -156,7 +157,7 @@ export class TransactionService {
       action: 'TRANSACTION_CREATED',
       entityType: 'TRANSACTION',
       entityId: newTx.id,
-      details: `Created escrow transaction #${newTx.transactionNumber} for ${newTx.amountETB.toLocaleString()} ETB via ${paymentMethod}.`,
+      details: `Created order payment record #${newTx.transactionNumber} for ${newTx.amountETB.toLocaleString()} ETB via ${paymentMethod}.`,
       metadata: { orderId: order.id, listingId: order.listingId, amountETB }
     });
 
@@ -224,7 +225,7 @@ export class TransactionService {
     }
 
     if (tx.status === 'PAYMENT_VERIFIED') {
-      throw new Error('Payment has already been verified and locked in escrow.');
+      throw new Error('Payment has already been verified for this order.');
     }
 
     const isResubmission = tx.status === 'PAYMENT_SUBMITTED';
@@ -286,7 +287,7 @@ export class TransactionService {
         targetUserId: tx.buyerId,
         type: 'PAYMENT_SUBMITTED',
         title: 'Payment Submitted for Verification',
-        message: `Your payment reference "${tx.paymentReference}" for order #${tx.orderNumber} has been received. Admin escrow verification is underway.`,
+        message: `Your payment reference "${tx.paymentReference}" for order #${tx.orderNumber} has been received. Order-specific payment review is underway.`,
         referenceId: tx.id,
         referenceType: 'transaction'
       });
@@ -295,7 +296,7 @@ export class TransactionService {
       notificationService.dispatch({
         targetUserId: 'ADMIN',
         type: 'PAYMENT_SUBMITTED',
-        title: 'New Escrow Payment Proof Submitted',
+        title: 'New Order Payment Proof Submitted',
         message: `Buyer ${tx.buyerName} submitted ref "${tx.paymentReference}" for ${tx.amountETB.toLocaleString()} ETB (Order #${tx.orderNumber}).`,
         referenceId: tx.id,
         referenceType: 'transaction'
@@ -307,7 +308,7 @@ export class TransactionService {
 
   /**
    * ADMIN: Verify Buyer Payment
-   * Locks escrow funds securely and advances order to verification/handover
+   * Records payment verification and advances the order to ownership handover
    */
   public verifyPaymentAsAdmin(
     admin: User,
@@ -343,9 +344,9 @@ export class TransactionService {
     const timestamp = new Date().toISOString();
     tx.status = 'PAYMENT_VERIFIED';
     tx.verificationStatus = 'VERIFIED';
-    tx.escrowStatus = 'HELD';
+    tx.escrowStatus = 'PENDING';
     tx.verifiedAt = timestamp;
-    tx.verifiedByAdmin = admin.fullName || admin.username || '@mr_ebek';
+    tx.verifiedByAdmin = admin.fullName || admin.username || '@BIRQ_GEBEYA';
     if (options?.adminNotes) {
       tx.adminNotes = options.adminNotes;
     }
@@ -354,7 +355,7 @@ export class TransactionService {
     // Issue a durable buyer handover ticket exactly once after payment verification.
     if (!tx.purchaseTicket) {
       tx.purchaseTicket = {
-        ticketId: `EOM-TKT-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`,
+        ticketId: `BIRQ-TKT-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`,
         orderId: tx.orderId,
         orderNumber: tx.orderNumber,
         transactionId: tx.id,
@@ -363,11 +364,8 @@ export class TransactionService {
         platform: tx.platform,
         buyerId: tx.buyerId,
         buyerName: tx.buyerName,
-        instructions: 'Screenshot or download this ticket and send it to @mr_ebek or @EXO_SMM on Telegram to start the ownership handover. Do not share your password outside the official EOM admins.',
-        admins: [
-          { name: 'Lead Escrow Officer', telegram: '@mr_ebek' },
-          { name: 'Operations & Moderation Admin', telegram: '@EXO_SMM' }
-        ],
+        instructions: 'Keep this order record for your reference and use the in-app support flow to coordinate approved ownership steps. Never share passwords, OTPs, or recovery codes.',
+        admins: [{ name: 'BIRQ GEBEYA', telegram: '@BIRQ_GEBEYA' }],
         issuedAt: timestamp,
         status: 'ACTIVE'
       };
@@ -400,7 +398,7 @@ export class TransactionService {
       action: 'PAYMENT_VERIFIED',
       entityType: 'PAYMENT',
       entityId: tx.id,
-      details: `Admin ${tx.verifiedByAdmin} verified escrow payment for #${tx.transactionNumber} (${tx.amountETB.toLocaleString()} ETB). Escrow locked.`,
+      details: `Admin ${tx.verifiedByAdmin} verified the order payment for #${tx.transactionNumber} (${tx.amountETB.toLocaleString()} ETB).`,
       metadata: { transactionNumber: tx.transactionNumber, orderId: tx.orderId }
     });
 
@@ -408,8 +406,8 @@ export class TransactionService {
     notificationService.dispatch({
       targetUserId: tx.buyerId,
       type: 'PAYMENT_VERIFIED',
-      title: 'Payment Verified & Escrow Locked',
-      message: `Your deposit of ${tx.amountETB.toLocaleString()} ETB is verified and locked in the EOM escrow vault. Your handover ticket ${tx.purchaseTicket?.ticketId || ''} is ready. Send the ticket screenshot to @mr_ebek or @EXO_SMM.`,
+      title: 'Order Payment Verified',
+      message: `Your order payment of ${tx.amountETB.toLocaleString()} ETB has been verified for order ${tx.orderNumber}. Your order support record ${tx.purchaseTicket?.ticketId || ''} is ready. Use the order support flow for approved ownership steps. Never share passwords, OTPs, or recovery codes.`,
       referenceId: tx.id,
       referenceType: 'transaction'
     });
@@ -418,8 +416,8 @@ export class TransactionService {
     notificationService.dispatch({
       targetUserId: tx.sellerId,
       type: 'PAYMENT_VERIFIED',
-      title: 'Buyer Deposit Secured in Escrow',
-      message: `Buyer funds for "${tx.listingTitle}" are securely held. You may proceed with channel handover and 2FA credentials.`,
+      title: 'Order Payment Verified',
+      message: `Payment for "${tx.listingTitle}" is verified for this order. Coordinate permitted ownership changes through the order support process. Never request passwords, OTPs, or recovery codes.`,
       referenceId: tx.id,
       referenceType: 'transaction'
     });
@@ -546,23 +544,23 @@ export class TransactionService {
     }
 
     if (tx.escrowStatus === 'DISPUTED') {
-      throw new Error('Cannot release escrow funds while a dispute is active. An admin must arbitrate the dispute first.');
+      throw new Error('Seller payout is paused while a dispute is active. An administrator must review the dispute first.');
     }
 
     if (tx.status === 'CANCELLED' || tx.status === 'REFUNDED' || tx.status === 'FAILED') {
-      throw new Error(`Cannot release escrow funds for a ${tx.status.toLowerCase()} transaction.`);
+      throw new Error(`Cannot process seller payout for a ${tx.status.toLowerCase()} transaction.`);
     }
 
     if (tx.status === 'PAYMENT_PENDING' || tx.verificationStatus !== 'VERIFIED') {
       throw new Error(
-        `Cannot release escrow funds: Payment must be verified in escrow by an administrator first (current verification status: ${tx.verificationStatus}).`
+        `Cannot process seller payout: an administrator must verify the order payment first (current verification status: ${tx.verificationStatus}).`
       );
     }
 
     const timestamp = new Date().toISOString();
     tx.status = 'COMPLETED';
     tx.escrowStatus = 'RELEASED';
-    tx.payoutStatus = 'PAID';
+    tx.payoutStatus = 'PROCESSING';
     tx.completedAt = timestamp;
 
     if (payoutAccount) {
@@ -571,9 +569,6 @@ export class TransactionService {
         accountNumber: payoutAccount.accountNumber,
         accountHolder: payoutAccount.accountHolder,
         payoutAmountETB: tx.sellerPayoutETB,
-        processedAt: timestamp,
-        processedByAdmin: isAdmin ? actor.fullName || '@mr_ebek' : 'System Escrow Release',
-        payoutReference: `EOM-PAY-${Math.floor(100000 + Math.random() * 900000)}`
       };
     } else if (!tx.payoutDetails) {
       tx.payoutDetails = {
@@ -581,9 +576,6 @@ export class TransactionService {
         accountNumber: tx.sellerPhone || 'On File',
         accountHolder: tx.sellerName,
         payoutAmountETB: tx.sellerPayoutETB,
-        processedAt: timestamp,
-        processedByAdmin: isAdmin ? actor.fullName || '@mr_ebek' : 'System Escrow Release',
-        payoutReference: `EOM-PAY-${Math.floor(100000 + Math.random() * 900000)}`
       };
     }
 
@@ -595,19 +587,19 @@ export class TransactionService {
       actorId: actor.id,
       actorName: actor.fullName || actor.email,
       actorRole: isAdmin ? 'ADMIN' : 'BUYER',
-      action: 'PAYOUT_PROCESSED',
+      action: 'PAYOUT_REQUESTED',
       entityType: 'PAYOUT',
       entityId: tx.id,
-      details: `Escrow released and seller payout of ${tx.sellerPayoutETB.toLocaleString()} ETB finalized for transaction #${tx.transactionNumber}.`,
+      details: `Seller payout of ${tx.sellerPayoutETB.toLocaleString()} ETB is pending manual transfer confirmation for transaction #${tx.transactionNumber}.`,
       metadata: { transactionNumber: tx.transactionNumber, sellerPayoutETB: tx.sellerPayoutETB, platformFeeETB: tx.platformFeeETB }
     });
 
     // Notify Seller
     notificationService.dispatch({
       targetUserId: tx.sellerId,
-      type: 'PAYOUT_PROCESSED',
-      title: 'Seller Payout Disbursed!',
-      message: `Escrow funds of ${tx.sellerPayoutETB.toLocaleString()} ETB (75% net proceeds) have been released for "${tx.listingTitle}".`,
+      type: 'PAYMENT_PENDING',
+      title: 'Seller Payout Pending',
+      message: `Seller payout of ${tx.sellerPayoutETB.toLocaleString()} ETB is awaiting administrator transfer confirmation for "${tx.listingTitle}".`,
       referenceId: tx.id,
       referenceType: 'transaction'
     });
@@ -615,6 +607,57 @@ export class TransactionService {
     return tx;
   }
 
+  /**
+   * ADMIN: Confirm that the seller payout was actually sent outside the platform.
+   * A real bank/Telebirr transfer reference is mandatory; this method does not initiate a transfer.
+   */
+  public confirmSellerPayout(admin: User, transactionIdOrOrderId: string, payoutReference: string): Transaction {
+    if (!admin || (admin.authRole !== 'admin' && admin.role !== 'ADMIN')) {
+      throw new Error('Unauthorized: administrator access is required.');
+    }
+    const reference = String(payoutReference || '').trim();
+    if (reference.length < 4 || reference.length > 120) {
+      throw new Error('Enter the actual bank or Telebirr transfer reference.');
+    }
+    this.init();
+    const tx = this.transactions.find((item) => item.id === transactionIdOrOrderId || item.transactionNumber === transactionIdOrOrderId || item.orderId === transactionIdOrOrderId);
+    if (!tx) throw new Error('Transaction not found.');
+    if (tx.status !== 'COMPLETED') throw new Error('The order must be completed before its seller payout can be confirmed.');
+    if (tx.payoutStatus === 'PAID') throw new Error('This seller payout has already been confirmed.');
+    if (tx.payoutStatus === 'FAILED') throw new Error('This seller payout is marked as failed. Review it before retrying.');
+    const timestamp = new Date().toISOString();
+    tx.payoutStatus = 'PAID';
+    tx.payoutDetails = {
+      accountBank: tx.payoutDetails?.accountBank || 'Seller configured payout method',
+      accountNumber: tx.payoutDetails?.accountNumber || tx.sellerPhone || 'On File',
+      accountHolder: tx.payoutDetails?.accountHolder || tx.sellerName,
+      payoutAmountETB: tx.sellerPayoutETB,
+      processedAt: timestamp,
+      processedByAdmin: admin.fullName || admin.username || admin.email,
+      payoutReference: reference
+    };
+    tx.updatedAt = timestamp;
+    this.persist();
+    auditService.log({
+      actorId: admin.id,
+      actorName: admin.fullName || admin.email,
+      actorRole: 'ADMIN',
+      action: 'PAYOUT_PROCESSED',
+      entityType: 'PAYOUT',
+      entityId: tx.id,
+      details: 'Administrator confirmed seller payout of ' + tx.sellerPayoutETB.toLocaleString() + ' ETB for order #' + tx.orderNumber + ' using transfer reference ' + reference + '.',
+      metadata: { transactionNumber: tx.transactionNumber, orderId: tx.orderId, sellerPayoutETB: tx.sellerPayoutETB, platformFeeETB: tx.platformFeeETB, payoutReference: reference }
+    });
+    notificationService.dispatch({
+      targetUserId: tx.sellerId,
+      type: 'PAYOUT_PROCESSED',
+      title: 'Seller Payout Confirmed',
+      message: 'The administrator recorded the completed payout of ' + tx.sellerPayoutETB.toLocaleString() + ' ETB for order #' + tx.orderNumber + '. Reference: ' + reference + '.',
+      referenceId: tx.id,
+      referenceType: 'transaction'
+    });
+    return tx;
+  }
   /**
    * ADMIN: Issue Refund for Transaction
    * Preserves full history and audit record
@@ -655,7 +698,7 @@ export class TransactionService {
     const refundRecord: TransactionRefundRecord = {
       refundAmountETB: tx.amountETB,
       reason: reason.trim(),
-      authorizedBy: admin.fullName || admin.username || '@mr_ebek',
+      authorizedBy: admin.fullName || admin.username || '@BIRQ_GEBEYA',
       refundedAt: timestamp,
       refundDestination: refundDestination || tx.buyerPhone || tx.buyerEmail || 'Original Payment Source'
     };
@@ -676,7 +719,7 @@ export class TransactionService {
       action: 'REFUND_ISSUED',
       entityType: 'REFUND',
       entityId: tx.id,
-      details: `Admin ${refundRecord.authorizedBy} issued full escrow refund of ${tx.amountETB.toLocaleString()} ETB for #${tx.transactionNumber}. Reason: ${reason}`,
+      details: `Admin ${refundRecord.authorizedBy} issued an order payment refund of ${tx.amountETB.toLocaleString()} ETB for #${tx.transactionNumber}. Reason: ${reason}`,
       metadata: { transactionNumber: tx.transactionNumber, orderId: tx.orderId, refundAmountETB: tx.amountETB, reason }
     });
 
@@ -684,7 +727,7 @@ export class TransactionService {
     notificationService.dispatch({
       targetUserId: tx.buyerId,
       type: 'REFUND_ISSUED',
-      title: 'Escrow Refund Processed',
+      title: 'Order Payment Refund Processed',
       message: `A full refund of ${tx.amountETB.toLocaleString()} ETB for order #${tx.orderNumber} has been issued. Reason: "${reason}".`,
       referenceId: tx.id,
       referenceType: 'transaction'
@@ -694,7 +737,7 @@ export class TransactionService {
     notificationService.dispatch({
       targetUserId: tx.sellerId,
       type: 'REFUND_ISSUED',
-      title: 'Escrow Order Refunded to Buyer',
+      title: 'Order Payment Refunded to Buyer',
       message: `Transaction #${tx.transactionNumber} for "${tx.listingTitle}" was refunded by admin. Reason: "${reason}".`,
       referenceId: tx.id,
       referenceType: 'transaction'
@@ -736,7 +779,7 @@ export class TransactionService {
     }
 
     if (tx.status === 'PAYMENT_VERIFIED' && !isAdmin) {
-      throw new Error('Payment has already been verified and locked in escrow. Please request an official admin refund or dispute resolution.');
+      throw new Error('Payment has already been verified for this order. Please request an official admin refund or dispute resolution.');
     }
 
     if (tx.status === 'CANCELLED') {
@@ -839,36 +882,33 @@ export class TransactionService {
     } else if (decision.outcome === 'RELEASE_ESCROW_SELLER') {
       tx.status = 'COMPLETED';
       tx.escrowStatus = 'RELEASED';
-      tx.payoutStatus = 'PAID';
+      tx.payoutStatus = 'PROCESSING';
       tx.completedAt = timestamp;
-      // Re-calculate the 75% for seller, 25% for platform just in case
-      const platformFee = Math.round((decision.sellerPayoutAmountETB * PLATFORM_FEE_PERCENTAGE) / 100);
+      // Recalculate commission and seller payout from the configured rate
+      const platformFee = Math.round((decision.sellerPayoutAmountETB * platformSettingsService.getCommissionRate()) / 100);
       const netPayout = decision.sellerPayoutAmountETB - platformFee;
+      tx.sellerPayoutETB = netPayout;
       
       tx.payoutDetails = {
         accountBank: 'Seller Designated Account',
         accountNumber: tx.sellerPhone || 'On File',
         accountHolder: tx.sellerName,
-        payoutAmountETB: netPayout,
-        processedAt: timestamp,
-        processedByAdmin: admin.fullName || '@mr_ebek',
-        payoutReference: `EOM-ARB-${Math.floor(100000 + Math.random() * 900000)}`
+        payoutAmountETB: netPayout
       };
     } else if (decision.outcome === 'SPLIT_SETTLEMENT') {
       tx.status = 'COMPLETED';
       tx.escrowStatus = 'RELEASED';
+      tx.payoutStatus = 'PROCESSING';
       
-      const platformFee = Math.round((decision.sellerPayoutAmountETB * PLATFORM_FEE_PERCENTAGE) / 100);
+      const platformFee = Math.round((decision.sellerPayoutAmountETB * platformSettingsService.getCommissionRate()) / 100);
       const netPayout = decision.sellerPayoutAmountETB - platformFee;
+      tx.sellerPayoutETB = netPayout;
 
       tx.payoutDetails = {
         accountBank: 'Seller Designated Account',
         accountNumber: tx.sellerPhone || 'On File',
         accountHolder: tx.sellerName,
-        payoutAmountETB: netPayout,
-        processedAt: timestamp,
-        processedByAdmin: admin.fullName || '@mr_ebek',
-        payoutReference: `EOM-SPLIT-${Math.floor(100000 + Math.random() * 900000)}`
+        payoutAmountETB: netPayout
       };
       
       tx.refundDetails = {

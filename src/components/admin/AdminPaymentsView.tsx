@@ -19,6 +19,7 @@ import { PaymentMethodBadge } from '../common/PaymentIcons';
 import { AdminPaymentVerificationModal } from '../transactions/AdminPaymentVerificationModal';
 import { AdminRefundModal } from '../transactions/AdminRefundModal';
 import { EmptyState } from '../common/StateViews';
+import { apiClient } from '../../api/client';
 
 export interface AdminPaymentsViewProps {
   currentUser: UserType | null;
@@ -36,6 +37,28 @@ export const AdminPaymentsView: React.FC<AdminPaymentsViewProps> = ({
   const [selectedTxForVerification, setSelectedTxForVerification] = useState<Transaction | null>(null);
   const [selectedTxForRefund, setSelectedTxForRefund] = useState<Transaction | null>(null);
   const [zoomedReceiptUrl, setZoomedReceiptUrl] = useState<string | null>(null);
+  const [payoutReferences, setPayoutReferences] = useState<Record<string, string>>({});
+  const [payoutErrors, setPayoutErrors] = useState<Record<string, string>>({});
+  const [confirmingPayoutId, setConfirmingPayoutId] = useState<string | null>(null);
+
+  const handleConfirmPayout = async (tx: Transaction) => {
+    const reference = (payoutReferences[tx.id] || '').trim();
+    if (reference.length < 4) {
+      setPayoutErrors((prev) => ({ ...prev, [tx.id]: 'Enter the actual transfer reference after sending the payout.' }));
+      return;
+    }
+    setConfirmingPayoutId(tx.id);
+    setPayoutErrors((prev) => ({ ...prev, [tx.id]: '' }));
+    try {
+      await apiClient.post(`/transactions/${tx.id}/payout/confirm`, { reference });
+      setPayoutReferences((prev) => ({ ...prev, [tx.id]: '' }));
+      onTransactionsUpdated();
+    } catch (error: any) {
+      setPayoutErrors((prev) => ({ ...prev, [tx.id]: error.message || 'Could not confirm the seller payout.' }));
+    } finally {
+      setConfirmingPayoutId(null);
+    }
+  };
 
   const filtered = transactions.filter((tx) => {
     if (filter === 'SUBMITTED') {
@@ -121,19 +144,19 @@ export const AdminPaymentsView: React.FC<AdminPaymentsViewProps> = ({
               {/* Breakdown Row */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-2xl bg-[#070B14]/60 border border-slate-800/40 mb-5">
                 <div className="space-y-1">
-                  <span className="text-[9px] text-slate-600 uppercase font-black tracking-widest block">Total Deposit</span>
+                  <span className="text-[9px] text-slate-600 uppercase font-black tracking-widest block">Order Payment</span>
                   <span className="font-mono font-black text-slate-200 text-sm block">
                     {tx.amountETB.toLocaleString()} <span className="text-[10px] text-slate-500">ETB</span>
                   </span>
                 </div>
                 <div className="space-y-1">
-                  <span className="text-[9px] text-slate-600 uppercase font-black tracking-widest block">EOM Fee (25%)</span>
+                  <span className="text-[9px] text-slate-600 uppercase font-black tracking-widest block">Platform Fee</span>
                   <span className="font-mono font-black text-purple-400/80 text-sm block">
                     {tx.platformFeeETB.toLocaleString()} <span className="text-[10px]">ETB</span>
                   </span>
                 </div>
                 <div className="space-y-1">
-                  <span className="text-[9px] text-slate-600 uppercase font-black tracking-widest block">Seller Pay (75%)</span>
+                  <span className="text-[9px] text-slate-600 uppercase font-black tracking-widest block">Seller Payout</span>
                   <span className="font-mono font-black text-emerald-400/80 text-sm block">
                     {tx.sellerPayoutETB.toLocaleString()} <span className="text-[10px]">ETB</span>
                   </span>
@@ -203,6 +226,44 @@ export const AdminPaymentsView: React.FC<AdminPaymentsViewProps> = ({
                 )}
               </div>
 
+              {tx.status === 'COMPLETED' && tx.payoutStatus !== 'PAID' && (
+                <div className="mt-4 p-4 rounded-2xl bg-amber-950/20 border border-amber-700/30 space-y-3">
+                  <div>
+                    <p className="text-xs font-bold text-amber-200">Seller payout awaiting transfer</p>
+                    <p className="text-[10px] text-slate-400 mt-1">
+                      Send the amount to the seller's configured payout method first. Enter the real bank or Telebirr transfer reference here only after the transfer is complete.
+                    </p>
+                  </div>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="text"
+                      value={payoutReferences[tx.id] || ''}
+                      onChange={(event) => setPayoutReferences((prev) => ({ ...prev, [tx.id]: event.target.value }))}
+                      placeholder="Actual transfer reference"
+                      aria-label="Actual seller payout transfer reference"
+                      className="min-w-0 flex-1 bg-[#080d17] text-slate-100 placeholder-slate-600 rounded-xl px-3 py-2 text-xs border border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+                    />
+                    <Button
+                      variant="success"
+                      size="md"
+                      disabled={confirmingPayoutId === tx.id || (payoutReferences[tx.id] || '').trim().length < 4}
+                      isLoading={confirmingPayoutId === tx.id}
+                      onClick={() => handleConfirmPayout(tx)}
+                    >
+                      Confirm Payout Sent
+                    </Button>
+                  </div>
+                  {payoutErrors[tx.id] && (
+                    <p role="alert" className="text-[11px] text-rose-300">{payoutErrors[tx.id]}</p>
+                  )}
+                </div>
+              )}
+              {tx.payoutStatus === 'PAID' && tx.payoutDetails?.payoutReference && (
+                <p className="mt-3 text-[10px] text-emerald-300">
+                  Seller payout confirmed • Reference: <span className="font-mono">{tx.payoutDetails.payoutReference}</span>
+                </p>
+              )}
+
               {/* Admin Action Buttons */}
               <div className="mt-6 pt-5 border-t border-slate-800/60 flex items-center justify-end gap-3">
                 {tx.status === 'PAYMENT_SUBMITTED' && (
@@ -213,7 +274,7 @@ export const AdminPaymentsView: React.FC<AdminPaymentsViewProps> = ({
                     className="shadow-lg shadow-amber-500/10"
                     leftIcon={<ShieldCheck className="w-4 h-4" />}
                   >
-                    Verify & Lock Escrow
+                    Verify Payment
                   </Button>
                 )}
 
@@ -225,7 +286,7 @@ export const AdminPaymentsView: React.FC<AdminPaymentsViewProps> = ({
                     className="border-red-500/30 text-red-400 hover:bg-red-500/10"
                     leftIcon={<RotateCcw className="w-4 h-4" />}
                   >
-                    Reverse Escrow
+                    Reverse Payment
                   </Button>
                 )}
               </div>

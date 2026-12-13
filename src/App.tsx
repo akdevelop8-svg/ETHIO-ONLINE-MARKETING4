@@ -39,12 +39,12 @@ const MainApp: React.FC = () => {
     // Fetch the server-created transaction. Never read transaction state from a browser-local service.
     try {
       const tx = await apiClient.get<Transaction>(`/transactions/order/${order.id}`);
-      if (!tx) throw new Error('Escrow transaction was not created for this order.');
+      if (!tx) throw new Error('The order payment record was not created for this order.');
       setActivePaymentOrder(order);
       setActivePaymentTx(tx);
       setCurrentTab('order');
     } catch (error) {
-      console.error('Failed to load the escrow transaction after order creation:', error);
+      console.error('Failed to load the order payment record after order creation:', error);
       setActivePaymentOrder(null);
       setActivePaymentTx(null);
       setCurrentTab('order');
@@ -68,6 +68,7 @@ const MainApp: React.FC = () => {
           <AccountView
             onOpenAdminSupport={() => setIsAdminSupportOpen(true)}
             onNavigateToTab={setCurrentTab}
+            onOrderCreated={handleOrderCreated}
           />
         ) : <MarketplaceView onOrderCreated={handleOrderCreated} />;
       case 'admin':
@@ -79,7 +80,7 @@ const MainApp: React.FC = () => {
               </div>
               <h3 className="text-base font-bold text-slate-100">Access Restricted</h3>
               <p className="text-xs text-slate-400 leading-relaxed">
-                The Admin Control Center is strictly restricted to authorized Ethio Online Market Escrow Officers and Administrators (@mr_ebek & @EXO_SMM).
+                The Admin Control Center is strictly restricted to authorized BIRQ GEBEYA administrator (@BIRQ_GEBEYA).
               </p>
               <Button variant="secondary" size="md" onClick={() => setCurrentTab('marketplace')}>
                 Return to Marketplace
@@ -94,7 +95,7 @@ const MainApp: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#05070A] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-950/40 via-[#05070A] to-[#05070A] text-slate-100 flex flex-col font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+    <div className="min-h-screen bg-[#0b1422] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-800/20 via-[#0b1422] to-[#0b1422] text-slate-100 flex flex-col font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
       {/* Top Header */}
       <Header
         activeTab={currentTab}
@@ -107,7 +108,7 @@ const MainApp: React.FC = () => {
       </main>
 
       {/* Desktop / Global Footer */}
-      <Footer onOpenAdminSupport={() => setIsAdminSupportOpen(true)} />
+      <Footer onNavigate={handleTabChange} onOpenAdminSupport={() => setIsAdminSupportOpen(true)} />
 
       {/* Mobile Bottom Navigation */}
       <BottomNav
@@ -120,13 +121,13 @@ const MainApp: React.FC = () => {
       {/* Global Auth Modal */}
       <AuthModal />
 
-      {/* Admin Escrow Support & Bank Info Modal */}
+      {/* BIRQ GEBEYA Support & Payment Information Modal */}
       <AdminSupportModal
         isOpen={isAdminSupportOpen}
         onClose={() => setIsAdminSupportOpen(false)}
       />
 
-      {/* Quick Buyer Payment Deposit Modal */}
+      {/* Order-specific Buyer Payment Modal */}
       {activePaymentOrder && activePaymentTx && (
         <BuyerPaymentModal
           isOpen={Boolean(activePaymentOrder)}

@@ -1,11 +1,5 @@
 import React from 'react';
-import { 
-  LayoutDashboard, 
-  Store, 
-  Plus, 
-  ShoppingBag, 
-  User 
-} from 'lucide-react';
+import { Grid2X2, Home, MessageCircle, Plus, UserRound } from 'lucide-react';
 import { AppTab } from '../../types';
 import { useAuth } from '../../context/AuthContext';
 
@@ -14,94 +8,41 @@ export interface BottomNavProps {
   onSelectTab: (tab: AppTab) => void;
 }
 
-export const BottomNav: React.FC<BottomNavProps> = ({
-  activeTab,
-  onSelectTab
-}) => {
+export const BottomNav: React.FC<BottomNavProps> = ({ activeTab, onSelectTab }) => {
   const { requireAuth } = useAuth();
 
-  const handleTabClick = (tab: AppTab) => {
-    switch (tab) {
-      case 'dashboard':
-        requireAuth('Sign in to view your dashboard, earnings, and analytics.', () => onSelectTab('dashboard'));
-        break;
-      case 'sell':
-        requireAuth('Sign in to list a social media channel for sale on EOM.', () => onSelectTab('sell'));
-        break;
-      case 'order':
-        requireAuth('Sign in to view your orders and trade history.', () => onSelectTab('order'));
-        break;
-      default:
-        onSelectTab(tab);
-        break;
-    }
-  };
+  const openSell = () => requireAuth('Sign in to manage your channels and list a new one.', () => onSelectTab('sell'));
+  const itemClass = (active: boolean) =>
+    `flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 py-1 transition-colors ${
+      active ? 'text-amber-300' : 'text-slate-400 hover:text-slate-200'
+    }`;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-40 bg-[#0E1420]/95 backdrop-blur-lg border-t border-slate-800/90 py-1.5 px-3">
-      <div className="max-w-xl mx-auto flex items-center justify-between">
-        {/* Dashboard */}
-        <button
-          onClick={() => handleTabClick('dashboard')}
-          className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors cursor-pointer ${
-            activeTab === 'dashboard' ? 'text-amber-400 font-bold' : 'text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <LayoutDashboard className="w-5 h-5 mb-0.5" />
-          <span className="text-[10px] tracking-tight">Dashboard</span>
+    <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#26374e] bg-[#0c1625]/96 px-2 pb-[max(6px,env(safe-area-inset-bottom))] pt-1.5 shadow-[0_-10px_30px_rgba(0,0,0,0.22)] backdrop-blur-xl">
+      <div className="mx-auto flex w-full max-w-xl items-end justify-between">
+        <button type="button" onClick={() => onSelectTab('marketplace')} className={itemClass(activeTab === 'marketplace')}>
+          <Home className="h-5 w-5" />
+          <span className="text-[9px] font-semibold">Home</span>
         </button>
-
-        {/* Marketplace */}
-        <button
-          onClick={() => handleTabClick('marketplace')}
-          className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors cursor-pointer ${
-            activeTab === 'marketplace' ? 'text-amber-400 font-bold' : 'text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <Store className="w-5 h-5 mb-0.5" />
-          <span className="text-[10px] tracking-tight">Marketplace</span>
+        <button type="button" onClick={openSell} className={itemClass(activeTab === 'sell')}>
+          <Grid2X2 className="h-5 w-5" />
+          <span className="text-[9px] font-semibold">Channels</span>
         </button>
-
-        {/* Sell (Prominent Center + Button) */}
-        <div className="flex flex-col items-center justify-center flex-1 -mt-5">
-          <button
-            onClick={() => handleTabClick('sell')}
-            className={`w-12 h-12 rounded-full flex items-center justify-center shadow-lg transition-transform active:scale-95 cursor-pointer ${
-              activeTab === 'sell'
-                ? 'bg-gradient-to-tr from-amber-400 to-amber-300 text-slate-950 shadow-amber-500/40 ring-4 ring-slate-900'
-                : 'bg-amber-500 text-slate-950 shadow-amber-500/30 hover:bg-amber-400 ring-4 ring-slate-900'
-            }`}
-            title="List a channel for sale"
-          >
-            <Plus className="w-6 h-6 stroke-[2.5]" />
+        <div className="-mt-5 flex flex-1 flex-col items-center justify-center">
+          <button type="button" onClick={openSell} aria-label="Create a channel listing" title="Create a listing" className="grid h-12 w-12 place-items-center rounded-full border-4 border-[#0c1625] bg-gradient-to-br from-amber-300 to-yellow-500 text-slate-950 shadow-lg shadow-amber-500/25 transition-transform active:scale-95">
+            <Plus className="h-6 w-6 stroke-[3]" />
           </button>
-          <span className={`text-[10px] mt-0.5 ${activeTab === 'sell' ? 'text-amber-400 font-bold' : 'text-slate-400'}`}>
-            Sell
-          </span>
+          <span className="mt-0.5 text-[9px] font-bold text-amber-300">Sell</span>
         </div>
-
-        {/* Order */}
-        <button
-          onClick={() => handleTabClick('order')}
-          className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors cursor-pointer ${
-            activeTab === 'order' ? 'text-amber-400 font-bold' : 'text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <ShoppingBag className="w-5 h-5 mb-0.5" />
-          <span className="text-[10px] tracking-tight">Order</span>
+        <button type="button" onClick={() => onSelectTab('community')} className={itemClass(activeTab === 'community')}>
+          <MessageCircle className="h-5 w-5" />
+          <span className="text-[9px] font-semibold">Inbox</span>
         </button>
-
-        {/* Account */}
-        <button
-          onClick={() => handleTabClick('account')}
-          className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors cursor-pointer ${
-            activeTab === 'account' ? 'text-amber-400 font-bold' : 'text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <User className="w-5 h-5 mb-0.5" />
-          <span className="text-[10px] tracking-tight">Account</span>
+        <button type="button" onClick={() => onSelectTab('account')} className={itemClass(activeTab === 'account')}>
+          <UserRound className="h-5 w-5" />
+          <span className="text-[9px] font-semibold">Profile</span>
         </button>
       </div>
-    </div>
+    </nav>
   );
 };

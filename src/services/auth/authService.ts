@@ -102,51 +102,26 @@ class AuthService {
 
     const seedUsers: StoredCredentialRecord[] = [
       {
-        userId: 'usr-admin-01',
-        email: 'mr_ebek@eom.et',
-        normalizedPhone: '+251911000001',
+        userId: 'usr-admin-birq-gebeya',
+        email: 'admin@birqgebeya.local',
+        normalizedPhone: '',
         passwordHash: dummyHash,
         salt: defaultSalt,
         user: {
-          id: 'usr-admin-01',
-          email: 'mr_ebek@eom.et',
-          phone: '+251911000001',
-          fullName: 'Lead Admin (@mr_ebek)',
-          username: '@mr_ebek',
+          id: 'usr-admin-birq-gebeya',
+          email: 'admin@birqgebeya.local',
+          fullName: 'BIRQ GEBEYA Administrator',
+          username: '@BIRQ_GEBEYA',
           role: 'ADMIN',
           authRole: 'admin',
           isVerified: true,
           emailVerified: true,
           phoneVerified: true,
           isActive: true,
-          walletBalanceETB: 50000,
+          walletBalanceETB: 0,
           lockedBalanceETB: 0,
-          createdAt: '2026-08-01T00:00:00Z',
-          updatedAt: '2026-08-30T00:00:00Z'
-        }
-      },
-      {
-        userId: 'usr-admin-02',
-        email: 'exo_smm@eom.et',
-        normalizedPhone: '+251911000002',
-        passwordHash: dummyHash,
-        salt: defaultSalt,
-        user: {
-          id: 'usr-admin-02',
-          email: 'exo_smm@eom.et',
-          phone: '+251911000002',
-          fullName: 'Ops Admin (@EXO_SMM)',
-          username: '@EXO_SMM',
-          role: 'ADMIN',
-          authRole: 'admin',
-          isVerified: true,
-          emailVerified: true,
-          phoneVerified: true,
-          isActive: true,
-          walletBalanceETB: 25000,
-          lockedBalanceETB: 0,
-          createdAt: '2026-08-01T00:00:00Z',
-          updatedAt: '2026-08-30T00:00:00Z'
+          createdAt: '2026-12-13T00:00:00.000Z',
+          updatedAt: '2026-12-13T00:00:00.000Z'
         }
       },
       {
@@ -287,8 +262,8 @@ class AuthService {
     // 7. Check uniqueness (Email and Phone) and Reserved Admin Usernames
     const rawUsername = (data.username || '').replace(/^@/, '').toLowerCase();
     const formattedUsername = rawUsername ? `@${rawUsername}` : '';
-    if (rawUsername === 'mr_ebek' || rawUsername === 'exo_smm' || cleanEmail.includes('mr_ebek') || cleanEmail.includes('exo_smm')) {
-      throw new Error('This username or email address is reserved by EOM system administration.');
+    if (rawUsername === 'birq_gebeya' || rawUsername === 'mr_ebek' || rawUsername === 'exo_smm' || cleanEmail.includes('birq_gebeya') || cleanEmail.includes('mr_ebek') || cleanEmail.includes('exo_smm')) {
+      throw new Error('This username or email address is reserved by BIRQ GEBEYA administration.');
     }
 
     for (const cred of this.memoryCredentials.values()) {
@@ -394,73 +369,57 @@ class AuthService {
     const cleanLower = cleanIdentifier.toLowerCase();
     const bareIdentifier = cleanLower.replace(/^@/, '');
 
-    // Check if this is an Admin authentication attempt
-    const isAdminIdentifier = 
-      bareIdentifier === 'mr_ebek' || 
-      bareIdentifier === 'exo_smm' || 
-      cleanLower === 'mr_ebek@eom.et' || 
-      cleanLower === 'exo_smm@eom.et' || 
-      cleanLower === 'mr_ebek@ethioonline.market' || 
+    // One server-configured administrator identity; retired aliases are never accepted.
+    const isRetiredAdminIdentifier =
+      ['mr_ebek', 'exo_smm'].includes(bareIdentifier) ||
+      cleanLower === 'mr_ebek@eom.et' ||
+      cleanLower === 'exo_smm@eom.et' ||
+      cleanLower === 'mr_ebek@ethioonline.market' ||
       cleanLower === 'exo_smm@ethioonline.market';
+    if (isRetiredAdminIdentifier) {
+      throw new Error('This administrator username is no longer active. Use @BIRQ_GEBEYA.');
+    }
 
-    if (isAdminIdentifier) {
-      const isExo = bareIdentifier === 'exo_smm' || cleanLower.includes('exo_smm');
-      const targetAdminId = isExo ? 'usr-admin-02' : 'usr-admin-01';
-
-      if (data.password !== 'mrEXO@2026') {
+    if (bareIdentifier === 'birq_gebeya') {
+      const configuredAdminPassword = process.env.ADMIN_PASSWORD || '';
+      const passwordMatches = Boolean(configuredAdminPassword) &&
+        timingSafeEqual(data.password, configuredAdminPassword);
+      if (!passwordMatches) {
         throw new Error('Invalid email/username or password.');
       }
 
+      const targetAdminId = 'usr-admin-birq-gebeya';
       let adminCred = this.memoryCredentials.get(targetAdminId);
       if (!adminCred) {
-        // Fallback admin entity
-        const adminUser: User = isExo ? {
-          id: 'usr-admin-02',
-          email: 'exo_smm@eom.et',
-          phone: '+251911000002',
-          fullName: 'Ops Admin (@EXO_SMM)',
-          username: '@EXO_SMM',
+        const adminUser: User = {
+          id: targetAdminId,
+          email: 'admin@birqgebeya.local',
+          fullName: 'BIRQ GEBEYA Administrator',
+          username: '@BIRQ_GEBEYA',
           role: 'ADMIN',
           authRole: 'admin',
           isVerified: true,
           emailVerified: true,
           phoneVerified: true,
           isActive: true,
-          walletBalanceETB: 25000,
+          walletBalanceETB: 0,
           lockedBalanceETB: 0,
-          createdAt: '2026-08-01T00:00:00Z',
-          updatedAt: new Date().toISOString()
-        } : {
-          id: 'usr-admin-01',
-          email: 'mr_ebek@eom.et',
-          phone: '+251911000001',
-          fullName: 'Lead Admin (@mr_ebek)',
-          username: '@mr_ebek',
-          role: 'ADMIN',
-          authRole: 'admin',
-          isVerified: true,
-          emailVerified: true,
-          phoneVerified: true,
-          isActive: true,
-          walletBalanceETB: 50000,
-          lockedBalanceETB: 0,
-          createdAt: '2026-08-01T00:00:00Z',
+          createdAt: '2026-12-13T00:00:00.000Z',
           updatedAt: new Date().toISOString()
         };
-
         adminCred = {
           userId: adminUser.id,
           email: adminUser.email,
-          normalizedPhone: adminUser.phone || '',
+          normalizedPhone: '',
           passwordHash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
-          salt: 'eom_secure_salt_2026',
+          salt: 'birq_gebeya_admin_salt_2026',
           user: adminUser
         };
         this.memoryCredentials.set(adminUser.id, adminCred);
       }
 
       const sessionDurationDays = data.rememberMe ? 30 : 7;
-      const sessionToken = generateSecureToken('eom_sess_admin');
+      const sessionToken = generateSecureToken('birq_gebeya_admin_session');
       const session: AuthSession = {
         token: sessionToken,
         userId: adminCred.userId,
@@ -799,8 +758,8 @@ class AuthService {
       if (!rawUsername) {
         throw new Error('Username is required.');
       }
-      if (rawUsername === 'mr_ebek' || rawUsername === 'exo_smm') {
-        throw new Error('This username is reserved by EOM system administration.');
+      if (rawUsername === 'birq_gebeya' || rawUsername === 'mr_ebek' || rawUsername === 'exo_smm') {
+        throw new Error('This username is reserved by BIRQ GEBEYA administration.');
       }
       const normalizedUsername = `@${rawUsername}`;
       for (const [id, otherCred] of this.memoryCredentials.entries()) {
@@ -836,9 +795,7 @@ class AuthService {
 
   /**
    * 7. ADMIN AUTHORIZATION GATEKEEPER
-   * Strictly restricts administrative control to the TWO authorized EOM administrators:
-   * - Admin 1: @mr_ebek
-   * - Admin 2: @EXO_SMM
+   * Strictly restricts administrative control to the single BIRQ GEBEYA administrator: @BIRQ_GEBEYA.
    */
   public checkAdminAccess(user: User | null): { isAuthorized: boolean; granted: boolean; reason?: 'GUEST_DENIED' | 'FORBIDDEN' | 'INACTIVE' } {
     if (!user) {
@@ -850,18 +807,10 @@ class AuthService {
 
     const rawUsername = (user.username || '').toLowerCase().replace(/^@/, '');
     const rawEmail = (user.email || '').toLowerCase();
-    const isAuthorizedAdminIdentity = 
-      rawUsername === 'mr_ebek' || 
-      rawUsername === 'exo_smm' || 
-      rawEmail === 'mr_ebek@eom.et' || 
-      rawEmail === 'exo_smm@eom.et' || 
-      rawEmail === 'mr_ebek@ethioonline.market' || 
-      rawEmail === 'exo_smm@ethioonline.market' || 
-      user.id === 'usr-admin-01' || 
-      user.id === 'usr-admin-02' || 
-      user.id === 'admin-ebek-id' || 
-      user.id === 'admin-exo-id' || 
-      user.id === 'admin-system-bot';
+    const isAuthorizedAdminIdentity =
+      rawUsername === 'birq_gebeya' ||
+      rawEmail === 'admin@birqgebeya.local' ||
+      user.id === 'usr-admin-birq-gebeya';
 
     const hasAdminRole = user.authRole === 'admin' || user.role === 'ADMIN';
 

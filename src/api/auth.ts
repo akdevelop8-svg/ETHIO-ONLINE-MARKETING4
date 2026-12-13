@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import { timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import { pool } from '../db/pg.js';
 import { authService } from '../services/auth/authService.js';
@@ -43,54 +44,41 @@ authRouter.post('/login', authRateLimiter, async (req, res) => {
     const loginPhoneCheck = validateEthiopianPhone(identifier);
     const normalizedLoginPhone = loginPhoneCheck.isValid ? loginPhoneCheck.normalized : identifier.trim();
 
-    // Check for Admin Login (@mr_ebek or @EXO_SMM)
-    const isAdminIdent = 
-      bareIdent === 'mr_ebek' || 
-      bareIdent === 'exo_smm' || 
-      cleanIdent === 'mr_ebek@eom.et' || 
-      cleanIdent === 'exo_smm@eom.et' || 
-      cleanIdent === 'mr_ebek@ethioonline.market' || 
-      cleanIdent === 'exo_smm@ethioonline.market';
+    // Retired administrator handles are blocked and cannot fall through to customer login.
+    const isRetiredAdminIdent = ['mr_ebek', 'exo_smm'].includes(bareIdent) ||
+      cleanIdent === 'mr_ebek@eom.et' || cleanIdent === 'exo_smm@eom.et' ||
+      cleanIdent === 'mr_ebek@ethioonline.market' || cleanIdent === 'exo_smm@ethioonline.market';
+    if (isRetiredAdminIdent) {
+      return res.status(401).json({ error: 'This administrator username is no longer active. Use @BIRQ_GEBEYA.' });
+    }
 
-    if (isAdminIdent) {
-      const configuredAdminPassword = process.env.ADMIN_PASSWORD || (process.env.NODE_ENV === 'production' ? '' : 'mrEXO@2026');
-      if (!configuredAdminPassword || password !== configuredAdminPassword) {
-        return res.status(401).json({ error: 'Invalid email/username or password.' });
+    if (bareIdent === 'birq_gebeya') {
+      const configuredAdminPassword = process.env.ADMIN_PASSWORD || '';
+      const supplied = Buffer.from(password, 'utf8');
+      const expected = Buffer.from(configuredAdminPassword, 'utf8');
+      const passwordMatches = Boolean(configuredAdminPassword) &&
+        supplied.length === expected.length &&
+        timingSafeEqual(supplied, expected);
+      if (!passwordMatches) {
+        return res.status(401).json({ error: 'Invalid administrator username or password.' });
       }
 
-      const isExo = bareIdent === 'exo_smm' || cleanIdent.includes('exo_smm');
-      const adminUser: User = isExo ? {
-        id: 'usr-admin-02',
-        email: 'exo_smm@eom.et',
-        phone: '+251911000002',
-        fullName: 'Ops Admin (@EXO_SMM)',
-        username: '@EXO_SMM',
+      const now = new Date().toISOString();
+      const adminUser: User = {
+        id: 'usr-admin-birq-gebeya',
+        email: 'admin@birqgebeya.local',
+        fullName: 'BIRQ GEBEYA Administrator',
+        username: '@BIRQ_GEBEYA',
         role: 'ADMIN',
         authRole: 'admin',
         isVerified: true,
         emailVerified: true,
         phoneVerified: true,
         isActive: true,
-        walletBalanceETB: 25000,
+        walletBalanceETB: 0,
         lockedBalanceETB: 0,
-        createdAt: '2026-08-01T00:00:00Z',
-        updatedAt: new Date().toISOString()
-      } : {
-        id: 'usr-admin-01',
-        email: 'mr_ebek@eom.et',
-        phone: '+251911000001',
-        fullName: 'Lead Admin (@mr_ebek)',
-        username: '@mr_ebek',
-        role: 'ADMIN',
-        authRole: 'admin',
-        isVerified: true,
-        emailVerified: true,
-        phoneVerified: true,
-        isActive: true,
-        walletBalanceETB: 50000,
-        lockedBalanceETB: 0,
-        createdAt: '2026-08-01T00:00:00Z',
-        updatedAt: new Date().toISOString()
+        createdAt: '2026-12-13T00:00:00.000Z',
+        updatedAt: now
       };
 
       const token = jwt.sign(
@@ -134,8 +122,8 @@ authRouter.post('/login', authRateLimiter, async (req, res) => {
 
     if (!user) {
       const allUsers = authService.getAllUsersForAdmin({
-        id: 'usr-admin-01',
-        email: 'mr_ebek@eom.et',
+        id: 'usr-admin-birq-gebeya',
+        email: 'admin@birqgebeya.local',
         role: 'ADMIN',
         authRole: 'admin',
         isVerified: true,
@@ -237,12 +225,9 @@ authRouter.post('/register', authRateLimiter, async (req, res) => {
 
     // Check reserved administrative handles
     if (
-      rawUsername === 'mr_ebek' || 
-      rawUsername === 'exo_smm' || 
-      cleanEmail.includes('mr_ebek') || 
-      cleanEmail.includes('exo_smm')
+      rawUsername === 'birq_gebeya' || rawUsername === 'mr_ebek' || rawUsername === 'exo_smm' || cleanEmail.includes('birq_gebeya') || cleanEmail.includes('mr_ebek') || cleanEmail.includes('exo_smm')
     ) {
-      return res.status(400).json({ error: 'This username or email address is reserved by EOM system administration.' });
+      return res.status(400).json({ error: 'This username or email address is reserved by BIRQ GEBEYA administration.' });
     }
 
     const phoneValue = (phone || '').trim();
@@ -415,8 +400,8 @@ authRouter.put('/profile', requireAuth, async (req: AuthRequest, res) => {
       }
       const normalizedPhone = phoneUpdate?.normalized ?? undefined;
       const normalizedUsername = username !== undefined ? `@${String(username).trim().replace(/^@/, '').toLowerCase()}` : undefined;
-      if (normalizedUsername === '@' || normalizedUsername === '@mr_ebek' || normalizedUsername === '@exo_smm') {
-        return res.status(400).json({ error: 'This username is reserved by EOM system administration or is invalid.' });
+      if (normalizedUsername === '@' || normalizedUsername === '@birq_gebeya' || normalizedUsername === '@mr_ebek' || normalizedUsername === '@exo_smm') {
+        return res.status(400).json({ error: 'This username is reserved by BIRQ GEBEYA administration or is invalid.' });
       }
 
       if (normalizedPhone) {
