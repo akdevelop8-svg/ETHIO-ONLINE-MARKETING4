@@ -84,7 +84,7 @@ export const Footer: React.FC<FooterProps> = ({
             </ul>
           </div>
 
-          {/* Col 3: Escrow & Security */}
+          {/* Col 3: Trust & Safety */}
           <div className="space-y-2.5">
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300">Trust & Security</h4>
             <ul className="space-y-2 text-xs text-slate-400">
@@ -154,7 +154,7 @@ export const Footer: React.FC<FooterProps> = ({
         {/* Bottom Strip */}
         <div className="pt-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-[10px] text-slate-500 font-medium">
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
-            <p>© {new Date().getFullYear()} ኢትዮ Online Market.</p>
+            <p>© {new Date().getFullYear()} EMNET EXCHANGE.</p>
             <span className="font-mono text-slate-600">v2.0.0</span>
             <a 
               href="https://t.me/AK_DEVELOP2" 
