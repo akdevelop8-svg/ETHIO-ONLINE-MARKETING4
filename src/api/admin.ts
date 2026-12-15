@@ -427,6 +427,27 @@ adminRouter.post('/site-settings/maintenance', requireAuth, requireAdmin, (req: 
 // Seller payout requests are queued for manual bank/mobile-money settlement.
 // Marking a request PAID records an administrator-confirmed external transfer;
 // this endpoint does not initiate a bank transfer by itself.
+adminRouter.get('/escrow-payouts', requireAuth, requireAdmin, (req: AuthRequest, res: any) => {
+  try {
+    const transactions = transactionService.getAllTransactionsForAdmin(req.user as User);
+    res.json(transactions.filter((tx) => tx.status === 'COMPLETED' && tx.escrowStatus === 'RELEASED' && tx.payoutStatus !== 'PAID'));
+  } catch (err: any) {
+    res.status(400).json({ error: err.message || 'Could not load escrow payouts.' });
+  }
+});
+
+adminRouter.post('/transactions/:id/payout', requireAuth, requireAdmin, (req: AuthRequest, res: any) => {
+  try {
+    const adminUser = req.user as User;
+    const { accountBank, accountNumber, accountHolder, payoutReference } = req.body || {};
+    const tx = transactionService.recordSellerPayout(adminUser, req.params.id, { accountBank, accountNumber, accountHolder, payoutReference });
+    adminActionLogger.logAction({ admin: adminUser, actionType: 'COMMISSION_SETTLEMENT', targetEntityType: 'TRANSACTION', targetEntityId: tx.id, details: 'Recorded seller payout reference for transaction ' + tx.transactionNumber + '.' });
+    res.json(tx);
+  } catch (err: any) {
+    res.status(400).json({ error: err.message || 'Could not record seller payout.' });
+  }
+});
+
 adminRouter.get('/payouts', requireAuth, requireAdmin, (req: AuthRequest, res: any) => {
   try {
     res.json(sellerService.getAllPayoutRequests(req.user as User));
