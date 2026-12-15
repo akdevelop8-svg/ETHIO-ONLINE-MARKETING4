@@ -5,11 +5,11 @@ import { Button } from '../components/common/Button';
 import { Input } from '../components/common/Input';
 import { useToast } from '../components/common/Toast';
 import { apiClient } from '../api/client';
-import { Listing } from '../types';
+import { AppTab, Listing } from '../types';
 
 export interface AccountViewProps {
   onOpenAdminSupport: () => void;
-  onNavigateToTab: (tab: string) => void;
+  onNavigateToTab: (tab: AppTab) => void;
 }
 
 type AccountPanel = 'menu' | 'profile' | 'favorites';

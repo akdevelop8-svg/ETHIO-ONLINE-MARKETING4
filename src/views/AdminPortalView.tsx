@@ -21,6 +21,7 @@ import { AdminAuditLogView } from '../components/admin/AdminAuditLogView';
 import { AdminDisputesView } from '../components/admin/AdminDisputesView';
 import { AdminPayoutsView } from '../components/admin/AdminPayoutsView';
 import { Tabs } from '../components/common/Tabs';
+import { Button } from '../components/common/Button';
 
 export const AdminPortalView: React.FC = () => {
   const { user } = useAuth();
