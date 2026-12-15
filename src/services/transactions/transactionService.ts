@@ -645,7 +645,8 @@ export class TransactionService {
     admin: User,
     transactionIdOrOrderId: string,
     reason: string,
-    refundDestination?: string
+    refundDestination?: string,
+    refundReference?: string
   ): Transaction {
     const authCheck = authService.checkAdminAccess(admin);
     if (!authCheck.granted) {
@@ -654,6 +655,9 @@ export class TransactionService {
 
     if (!reason || !reason.trim()) {
       throw new Error('A detailed refund reason is required.');
+    }
+    if (!refundReference || !refundReference.trim()) {
+      throw new Error('Enter the actual external bank/mobile-money refund reference after the refund has been sent.');
     }
 
     this.init();
@@ -670,7 +674,10 @@ export class TransactionService {
     }
 
     if (tx.status === 'COMPLETED') {
-      throw new Error('Cannot issue refund for an already completed transaction where payout was released.');
+      throw new Error('Cannot refund an order after seller payout/escrow release has been completed.');
+    }
+    if (tx.verificationStatus !== 'VERIFIED') {
+      throw new Error('Only funds verified and held in escrow can be refunded through this workflow.');
     }
 
     const timestamp = new Date().toISOString();
@@ -679,7 +686,8 @@ export class TransactionService {
       reason: reason.trim(),
       authorizedBy: admin.fullName || admin.username || '@AK_MARKET',
       refundedAt: timestamp,
-      refundDestination: refundDestination || tx.buyerPhone || tx.buyerEmail || 'Original Payment Source'
+      refundDestination: refundDestination || tx.buyerPhone || tx.buyerEmail || 'Original Payment Source',
+      refundReference: refundReference.trim().slice(0, 120)
     };
 
     tx.status = 'REFUNDED';
@@ -698,7 +706,7 @@ export class TransactionService {
       action: 'REFUND_ISSUED',
       entityType: 'REFUND',
       entityId: tx.id,
-      details: `Admin ${refundRecord.authorizedBy} issued full escrow refund of ${tx.amountETB.toLocaleString()} ETB for #${tx.transactionNumber}. Reason: ${reason}`,
+      details: `Admin ${refundRecord.authorizedBy} recorded an external escrow refund of ${tx.amountETB.toLocaleString()} ETB for #${tx.transactionNumber}. Reference: ${refundRecord.refundReference}. Reason: ${reason}`,
       metadata: { transactionNumber: tx.transactionNumber, orderId: tx.orderId, refundAmountETB: tx.amountETB, reason }
     });
 
@@ -707,7 +715,7 @@ export class TransactionService {
       targetUserId: tx.buyerId,
       type: 'REFUND_ISSUED',
       title: 'Escrow Refund Processed',
-      message: `A full refund of ${tx.amountETB.toLocaleString()} ETB for order #${tx.orderNumber} has been issued. Reason: "${reason}".`,
+      message: `A refund of ${tx.amountETB.toLocaleString()} ETB for order #${tx.orderNumber} has been recorded. External reference: ${refundRecord.refundReference}. Reason: "${reason}".`,
       referenceId: tx.id,
       referenceType: 'transaction'
     });

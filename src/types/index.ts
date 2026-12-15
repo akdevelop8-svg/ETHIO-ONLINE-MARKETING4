@@ -390,6 +390,7 @@ export interface TransactionRefundRecord {
   authorizedBy: string;
   refundedAt: string;
   refundDestination?: string;
+  refundReference?: string;
   notes?: string;
 }
 

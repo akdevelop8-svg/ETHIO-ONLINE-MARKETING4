@@ -28,6 +28,7 @@ export const AdminRefundModal: React.FC<AdminRefundModalProps> = ({
   const [refundDestination, setRefundDestination] = useState(
     transaction?.buyerPhone || transaction?.buyerEmail || ''
   );
+  const [refundReference, setRefundReference] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -37,7 +38,12 @@ export const AdminRefundModal: React.FC<AdminRefundModalProps> = ({
     e.preventDefault();
     if (!user) return;
     if (!reason.trim()) {
-      setError('A mandatory reason is required to issue an official escrow refund.');
+      setError('A mandatory reason is required to record an official escrow refund.');
+      return;
+    }
+
+    if (!refundReference.trim()) {
+      setError('Enter the actual external bank/mobile-money refund reference after the refund has been sent.');
       return;
     }
 
@@ -46,7 +52,8 @@ export const AdminRefundModal: React.FC<AdminRefundModalProps> = ({
     try {
       const updated = await apiClient.post<Transaction>(`/admin/transactions/${transaction.id}/refund`, {
         reason: reason.trim(),
-        refundDestinationAccount: refundDestination.trim() || undefined
+        refundDestinationAccount: refundDestination.trim() || undefined,
+        refundReference: refundReference.trim()
       });
       showToast(`Refund of ${transaction.amountETB.toLocaleString()} ETB issued successfully!`, 'success');
       onRefundIssued(updated);
@@ -70,7 +77,7 @@ export const AdminRefundModal: React.FC<AdminRefundModalProps> = ({
           <AlertTriangle className="w-5 h-5 text-purple-400 shrink-0 mt-0.5" />
           <div className="leading-relaxed">
             <span className="font-bold text-purple-300 block mb-0.5">Authoritative Escrow Refund</span>
-            This action will revert the transaction, release locked funds back to the buyer, and create an immutable audit record.
+            This records a refund only after an external bank/mobile-money transfer has already been completed. This button does not send funds.
           </div>
         </div>
 
@@ -101,6 +108,14 @@ export const AdminRefundModal: React.FC<AdminRefundModalProps> = ({
           onChange={(e) => setRefundDestination(e.target.value)}
         />
 
+        <Input
+          label="Actual External Refund Reference *"
+          placeholder="Enter the bank / mobile-money refund transaction ID"
+          value={refundReference}
+          onChange={(e) => setRefundReference(e.target.value)}
+          required
+        />
+
         <div className="space-y-1">
           <label className="block text-xs font-semibold text-slate-300">
             Mandatory Refund Reason *
@@ -126,7 +141,7 @@ export const AdminRefundModal: React.FC<AdminRefundModalProps> = ({
             isLoading={isProcessing}
             leftIcon={<RotateCcw className="w-4 h-4" />}
           >
-            Confirm & Issue Refund
+            Confirm External Refund
           </Button>
         </div>
       </form>

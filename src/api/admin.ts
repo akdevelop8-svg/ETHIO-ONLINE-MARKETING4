@@ -371,15 +371,15 @@ adminRouter.post('/transactions/:id/release', requireAuth, requireAdmin, (req: A
 adminRouter.post('/transactions/:id/refund', requireAuth, requireAdmin, (req: AuthRequest, res: any) => {
   try {
     const adminUser = req.user as User;
-    const { reason, refundDestinationAccount } = req.body;
-    const tx = transactionService.issueRefund(adminUser, req.params.id, reason, refundDestinationAccount);
+    const { reason, refundDestinationAccount, refundReference } = req.body;
+    const tx = transactionService.issueRefund(adminUser, req.params.id, reason, refundDestinationAccount, refundReference);
 
     adminActionLogger.logAction({
       admin: adminUser,
       actionType: 'REFUND_EXECUTION',
       targetEntityType: 'TRANSACTION',
       targetEntityId: req.params.id,
-      details: `Admin ${adminUser.username || adminUser.email} issued refund of ${tx.amountETB.toLocaleString()} ETB for transaction ${req.params.id}. Reason: ${reason}`
+      details: `Admin ${adminUser.username || adminUser.email} recorded an external refund of ${tx.amountETB.toLocaleString()} ETB for transaction ${req.params.id}. Reference: ${refundReference}. Reason: ${reason}`
     });
 
     res.json(tx);
