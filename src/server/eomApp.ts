@@ -201,7 +201,12 @@ async function createEomApp(): Promise<Express> {
 
   app.use(securityHeadersMiddleware);
   app.use(correlationIdMiddleware);
-  app.use(express.json({ limit: '12mb' }));
+  app.use(express.json({
+    limit: '12mb',
+    verify: (req: any, _res, buffer) => {
+      req.rawBody = buffer.toString('utf8');
+    }
+  }));
   app.use(express.urlencoded({ extended: true, limit: '12mb' }));
   app.use(bodyParser.json({ limit: '12mb' }));
   app.use('/api', generalApiRateLimiter);
