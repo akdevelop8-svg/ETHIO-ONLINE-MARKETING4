@@ -447,6 +447,10 @@ class OrderService {
       throw new Error('Cannot complete a cancelled order.');
     }
 
+    if (!order.transferDetails || (order.transferDetails.step !== 'CREDENTIAL_HANDOVER' && order.transferDetails.step !== 'COMPLETED')) {
+      throw new Error('The seller must begin the verified handover stage before the buyer can confirm completion.');
+    }
+
     // Complete linked transaction and disburse payout first.
     try {
       transactionService.completeTransactionAndReleaseEscrow(actor, order.id);
@@ -592,6 +596,10 @@ class OrderService {
     if (!isAdmin && order.sellerId !== seller.id) throw new Error('Only the seller for this order can accept it.');
     if (order.status === 'CANCELLED' || order.status === 'SUCCESS') throw new Error('This order can no longer be accepted.');
     if (order.status === 'DISPUTED') throw new Error('This order is under dispute and must be handled by an administrator.');
+    const linkedTransaction = transactionService.getTransactionByOrderId(order.id, seller);
+    if (!linkedTransaction || linkedTransaction.status !== 'PAYMENT_VERIFIED' || linkedTransaction.verificationStatus !== 'VERIFIED') {
+      throw new Error('The payment must be verified and held in escrow by an administrator before the seller can begin handover.');
+    }
     const timestamp = new Date().toISOString();
     order.transferDetails = { ...(order.transferDetails || { initiatedAt: timestamp }), step: 'CREDENTIAL_HANDOVER' };
     order.adminNotes = 'Seller accepted the order. Use the platform-approved ownership or service handover process.';

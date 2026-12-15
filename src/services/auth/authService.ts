@@ -799,7 +799,7 @@ class AuthService {
       if (!rawUsername) {
         throw new Error('Username is required.');
       }
-      if (rawUsername === 'mr_ebek' || rawUsername === 'exo_smm') {
+      if (rawUsername === 'ak_market' || rawUsername === 'mr_ebek' || rawUsername === 'exo_smm') {
         throw new Error('This username is reserved by EOM system administration.');
       }
       const normalizedUsername = `@${rawUsername}`;
