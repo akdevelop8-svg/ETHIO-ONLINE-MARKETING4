@@ -202,3 +202,35 @@ ALTER TABLE public.notifications ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.users_secrets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.backend_storage ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.community_messages ENABLE ROW LEVEL SECURITY;
+ 
+-- The application connects through the private eom_app database role only.
+-- The role is provisioned separately with a secret stored in Vercel.
+-- If it exists, grant access through an explicit service-role-only RLS policy.
+DO $eom_app_access$
+DECLARE
+  table_name text;
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'eom_app') THEN
+    EXECUTE format('GRANT CONNECT ON DATABASE %I TO eom_app', current_database());
+    EXECUTE 'GRANT USAGE ON SCHEMA public TO eom_app';
+    EXECUTE 'GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO eom_app';
+    EXECUTE 'GRANT USAGE, SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA public TO eom_app';
+    EXECUTE 'ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO eom_app';
+    EXECUTE 'ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO eom_app';
+
+    FOREACH table_name IN ARRAY ARRAY[
+      'users', 'listings', 'orders', 'transactions', 'disputes',
+      'audit_logs', 'notifications', 'users_secrets',
+      'backend_storage', 'community_messages'
+    ]
+    LOOP
+      EXECUTE format('DROP POLICY IF EXISTS eom_app_service_access ON public.%I', table_name);
+      EXECUTE format(
+        'CREATE POLICY eom_app_service_access ON public.%I FOR ALL TO eom_app USING (true) WITH CHECK (true)',
+        table_name
+      );
+    END LOOP;
+  END IF;
+END
+$eom_app_access$;
+
