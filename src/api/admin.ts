@@ -6,6 +6,7 @@ import { listingService } from '../services/marketplace/listingService.js';
 import { orderService } from '../services/orders/orderService.js';
 import { disputeService } from '../services/disputes/disputeService.js';
 import { adminService } from '../services/admin/adminService.js';
+import { sellerService } from '../services/seller/sellerService.js';
 import { auditRepository, defaultStorageAdapter } from '../services/persistence/index.js';
 import { auditService } from '../services/audit/auditService.js';
 import { adminActionLogger } from '../services/audit/adminActionLogger.js';
@@ -411,7 +412,7 @@ adminRouter.post('/site-settings/maintenance', requireAuth, requireAdmin, (req: 
     defaultStorageAdapter.save('site_settings', settings);
     adminActionLogger.logAction({
       admin: adminUser,
-      actionType: 'SITE_MAINTENANCE_TOGGLE',
+      actionType: 'SYSTEM_CONFIG_UPDATE',
       targetEntityType: 'SYSTEM',
       targetEntityId: 'site',
       details: 'Administrator ' + (enabled ? 'paused' : 'resumed') + ' public EOM website access.'
@@ -419,5 +420,35 @@ adminRouter.post('/site-settings/maintenance', requireAuth, requireAdmin, (req: 
     res.json({ maintenanceMode: settings.maintenanceMode, message: settings.message });
   } catch (err: any) {
     res.status(400).json({ error: err.message || 'Could not update website availability.' });
+  }
+});
+
+
+// Seller payout requests are queued for manual bank/mobile-money settlement.
+// Marking a request PAID records an administrator-confirmed external transfer;
+// this endpoint does not initiate a bank transfer by itself.
+adminRouter.get('/payouts', requireAuth, requireAdmin, (req: AuthRequest, res: any) => {
+  try {
+    res.json(sellerService.getAllPayoutRequests(req.user as User));
+  } catch (err: any) {
+    res.status(400).json({ error: err.message || 'Could not load payout requests.' });
+  }
+});
+
+adminRouter.post('/payouts/:id/status', requireAuth, requireAdmin, (req: AuthRequest, res: any) => {
+  try {
+    const adminUser = req.user as User;
+    const { status, notes, payoutReference } = req.body || {};
+    const payout = sellerService.updatePayoutRequest(adminUser, req.params.id, status, notes, payoutReference);
+    adminActionLogger.logAction({
+      admin: adminUser,
+      actionType: 'SYSTEM_CONFIG_UPDATE',
+      targetEntityType: 'SYSTEM',
+      targetEntityId: payout.id,
+      details: 'Administrator updated seller payout request ' + payout.id + ' to ' + payout.status + '.'
+    });
+    res.json(payout);
+  } catch (err: any) {
+    res.status(400).json({ error: err.message || 'Could not update payout request.' });
   }
 });

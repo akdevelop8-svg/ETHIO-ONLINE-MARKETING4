@@ -31,6 +31,8 @@ export interface PayoutRequest {
   status: PayoutStatus;
   requestedAt: string;
   processedAt?: string;
+  processedByAdmin?: string;
+  payoutReference?: string;
   adminNotes?: string;
 }
 
@@ -241,7 +243,7 @@ class SellerService {
       bankName: payout.bankName,
       accountNumber: payout.accountNumber,
       accountHolder: payout.accountHolderName,
-      status: 'PROCESSING',
+      status: 'PENDING',
       requestedAt: timestamp
     };
 
@@ -274,6 +276,68 @@ class SellerService {
     });
 
     return req;
+  }
+
+  /** List payout requests for the authenticated administrator. */
+  public getAllPayoutRequests(adminUser: User): PayoutRequest[] {
+    if (!adminUser || (adminUser.authRole !== 'admin' && adminUser.role !== 'ADMIN')) {
+      throw new Error('Unauthorized: Admin access required.');
+    }
+    this.init();
+    return [...this.payoutRequests].sort((a, b) => new Date(b.requestedAt).getTime() - new Date(a.requestedAt).getTime());
+  }
+
+  /** Update payout request state after the administrator has checked the transfer. */
+  public updatePayoutRequest(
+    adminUser: User,
+    payoutId: string,
+    status: PayoutStatus,
+    notes?: string,
+    payoutReference?: string
+  ): PayoutRequest {
+    if (!adminUser || (adminUser.authRole !== 'admin' && adminUser.role !== 'ADMIN')) {
+      throw new Error('Unauthorized: Admin access required.');
+    }
+    if (!['PENDING', 'PROCESSING', 'PAID', 'FAILED'].includes(status)) {
+      throw new Error('Invalid payout status.');
+    }
+    this.init();
+    const payout = this.payoutRequests.find((item) => item.id === payoutId);
+    if (!payout) throw new Error('Payout request not found.');
+    if (payout.status === 'PAID' && status !== 'PAID') {
+      throw new Error('A paid payout cannot be reopened. Create a separate adjustment record if needed.');
+    }
+    if (status === 'PAID' && !(payoutReference || '').trim()) {
+      throw new Error('Enter the external bank/mobile-money transfer reference before marking this payout as paid.');
+    }
+
+    payout.status = status;
+    payout.adminNotes = (notes || '').trim().slice(0, 1000);
+    payout.payoutReference = (payoutReference || '').trim().slice(0, 120) || undefined;
+    payout.processedAt = status === 'PAID' || status === 'FAILED' ? new Date().toISOString() : undefined;
+    payout.processedByAdmin = adminUser.username || adminUser.fullName || 'Administrator';
+    this.persist();
+
+    auditService.log({
+      actorId: adminUser.id,
+      actorName: adminUser.fullName || adminUser.email,
+      actorRole: 'ADMIN',
+      action: 'PAYOUT_STATUS_UPDATED',
+      entityType: 'WALLET',
+      entityId: payout.id,
+      details: 'Administrator updated payout request ' + payout.id + ' to ' + status + '.'
+    });
+    notificationService.dispatch({
+      targetUserId: payout.sellerId,
+      type: status === 'PAID' ? 'PAYOUT_PROCESSED' : 'PAYMENT_PENDING',
+      title: 'Seller payout update: ' + status,
+      message: status === 'PAID'
+        ? 'Your payout has been marked paid by EOM. Transfer reference: ' + payout.payoutReference
+        : 'Your payout request status is now ' + status + (payout.adminNotes ? '. Note: ' + payout.adminNotes : ''),
+      referenceId: payout.id,
+      referenceType: 'transaction'
+    });
+    return payout;
   }
 
   /**

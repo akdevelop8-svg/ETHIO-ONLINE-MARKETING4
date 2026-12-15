@@ -8,7 +8,8 @@ export const sellerRouter = Router();
 sellerRouter.post('/payout', requireAuth, (req: AuthRequest, res: Response) => {
   try {
     const user = req.user as User;
-    if (user.role !== 'SELLER' && user.role !== 'ADMIN' && user.authRole !== 'admin') {
+    const isAdmin = user.role === 'ADMIN' || user.authRole === 'admin';
+    if (!isAdmin && user.role !== 'SELLER' && user.role !== 'USER') {
       return res.status(403).json({ error: 'Only seller accounts can request a payout.' });
     }
     const { amountETB, bankName, accountNumber, accountHolderName } = req.body || {};
