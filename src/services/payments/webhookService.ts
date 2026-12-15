@@ -60,9 +60,9 @@ export class WebhookService {
   public verifySignature(
     payload: string | object,
     signature: string,
-    secret: string = process.env.WEBHOOK_SECRET || 'eom_webhook_secret_default'
+    secret: string
   ): boolean {
-    if (!signature) return false;
+    if (!signature || !secret) return false;
     try {
       const stringPayload = typeof payload === 'string' ? payload : JSON.stringify(payload);
       const expectedSignature = crypto
@@ -159,11 +159,12 @@ export class WebhookService {
     }
 
     // 3. Signature Verification
-    const webhookSecret = process.env.WEBHOOK_SECRET || 'eom_webhook_secret_default';
-    const payloadToSign = rawBody || body;
-    const isValidSignature = this.verifySignature(payloadToSign, signature, webhookSecret);
+    const webhookSecret = process.env.WEBHOOK_SECRET;
+    const payloadToSign = rawBody;
+    const isValidSignature = Boolean(webhookSecret && signature && rawBody) &&
+      this.verifySignature(payloadToSign || '', signature || '', webhookSecret || '');
 
-    if (!isValidSignature && connectionStatus === ProviderConnectionStatus.IMPLEMENTED_AND_CONNECTED) {
+    if (!isValidSignature) {
       auditService.log({
         actorId: 'SYSTEM_WEBHOOK',
         actorName: 'Webhook Security Guard',
@@ -171,7 +172,7 @@ export class WebhookService {
         action: 'SECURITY_VIOLATION',
         entityType: 'PAYMENT',
         details: `Forged or corrupted webhook signature rejected for provider ${providerCode}. Event ID: ${providerEventId}`,
-        metadata: { providerCode, providerEventId, signature }
+        metadata: { providerCode, providerEventId, signaturePresent: Boolean(signature) }
       });
 
       return {
@@ -185,7 +186,17 @@ export class WebhookService {
     // Extract Order & Transaction information from body
     const orderId = body?.orderId || body?.outTradeNo || body?.order_id;
     const transactionId = body?.transactionId || body?.txId || body?.tradeNo;
-    const reportedAmountETB = Number(body?.amountETB || body?.totalAmount || body?.amount || 0);
+    const amountValue = body?.amountETB ?? body?.totalAmount ?? body?.amount;
+    const reportedAmountETB = Number(amountValue);
+
+    if (amountValue === undefined || amountValue === null || !Number.isFinite(reportedAmountETB) || reportedAmountETB <= 0) {
+      return {
+        success: false,
+        processed: false,
+        connectionStatus,
+        error: 'Missing or invalid payment amount; automatic verification was not performed.'
+      };
+    }
 
     const tx = transactionService.getTransactionById(transactionId || orderId || '');
     if (!tx) {
@@ -199,7 +210,7 @@ export class WebhookService {
 
     // 4. Payment Amount Security Verification
     const expectedAmountETB = tx.amountETB;
-    if (reportedAmountETB && Math.abs(reportedAmountETB - expectedAmountETB) > 0.01) {
+    if (Math.abs(reportedAmountETB - expectedAmountETB) > 0.01) {
       // Flag Mismatch
       const record: WebhookEventRecord = {
         id: `wh-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
@@ -209,7 +220,7 @@ export class WebhookService {
         orderId: tx.orderId,
         amountETB: reportedAmountETB,
         expectedAmountETB,
-        signature: signature || 'UNSIGNED',
+        signature: 'VERIFIED_HMAC',
         status: 'FLAGGED_MISMATCH',
         receivedAt: new Date().toISOString(),
         processedAt: new Date().toISOString()
@@ -277,7 +288,7 @@ export class WebhookService {
         orderId: tx.orderId,
         amountETB: expectedAmountETB,
         expectedAmountETB,
-        signature: signature || 'VERIFIED_API',
+        signature: 'VERIFIED_HMAC',
         status: 'PROCESSED',
         receivedAt: new Date().toISOString(),
         processedAt: new Date().toISOString()
