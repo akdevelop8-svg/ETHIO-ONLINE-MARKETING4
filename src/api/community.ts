@@ -3,41 +3,7 @@ import { pool } from '../db/pg.js';
 import { v4 as uuidv4 } from 'uuid';
 
 const router = Router();
-let communityTablePromise: Promise<void> | null = null;
-
-// Ensure the table exists before handling a request. Do not fire-and-forget
-// this migration at module import: a cold Vercel function could otherwise
-// query the table before its creation query has finished.
-function ensureCommunityTable(): Promise<void> {
-  if (!pool) return Promise.resolve();
-  if (!communityTablePromise) {
-    communityTablePromise = pool.query(`
-      CREATE TABLE IF NOT EXISTS community_messages (
-        id UUID PRIMARY KEY,
-        user_id TEXT NOT NULL,
-        username TEXT NOT NULL,
-        message TEXT NOT NULL,
-        created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-      )
-    `).then(() => undefined).catch((error) => {
-      communityTablePromise = null;
-      throw error;
-    });
-  }
-  return communityTablePromise;
-}
-
-router.use(async (_req, res, next) => {
-  try {
-    await ensureCommunityTable();
-    next();
-  } catch (error: any) {
-    console.error('Failed to initialize community_messages table:', error?.message || error);
-    res.status(503).json({ error: 'Community service is temporarily unavailable.' });
-  }
-});
-
-router.get('/messages', async (_req, res) => {
+// The community_messages table is provisioned by src/db/schema.sql.\n// Runtime requests use the restricted application role and never run DDL.\nrouter.get('/messages', async (_req, res) => {
   try {
     if (!pool) return res.status(503).json({ error: 'Database not available' });
     const result = await pool.query('SELECT * FROM community_messages ORDER BY created_at ASC LIMIT 100');
