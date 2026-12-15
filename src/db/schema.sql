@@ -179,3 +179,49 @@ CREATE TABLE IF NOT EXISTS community_messages (
 );
 
 CREATE INDEX IF NOT EXISTS idx_community_messages_created_at ON community_messages(created_at);
+
+-- Additional indexes for common joins and owner-scoped queries.
+CREATE INDEX IF NOT EXISTS idx_orders_listing ON orders(listing_id);
+CREATE INDEX IF NOT EXISTS idx_transactions_buyer ON transactions(buyer_id);
+CREATE INDEX IF NOT EXISTS idx_transactions_seller ON transactions(seller_id);
+CREATE INDEX IF NOT EXISTS idx_disputes_buyer ON disputes(buyer_id);
+CREATE INDEX IF NOT EXISTS idx_disputes_seller ON disputes(seller_id);
+
+-- Private application data is only accessed by the trusted server-side role.
+ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.users_secrets ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.listings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.transactions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.disputes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.audit_logs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.notifications ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.backend_storage ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.community_messages ENABLE ROW LEVEL SECURITY;
+
+DO $eom_app_policies$
+DECLARE table_name text;
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'eom_app') THEN
+    FOREACH table_name IN ARRAY ARRAY[
+      'users', 'users_secrets', 'listings', 'orders', 'transactions',
+      'disputes', 'audit_logs', 'notifications', 'backend_storage',
+      'community_messages'
+    ]
+    LOOP
+      IF NOT EXISTS (
+        SELECT 1 FROM pg_policies
+        WHERE schemaname = 'public'
+          AND tablename = table_name
+          AND policyname = 'eom_app_service_access'
+      ) THEN
+        EXECUTE format(
+          'CREATE POLICY eom_app_service_access ON public.%I FOR ALL TO eom_app USING (true) WITH CHECK (true)',
+          table_name
+        );
+      END IF;
+    END LOOP;
+  END IF;
+END
+$eom_app_policies$;
+
