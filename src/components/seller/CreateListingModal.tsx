@@ -25,7 +25,7 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({ isOpen, 
   const [platform, setPlatform] = useState<PlatformType>('telegram');
   const [title, setTitle] = useState('');
   const [channelUrl, setChannelUrl] = useState('');
-  const [category, setCategory] = useState(CATEGORIES_DATA[0]);
+  const [category, setCategory] = useState(CATEGORIES[0]);
   const [followers, setFollowers] = useState('');
   const [averageViews, setAverageViews] = useState('');
   const [description, setDescription] = useState('');
@@ -152,7 +152,7 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({ isOpen, 
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-300">Category *</label>
                   <select value={category} onChange={(e) => setCategory(e.target.value as any)} className="w-full rounded-xl border border-slate-800 bg-[#070B14] px-3 py-3 text-xs text-slate-100">
-                    {CATEGORIES_DATA.map((item) => <option key={item} value={item}>{item}</option>)}
+                    {CATEGORIES.map((item) => <option key={item} value={item}>{item}</option>)}
                   </select>
                 </div>
                 <Input label="Followers / Subscribers *" type="number" min="1" placeholder="e.g. 25000" value={followers} onChange={(e) => setFollowers(e.target.value)} required />
