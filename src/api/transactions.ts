@@ -1,6 +1,7 @@
 import { Router, Response } from 'express';
 import { transactionService } from '../services/transactions/transactionService.js';
-import { User, Order } from '../types/index.js';
+import { orderService } from '../services/orders/orderService.js';
+import { User } from '../types/index.js';
 import { requireAuth, AuthRequest } from '../middleware/authMiddleware.js';
 import { transactionRateLimiter } from '../middleware/rateLimiter.js';
 import { validateReceiptUpload } from '../services/payments/receiptValidator.js';
@@ -53,10 +54,15 @@ transactionsRouter.post('/create', requireAuth, transactionRateLimiter, (req: Au
       res.status(403).json({ error: 'Only authenticated customers can create transactions.' });
       return;
     }
-    const { order, paymentMethod } = req.body;
-    
-    // Server authoritative creation (preserves Phase 10 math)
-    const tx = transactionService.createTransactionForOrder(user, order as Order, paymentMethod);
+    const orderId = String(req.body?.orderId || req.body?.order?.id || '').trim();
+    if (!orderId) return res.status(400).json({ error: 'A valid existing order ID is required.' });
+    const order = orderService.getOrderById(orderId, user);
+    if (!order) return res.status(404).json({ error: 'Order not found or access restricted.' });
+    const isAdmin = user.role === 'ADMIN' || user.authRole === 'admin';
+    if (!isAdmin && order.buyerId !== user.id) {
+      return res.status(403).json({ error: 'Only the buyer who created this order can initialize its transaction.' });
+    }
+    const tx = transactionService.createTransactionForOrder(user, order, order.paymentMethod);
     res.json(tx);
   } catch (err: any) {
     res.status(400).json({ error: err.message });

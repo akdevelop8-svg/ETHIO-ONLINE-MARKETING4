@@ -726,8 +726,9 @@ export class TransactionService {
 
     const isAdmin = actor.authRole === 'admin' || actor.role === 'ADMIN';
     const isBuyer = actor.id === tx.buyerId;
+    const isSeller = actor.id === tx.sellerId;
 
-    if (!isAdmin && !isBuyer) {
+    if (!isAdmin && !isBuyer && !isSeller) {
       throw new Error('Unauthorized: You cannot cancel a transaction belonging to another user.');
     }
 

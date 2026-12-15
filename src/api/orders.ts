@@ -71,7 +71,7 @@ ordersRouter.post('/:id/accept', requireAuth, (req: AuthRequest, res: Response) 
       return res.status(403).json({ error: 'Unauthorized: Only the seller of this order can accept it.' });
     }
 
-    const order = orderService.updateOrderStatus(user, req.params.id, 'PROCESSING');
+    const order = orderService.acceptOrderAsSeller(user, req.params.id);
     res.json(order);
   } catch (err: any) {
     res.status(400).json({ error: err.message });
@@ -93,7 +93,7 @@ ordersRouter.post('/:id/reject', requireAuth, (req: AuthRequest, res: Response) 
       return res.status(403).json({ error: 'Unauthorized: Only the seller of this order can reject it.' });
     }
 
-    const order = orderService.updateOrderStatus(user, req.params.id, 'CANCELLED');
+    const order = orderService.rejectOrderAsSeller(user, req.params.id, req.body?.reason);
     res.json(order);
   } catch (err: any) {
     res.status(400).json({ error: err.message });
@@ -109,10 +109,10 @@ ordersRouter.post('/:id/complete', requireAuth, (req: AuthRequest, res: Response
     }
 
     const isAdmin = user.role === 'ADMIN' || user.authRole === 'admin';
-    const isParticipant = user.id === existingOrder.buyerId || user.id === existingOrder.sellerId;
+    const isParticipant = user.id === existingOrder.buyerId;
 
     if (!isAdmin && !isParticipant) {
-      return res.status(403).json({ error: 'Unauthorized: Only transaction participants can complete the order.' });
+      return res.status(403).json({ error: 'Unauthorized: Only the buyer or an administrator can confirm order completion.' });
     }
 
     const order = orderService.completeOrder(user, req.params.id);
