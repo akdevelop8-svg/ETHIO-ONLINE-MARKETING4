@@ -43,14 +43,17 @@ authRouter.post('/login', authRateLimiter, async (req, res) => {
     const loginPhoneCheck = validateEthiopianPhone(identifier);
     const normalizedLoginPhone = loginPhoneCheck.isValid ? loginPhoneCheck.normalized : identifier.trim();
 
-    // Check for Admin Login (@mr_ebek or @EXO_SMM)
-    const isAdminIdent = 
-      bareIdent === 'mr_ebek' || 
-      bareIdent === 'exo_smm' || 
-      cleanIdent === 'mr_ebek@eom.et' || 
-      cleanIdent === 'exo_smm@eom.et' || 
-      cleanIdent === 'mr_ebek@ethioonline.market' || 
-      cleanIdent === 'exo_smm@ethioonline.market';
+    // Admin sign-in accepts the reserved handles and the configured admin email.
+    const configuredAdminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+    const isConfiguredAdminEmail = Boolean(configuredAdminEmail) && cleanIdent === configuredAdminEmail;
+    const isAdminIdent =
+      bareIdent === 'mr_ebek' ||
+      bareIdent === 'exo_smm' ||
+      cleanIdent === 'mr_ebek@eom.et' ||
+      cleanIdent === 'exo_smm@eom.et' ||
+      cleanIdent === 'mr_ebek@ethioonline.market' ||
+      cleanIdent === 'exo_smm@ethioonline.market' ||
+      isConfiguredAdminEmail;
 
     if (isAdminIdent) {
       const configuredAdminPassword = process.env.ADMIN_PASSWORD || (process.env.NODE_ENV === 'production' ? '' : 'mrEXO@2026');
@@ -58,7 +61,7 @@ authRouter.post('/login', authRateLimiter, async (req, res) => {
         return res.status(401).json({ error: 'Invalid email/username or password.' });
       }
 
-      const isExo = bareIdent === 'exo_smm' || cleanIdent.includes('exo_smm');
+      const isExo = !isConfiguredAdminEmail && (bareIdent === 'exo_smm' || cleanIdent.includes('exo_smm'));
       const adminUser: User = isExo ? {
         id: 'usr-admin-02',
         email: 'exo_smm@eom.et',
@@ -77,7 +80,7 @@ authRouter.post('/login', authRateLimiter, async (req, res) => {
         updatedAt: new Date().toISOString()
       } : {
         id: 'usr-admin-01',
-        email: 'mr_ebek@eom.et',
+        email: configuredAdminEmail || 'mr_ebek@eom.et',
         phone: '+251911000001',
         fullName: 'Lead Admin (@mr_ebek)',
         username: '@mr_ebek',
