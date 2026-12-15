@@ -128,13 +128,13 @@ export const Footer: React.FC<FooterProps> = ({
                 <span className="text-[10px] text-slate-400 font-semibold block uppercase">Official Escrow Admins</span>
                 <div className="flex flex-wrap gap-1.5">
                   <a
-                    href="https://t.me/mr_ebek"
+                    href="https://t.me/AK_MARKET"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-mono font-bold"
                   >
                     <Send className="w-3 h-3 text-sky-400" />
-                    <span>@mr_ebek</span>
+                    <span>@AK_MARKET</span>
                   </a>
                   <a
                     href="https://t.me/EXO_SMM"

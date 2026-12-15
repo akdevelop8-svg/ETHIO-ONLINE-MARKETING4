@@ -263,7 +263,7 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
                     '',
                     ticket.instructions,
                     '',
-                    'Authorized Telegram: @mr_ebek, @EXO_SMM'
+                    'Authorized Telegram: @AK_MARKET, @EXO_SMM'
                   ].join('\n');
                   const blob = new Blob([lines], { type: 'text/plain;charset=utf-8' });
                   const url = URL.createObjectURL(blob);
@@ -285,13 +285,13 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
             <div className="pt-2 flex flex-col sm:flex-row items-center justify-end gap-2.5">
               <button
                 type="button"
-                onClick={() => handleCopyAdmin('@mr_ebek')}
+                onClick={() => handleCopyAdmin('@AK_MARKET')}
                 className="w-full sm:w-auto px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition-colors flex items-center justify-center gap-1.5"
               >
                 {copiedAdmin ? (
                   <>
                     <Check className="w-4 h-4 text-emerald-400" />
-                    <span className="text-emerald-400">Copied @mr_ebek</span>
+                    <span className="text-emerald-400">Copied @AK_MARKET</span>
                   </>
                 ) : (
                   <>
@@ -302,7 +302,7 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
               </button>
 
               <a
-                href="https://t.me/mr_ebek"
+                href="https://t.me/AK_MARKET"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full sm:w-auto px-5 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2"

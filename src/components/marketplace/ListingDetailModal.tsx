@@ -155,7 +155,7 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
           <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
           <div className="text-xs text-emerald-200 leading-relaxed">
             <span className="font-bold text-emerald-300 block mb-0.5">100% EOM Escrow Protection</span>
-            Your payment is held safely by verified administrators (@mr_ebek & @EXO_SMM) until channel ownership is completely transferred to your control.
+            Your payment is held safely by verified administrators (@AK_MARKET & @EXO_SMM) until channel ownership is completely transferred to your control.
           </div>
         </div>
 
