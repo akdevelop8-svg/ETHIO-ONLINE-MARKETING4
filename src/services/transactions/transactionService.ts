@@ -583,10 +583,10 @@ export class TransactionService {
       actorId: actor.id,
       actorName: actor.fullName || actor.email,
       actorRole: isAdmin ? 'ADMIN' : 'BUYER',
-      action: 'PAYOUT_PROCESSED',
-      entityType: 'PAYOUT',
+      action: 'ESCROW_RELEASED',
+      entityType: 'TRANSACTION',
       entityId: tx.id,
-      details: `Escrow released; seller payout pending for ${tx.sellerPayoutETB.toLocaleString()} ETB finalized for transaction #${tx.transactionNumber}.`,
+      details: `Escrow released for transaction #${tx.transactionNumber}; seller payout of ${tx.sellerPayoutETB.toLocaleString()} ETB is pending external settlement.`,
       metadata: { transactionNumber: tx.transactionNumber, sellerPayoutETB: tx.sellerPayoutETB, platformFeeETB: tx.platformFeeETB }
     });
 
@@ -603,10 +603,6 @@ export class TransactionService {
     return tx;
   }
 
-  /**
-   * ADMIN: Issue Refund for Transaction
-   * Preserves full history and audit record
-   */
   /** Record an externally completed seller bank/mobile-money transfer. */
   public recordSellerPayout(
     admin: User,
@@ -641,6 +637,10 @@ export class TransactionService {
     return tx;
   }
 
+  /**
+   * ADMIN: Issue Refund for Transaction
+   * Preserves full history and audit record
+   */
   public issueRefund(
     admin: User,
     transactionIdOrOrderId: string,

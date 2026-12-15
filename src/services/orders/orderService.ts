@@ -623,6 +623,10 @@ class OrderService {
     if (order.status === 'CANCELLED') return order;
     if (order.status === 'DISPUTED') throw new Error('This order is under dispute and must be handled by an administrator.');
     const rejectionReason = (reason || 'Seller rejected order').trim().slice(0, 1000);
+    const linkedTransaction = transactionService.getTransactionByOrderId(order.id, seller);
+    if (linkedTransaction?.verificationStatus === 'VERIFIED') {
+      throw new Error('Payment is already verified in escrow. An administrator must use the refund workflow before this order can be cancelled.');
+    }
     const tx = transactionService.cancelTransaction(seller, order.id, rejectionReason);
     const timestamp = new Date().toISOString();
     order.status = 'CANCELLED';
