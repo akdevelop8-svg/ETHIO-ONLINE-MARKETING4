@@ -1,21 +1,12 @@
-import { apiClient } from "../../api/client";
 import React, { useState } from 'react';
-import { 
-  Send, 
-  Upload, 
-  DollarSign, 
-  ShieldCheck, 
-  Users, 
-  Eye, 
-  Info 
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, ImagePlus, ShieldCheck, UploadCloud } from 'lucide-react';
+import { apiClient } from '../../api/client';
 import { Modal } from '../common/Modal';
 import { Button } from '../common/Button';
 import { Input } from '../common/Input';
 import { Alert } from '../common/Alert';
 import { PlatformType, Listing } from '../../types';
-import { PLATFORMS_DATA, CATEGORIES_DATA } from '../../constants';
-import { PlatformIcon } from '../common/Badge';
+import { PLATFORMS_DATA, CATEGORIES_DATA, PLATFORM_FEE_PERCENTAGE } from '../../constants';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../common/Toast';
 
@@ -25,288 +16,211 @@ export interface CreateListingModalProps {
   onListingCreated: (listing: Listing) => void;
 }
 
-export const CreateListingModal: React.FC<CreateListingModalProps> = ({
-  isOpen,
-  onClose,
-  onListingCreated
-}) => {
+const STEPS = ['Channel Info', 'Contact', 'Pricing'];
+
+export const CreateListingModal: React.FC<CreateListingModalProps> = ({ isOpen, onClose, onListingCreated }) => {
   const { user } = useAuth();
   const { showToast } = useToast();
+  const [step, setStep] = useState(0);
   const [platform, setPlatform] = useState<PlatformType>('telegram');
   const [title, setTitle] = useState('');
-  const [category, setCategory] = useState(CATEGORIES_DATA[0]);
   const [channelUrl, setChannelUrl] = useState('');
-  const [priceETB, setPriceETB] = useState('');
-  const [subscriberCount, setSubscriberCount] = useState('');
-  const [avgViews, setAvgViews] = useState('');
+  const [category, setCategory] = useState(CATEGORIES_DATA[0]);
+  const [followers, setFollowers] = useState('');
+  const [averageViews, setAverageViews] = useState('');
   const [description, setDescription] = useState('');
-  const [accountAge, setAccountAge] = useState('');
   const [isMonetized, setIsMonetized] = useState(false);
-  const [ownershipProofUrl, setOwnershipProofUrl] = useState('');
-  const [profileImageUrl, setProfileImageUrl] = useState('');
+  const [proofUrl, setProofUrl] = useState('');
+  const [proofName, setProofName] = useState('');
+  const [sellerPhone, setSellerPhone] = useState(user?.phone || '');
+  const [secondaryPhone, setSecondaryPhone] = useState('');
+  const [priceETB, setPriceETB] = useState('');
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const calculatedFee = priceETB ? Math.round((Number(priceETB) * 25) / 100) : 0;
-  const calculatedPayout = priceETB ? Number(priceETB) - calculatedFee : 0;
+  const price = Number(priceETB) || 0;
+  const platformFee = Math.round(price * PLATFORM_FEE_PERCENTAGE / 100);
+  const sellerPayout = price - platformFee;
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>, setter: React.Dispatch<React.SetStateAction<string>>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      if (file.size > 2 * 1024 * 1024) {
-        setError('Image size must be less than 2MB');
-        return;
-      }
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setter(reader.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
+  const uploadProof = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) return setError('Please select an image file for channel analytics proof.');
+    if (file.size > 2 * 1024 * 1024) return setError('Screenshot must be 2MB or smaller.');
+    const reader = new FileReader();
+    reader.onload = () => {
+      setProofUrl(String(reader.result || ''));
+      setProofName(file.name);
+      setError(null);
+    };
+    reader.onerror = () => setError('The screenshot could not be read. Please choose it again.');
+    reader.readAsDataURL(file);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!user) {
-      setError('You must be signed in to list a channel.');
-      return;
-    }
-    if (!title.trim() || !channelUrl.trim() || !priceETB) {
-      setError('Please fill in all required fields.');
-      return;
-    }
-    if (Number(priceETB) < 100) {
-      setError('Minimum listing price is 100 ETB.');
-      return;
-    }
-
+  const nextStep = () => {
     setError(null);
-    setIsSubmitting(true);
-    try {
-      const cleanHandle = channelUrl
-        .trim()
-        .replace(/^https?:\/\/(www\.)?(t\.me\/|instagram\.com\/|tiktok\.com\/@?|youtube\.com\/@?)/i, '');
-      const formattedHandle = cleanHandle.startsWith('@') ? cleanHandle : `@${cleanHandle}`;
+    if (step === 0) {
+      if (!title.trim() || !channelUrl.trim() || !followers.trim()) return setError('Complete the channel name, public link, and audience count first.');
+      if (!proofUrl) return setError('Upload a clear channel analytics screenshot before continuing.');
+      if (!/^https?:\/\//i.test(channelUrl.trim())) return setError('Enter the full public channel URL starting with https://');
+    }
+    if (step === 1 && !sellerPhone.trim()) return setError('A primary contact phone number is required.');
+    setStep((current) => Math.min(current + 1, 2));
+  };
 
+  const submitListing = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!user) return setError('Sign in before submitting a channel.');
+    if (price < 100) return setError('The minimum listing price is 100 ETB.');
+    if (!acceptedTerms) return setError('Please confirm that the information is accurate and that you are authorized to submit it.');
+
+    setIsSubmitting(true);
+    setError(null);
+    try {
+      const cleanHandle = channelUrl.trim()
+        .replace(/^https?:\/\/(www\.)?/i, '')
+        .replace(/^(t\.me\/|instagram\.com\/|tiktok\.com\/|youtube\.com\/|facebook\.com\/)/i, '');
+      const handlePart = cleanHandle.split('/')[0];
+      const formattedHandle = handlePart.startsWith('@') ? handlePart : '@' + handlePart;
       const newListing = await apiClient.post<Listing>('/listings/create', {
         platform,
         title: title.trim(),
-        handle: formattedHandle || `@${title.toLowerCase().replace(/\s+/g, '_')}`,
+        handle: formattedHandle,
         channelUrl: channelUrl.trim(),
         category,
-        priceETB: Number(priceETB),
-        followersCount: subscriberCount ? Number(subscriberCount) : 0,
-        subscribersCount: subscriberCount ? Number(subscriberCount) : undefined,
-        averageViews: avgViews ? Number(avgViews) : undefined,
-        accountAgeMonths: accountAge ? Number(accountAge) : undefined,
+        priceETB: price,
+        followersCount: Number(followers),
+        subscribersCount: Number(followers),
+        averageViews: averageViews ? Number(averageViews) : undefined,
         isMonetized,
-        description: description.trim() || '',
-        analyticsScreenshotUrl: ownershipProofUrl.trim() || undefined,
-        profileImageUrl: profileImageUrl.trim() || undefined,
+        description: description.trim(),
+        analyticsScreenshotUrl: proofUrl,
         sellerTelegram: user.username || undefined,
-        sellerPhone: user.phone || undefined
+        sellerPhone: sellerPhone.trim(),
+        sellerSecondaryPhone: secondaryPhone.trim() || undefined
       });
-
-      showToast('Channel listing submitted for admin review (within 72 hrs)!', 'success');
+      showToast('Your channel was submitted for admin review.', 'success');
       onListingCreated(newListing);
-      onClose();
+      setStep(0);
     } catch (err: any) {
-      setError(err.message || 'Failed to submit channel listing.');
+      setError(err.message || 'The channel could not be submitted.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title="List Channel for Sale"
-      maxWidth="max-w-xl"
-    >
-      <form onSubmit={handleSubmit} className="space-y-4 text-left">
-        <div className="p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-xs text-indigo-200 leading-relaxed">
-          <span className="font-bold text-indigo-300 block mb-0.5">Admin Moderation Lifecycle</span>
-          All newly submitted channels undergo strict ownership verification and audience audit before going live on the marketplace.
-        </div>
-
-        {error && <Alert variant="error" title="Submission Error" message={error} />}
-
-        {/* Platform Picker */}
-        <div>
-          <label className="block text-xs font-semibold text-slate-300 mb-2.5">
-            Social Media Platform *
-          </label>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {PLATFORMS_DATA.map((p) => {
-              const isSelected = platform === p.id;
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => setPlatform(p.id as PlatformType)}
-                  className={`p-3 rounded-2xl border text-xs font-bold transition-all flex items-center gap-3 cursor-pointer group ${
-                    isSelected
-                      ? 'bg-gradient-to-br from-indigo-600 to-purple-600 text-white border-white/20 shadow-lg shadow-indigo-500/20'
-                      : 'bg-[#070B14] border-slate-800 text-slate-400 hover:border-indigo-500/50 hover:text-indigo-400'
-                  }`}
-                >
-                  <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
-                    isSelected ? 'bg-white/20' : 'bg-slate-800 group-hover:bg-indigo-500/20'
-                  }`}>
-                    <PlatformIcon platform={p.id as PlatformType} className={`w-4 h-4 ${isSelected ? 'text-white' : 'text-slate-400 group-hover:text-indigo-400'}`} />
-                  </div>
-                  <span className="truncate">{p.name}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <Input
-          label="Channel Title / Display Name *"
-          placeholder="e.g. Ethio Tech Insights (48K Subscribers)"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          required
-        />
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="space-y-1">
-            <label className="block text-xs font-semibold text-slate-300">Category *</label>
-            <select
-              className="w-full bg-[#070B14] text-slate-100 rounded-xl px-3.5 py-2.5 text-xs border border-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-            >
-              {CATEGORIES_DATA.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <Input
-            label="Channel Public URL / Username *"
-            placeholder="https://t.me/yourchannel or @username"
-            value={channelUrl}
-            onChange={(e) => setChannelUrl(e.target.value)}
-            required
-          />
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <Input
-            label="Listing Price (ETB) *"
-            type="number"
-            placeholder="e.g. 35000"
-            value={priceETB}
-            onChange={(e) => setPriceETB(e.target.value)}
-            required
-          />
-          <Input
-            label="Subscriber Count"
-            type="number"
-            placeholder="e.g. 48000"
-            value={subscriberCount}
-            onChange={(e) => setSubscriberCount(e.target.value)}
-          />
-          <Input
-            label="Average Views / Post"
-            type="number"
-            placeholder="e.g. 12500"
-            value={avgViews}
-            onChange={(e) => setAvgViews(e.target.value)}
-          />
-          <Input
-            label="Account Age (Months)"
-            type="number"
-            placeholder="e.g. 24"
-            value={accountAge}
-            onChange={(e) => setAccountAge(e.target.value)}
-          />
-        </div>
-
-        <div className="flex items-center gap-2">
-          <input
-            type="checkbox"
-            id="isMonetized"
-            checked={isMonetized}
-            onChange={(e) => setIsMonetized(e.target.checked)}
-            className="w-4 h-4 rounded border-slate-700 bg-[#141B26] text-amber-500 focus:ring-amber-500/40"
-          />
-          <label htmlFor="isMonetized" className="text-xs font-semibold text-slate-300">
-            Is this channel monetized (earning revenue)?
-          </label>
-        </div>
-
-        {/* 25% Escrow Commission Calculator */}
-        {priceETB && Number(priceETB) > 0 && (
-          <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-xs space-y-1">
-            <div className="flex justify-between text-slate-400">
-              <span>Platform Escrow Fee (25%):</span>
-              <span className="font-mono text-slate-300">{calculatedFee.toLocaleString()} ETB</span>
+    <Modal isOpen={isOpen} onClose={onClose} title="List a Channel" maxWidth="max-w-xl">
+      <div className="space-y-5 text-left">
+        <div className="flex items-center justify-between gap-2">
+          {STEPS.map((label, index) => (
+            <div key={label} className="flex-1">
+              <div className={'h-1.5 rounded-full ' + (index <= step ? 'bg-teal-400' : 'bg-slate-800')} />
+              <span className={'mt-2 block text-[10px] font-bold ' + (index === step ? 'text-teal-300' : 'text-slate-500')}>
+                {index + 1}. {label}
+              </span>
             </div>
-            <div className="flex justify-between text-emerald-400 font-bold">
-              <span>Your Estimated Payout (75%):</span>
-              <span className="font-mono">{calculatedPayout.toLocaleString()} ETB</span>
+          ))}
+        </div>
+
+        <div className="rounded-2xl border border-teal-500/20 bg-teal-500/5 p-3">
+          <div className="flex items-center gap-2 text-teal-300 text-xs font-bold"><ShieldCheck className="w-4 h-4" />Secure EOM listing review</div>
+          <p className="mt-1 text-[11px] text-slate-400">Submit accurate public channel information. EOM reviews each listing before it appears in the marketplace.</p>
+        </div>
+        {error && <Alert variant="error" title="Please check the form" message={error} />}
+
+        {step === 0 && (
+          <div className="space-y-4">
+            <div>
+              <label className="mb-2 block text-xs font-semibold text-slate-300">Choose Platform</label>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {PLATFORMS_DATA.map((item) => (
+                  <button key={item.id} type="button" onClick={() => setPlatform(item.id)}
+                    className={'flex items-center gap-2 rounded-xl border p-3 text-xs font-bold transition-colors ' + (platform === item.id ? 'border-teal-400 bg-teal-500/15 text-teal-200' : 'border-slate-800 bg-[#080D16] text-slate-400 hover:border-slate-600')}>
+                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-800 text-xs font-black">{item.name.slice(0, 1)}</span>
+                    {item.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="rounded-2xl border border-slate-800 bg-[#0B111D] p-4 space-y-3">
+              <div><h4 className="text-sm font-bold text-slate-100">Channel Information</h4><p className="mt-1 text-[11px] text-slate-400">Provide a public link and accurate channel details.</p></div>
+              <Input label="Channel name *" placeholder="Enter channel or page name" value={title} onChange={(e) => setTitle(e.target.value)} required />
+              <Input label="Channel link *" placeholder="https://t.me/yourchannel" value={channelUrl} onChange={(e) => setChannelUrl(e.target.value)} required />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-300">Category *</label>
+                  <select value={category} onChange={(e) => setCategory(e.target.value as any)} className="w-full rounded-xl border border-slate-800 bg-[#070B14] px-3 py-3 text-xs text-slate-100">
+                    {CATEGORIES_DATA.map((item) => <option key={item} value={item}>{item}</option>)}
+                  </select>
+                </div>
+                <Input label="Followers / Subscribers *" type="number" min="1" placeholder="e.g. 25000" value={followers} onChange={(e) => setFollowers(e.target.value)} required />
+              </div>
+              <Input label="Average views (optional)" type="number" min="0" placeholder="e.g. 8000" value={averageViews} onChange={(e) => setAverageViews(e.target.value)} />
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-300">Channel description</label>
+                <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Describe the channel topic, audience, and recent activity..." className="w-full rounded-xl border border-slate-800 bg-[#070B14] px-3 py-3 text-xs text-slate-100 placeholder:text-slate-600" />
+              </div>
+              <div>
+                <span className="mb-2 block text-xs font-semibold text-slate-300">Monetization status</span>
+                <div className="grid grid-cols-2 gap-2">
+                  <button type="button" onClick={() => setIsMonetized(true)} className={'rounded-xl border p-3 text-xs font-bold ' + (isMonetized ? 'border-teal-400 bg-teal-500/15 text-teal-200' : 'border-slate-800 text-slate-400')}>Monetized</button>
+                  <button type="button" onClick={() => setIsMonetized(false)} className={'rounded-xl border p-3 text-xs font-bold ' + (!isMonetized ? 'border-teal-400 bg-teal-500/15 text-teal-200' : 'border-slate-800 text-slate-400')}>Not Monetized</button>
+                </div>
+              </div>
+            </div>
+            <div className="rounded-2xl border border-slate-800 bg-[#0B111D] p-4 space-y-3">
+              <div className="flex items-center gap-2"><ImagePlus className="h-5 w-5 text-teal-300" /><div><h4 className="text-xs font-bold text-slate-100">Screenshot requirements *</h4><p className="text-[10px] text-slate-500">Upload a recent screenshot from the channel's own analytics page.</p></div></div>
+              <div className="grid grid-cols-2 gap-2 text-[10px]">
+                <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-2 text-emerald-200"><CheckCircle2 className="mb-1 h-4 w-4" />Clear, uncropped proof with channel identity and audience metrics.</div>
+                <div className="rounded-xl border border-rose-500/25 bg-rose-500/5 p-2 text-rose-200"><span className="mb-1 block text-sm font-black">×</span>Blurred, edited, unrelated, or incomplete screenshots.</div>
+              </div>
+              <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-teal-500/40 bg-teal-500/5 p-4 text-xs font-bold text-teal-200">
+                <UploadCloud className="h-5 w-5" />{proofName || 'Upload analytics screenshot'}
+                <input type="file" accept="image/*" className="hidden" onChange={uploadProof} />
+              </label>
+              {proofUrl && <img src={proofUrl} alt="Analytics proof preview" className="max-h-40 w-full rounded-xl border border-slate-800 object-contain" />}
+              <p className="text-[10px] text-slate-500">Upload only proof you are authorized to share. Maximum file size: 2MB.</p>
             </div>
           </div>
         )}
 
-        <div className="space-y-1">
-          <label className="block text-xs font-semibold text-slate-300">
-            Channel Description & Highlights
-          </label>
-          <textarea
-            className="w-full bg-[#070B14] text-slate-100 placeholder-slate-500 rounded-xl px-3.5 py-2 text-xs border border-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
-            placeholder="Highlight audience engagement, monetization status, daily revenue, niche topic..."
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            rows={3}
-          />
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="space-y-1">
-            <label className="block text-xs font-semibold text-slate-300">Profile Picture (Optional)</label>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={(e) => handleImageUpload(e, setProfileImageUrl)}
-              className="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-500/10 file:text-amber-400 hover:file:bg-amber-500/20 cursor-pointer"
-            />
-            {profileImageUrl && <p className="text-[10px] text-emerald-400 mt-1">Image selected</p>}
+        {step === 1 && (
+          <div className="rounded-2xl border border-slate-800 bg-[#0B111D] p-4 space-y-4">
+            <h4 className="text-sm font-bold text-slate-100">Contact Information</h4>
+            <p className="text-[11px] text-slate-400">Add contact numbers so EOM can reach you about verification and listing status.</p>
+            <Input label="Primary phone number *" placeholder="+251..." value={sellerPhone} onChange={(e) => setSellerPhone(e.target.value)} required />
+            <Input label="Secondary phone number (optional)" placeholder="+251..." value={secondaryPhone} onChange={(e) => setSecondaryPhone(e.target.value)} />
+            <div className="rounded-xl bg-slate-900/70 p-3 text-[10px] text-slate-400">Your contact details are used for listing verification and order coordination. They are not shown publicly in the marketplace.</div>
           </div>
+        )}
 
-          <div className="space-y-1">
-            <label className="block text-xs font-semibold text-slate-300">Dashboard Screenshot (Optional)</label>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={(e) => handleImageUpload(e, setOwnershipProofUrl)}
-              className="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-500/10 file:text-amber-400 hover:file:bg-amber-500/20 cursor-pointer"
-            />
-            {ownershipProofUrl && <p className="text-[10px] text-emerald-400 mt-1">Image selected</p>}
-          </div>
-        </div>
+        {step === 2 && (
+          <form onSubmit={submitListing} className="space-y-4">
+            <div className="rounded-2xl border border-slate-800 bg-[#0B111D] p-4 space-y-3">
+              <h4 className="text-sm font-bold text-slate-100">Set Your Price</h4>
+              <Input label="Listing price (ETB) *" type="number" min="100" placeholder="e.g. 35000" value={priceETB} onChange={(e) => setPriceETB(e.target.value)} required />
+              {price > 0 && <div className="rounded-xl border border-slate-800 bg-[#070B14] p-3 text-xs space-y-2">
+                <div className="flex justify-between text-slate-400"><span>Listing price</span><strong className="text-slate-100">{price.toLocaleString()} ETB</strong></div>
+                <div className="flex justify-between text-slate-400"><span>EOM fee ({PLATFORM_FEE_PERCENTAGE}%)</span><strong>{platformFee.toLocaleString()} ETB</strong></div>
+                <div className="flex justify-between border-t border-slate-800 pt-2 font-bold text-teal-300"><span>Estimated seller amount ({100 - PLATFORM_FEE_PERCENTAGE}%)</span><strong>{sellerPayout.toLocaleString()} ETB</strong></div>
+              </div>}
+              <div className="rounded-xl border border-teal-500/20 bg-teal-500/5 p-3 text-[10px] text-teal-100">The server calculates the EOM fee and seller amount. The browser cannot change the commission.</div>
+              <label className="flex items-start gap-2 text-[11px] text-slate-300"><input type="checkbox" checked={acceptedTerms} onChange={(e) => setAcceptedTerms(e.target.checked)} className="mt-0.5 accent-teal-400" /><span>I confirm the details and screenshot are accurate, and I am authorized to submit this channel for review.</span></label>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <Button type="button" variant="secondary" size="md" onClick={() => setStep(1)} leftIcon={<ArrowLeft className="h-4 w-4" />}>Back</Button>
+              <Button type="submit" variant="primary" size="md" isLoading={isSubmitting} leftIcon={<UploadCloud className="h-4 w-4" />}>List Channel</Button>
+            </div>
+          </form>
+        )}
 
-        <div className="pt-2 flex items-center justify-end gap-2.5">
-          <Button type="button" variant="secondary" size="md" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            variant="primary"
-            size="md"
-            isLoading={isSubmitting}
-            leftIcon={<Upload className="w-4 h-4" />}
-          >
-            Submit for Admin Review
-          </Button>
-        </div>
-      </form>
+        {step < 2 && <div className="flex items-center justify-between gap-2">
+          <Button type="button" variant="secondary" size="md" onClick={() => step === 0 ? onClose() : setStep(0)} leftIcon={<ArrowLeft className="h-4 w-4" />}>{step === 0 ? 'Cancel' : 'Back'}</Button>
+          <Button type="button" variant="primary" size="md" onClick={nextStep} rightIcon={<ArrowRight className="h-4 w-4" />}>Next</Button>
+        </div>}
+      </div>
     </Modal>
   );
 };

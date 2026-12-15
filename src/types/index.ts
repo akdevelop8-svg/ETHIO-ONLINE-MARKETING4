@@ -284,6 +284,7 @@ export interface Listing {
   sellerName: string;
   sellerEmail?: string;
   sellerPhone?: string;
+  sellerSecondaryPhone?: string;
   sellerTelegram?: string;
   platform: PlatformType;
   title: string;

@@ -131,16 +131,6 @@ export const PLATFORMS: PlatformConfig[] = [
     iconName: 'Facebook',
     metricLabel: 'Followers',
     secondaryMetricLabel: 'Page Likes'
-  },
-  {
-    id: 'x',
-    name: 'X (Twitter)',
-    color: '#E7E9EA',
-    bgGradient: 'from-zinc-800 to-zinc-950',
-    badgeBg: 'bg-zinc-500/15 text-zinc-300 border-zinc-500/30',
-    iconName: 'Twitter',
-    metricLabel: 'Followers',
-    secondaryMetricLabel: 'Monthly Impressions'
   }
 ];
 
@@ -210,6 +200,8 @@ export const SUPPORTED_BANKS = [
 ];
 
 export const AUTHORIZED_ADMIN_USERNAMES = [
+  '@AK_MARKET',
+  'ak_market',
   '@mr_ebek',
   '@EXO_SMM',
   'mr_ebek',
@@ -233,9 +225,9 @@ export const OFFICIAL_EOM_CONTACTS: OfficialContact[] = [
   {
     id: 'admin_1',
     name: 'Admin 1',
-    username: '@mr_ebek',
+    username: '@AK_MARKET',
     role: 'Lead Administrator & Escrow Officer',
-    url: 'https://t.me/mr_ebek',
+    url: 'https://t.me/AK_MARKET',
     badge: 'LEAD ADMIN',
     description: 'Direct transaction disputes, identity verification & bank release approvals.'
   },
@@ -489,7 +481,7 @@ export const INITIAL_PENDING_LISTINGS: Listing[] = [
       {
         id: 'mod-hist-04',
         adminId: 'admin_1',
-        adminUsername: '@mr_ebek',
+        adminUsername: '@AK_MARKET',
         action: 'REJECTED',
         reason: 'Detected artificial bot followers violating EOM authentic channel policies. Ownership verification rejected.',
         timestamp: '2026-08-28T09:15:00Z'
@@ -527,7 +519,7 @@ export const DEMO_ACCOUNTS = [
 export const ESCROW_ADMINS = [
   {
     name: 'Admin 1 (Lead Escrow Officer)',
-    telegram: '@mr_ebek',
+    telegram: '@AK_MARKET',
     role: 'Lead Administrator & Escrow Officer',
     description: 'Direct transaction disputes, identity verification & bank release approvals.'
   },
