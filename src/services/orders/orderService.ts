@@ -43,7 +43,7 @@ const INITIAL_SAMPLE_ORDERS: Order[] = [
     transferDetails: {
       step: 'CREDENTIAL_HANDOVER',
       initiatedAt: '2026-08-30T15:00:00Z',
-      verifiedByAdmin: '@mr_ebek'
+      verifiedByAdmin: '@AK_MARKET'
     },
     createdAt: '2026-08-30T14:30:00Z',
     updatedAt: '2026-08-30T15:00:00Z'
@@ -108,7 +108,7 @@ const INITIAL_SAMPLE_ORDERS: Order[] = [
     transferDetails: {
       step: 'VERIFICATION',
       initiatedAt: '2026-08-29T09:00:00Z',
-      verifiedByAdmin: '@mr_ebek'
+      verifiedByAdmin: '@AK_MARKET'
     },
     createdAt: '2026-08-29T08:30:00Z',
     updatedAt: '2026-08-29T09:00:00Z'
@@ -414,7 +414,7 @@ class OrderService {
       targetUserId: buyer.id,
       type: 'ORDER_CREATED',
       title: `Order #${orderNumber} Confirmed`,
-      message: `Your escrow order for "${listing.title}" has been created. Admins @mr_ebek and @EXO_SMM are mediating the transfer.`,
+      message: `Your escrow order for "${listing.title}" has been created. Admins @AK_MARKET and @EXO_SMM are mediating the transfer.`,
       referenceId: newOrder.id,
       referenceType: 'order'
     });
@@ -457,19 +457,19 @@ class OrderService {
     const timestamp = new Date().toISOString();
     order.status = 'SUCCESS';
     order.escrowStatus = 'RELEASED';
-    order.adminNotes = notes || (isAdmin ? `Completed and verified by admin ${actor.fullName || '@mr_ebek'}.` : 'Buyer confirmed channel ownership transfer.');
+    order.adminNotes = notes || (isAdmin ? `Completed and verified by admin ${actor.fullName || '@AK_MARKET'}.` : 'Buyer confirmed channel ownership transfer.');
 
     if (!order.transferDetails) {
       order.transferDetails = {
         step: 'COMPLETED',
         initiatedAt: order.createdAt,
         completedAt: timestamp,
-        verifiedByAdmin: isAdmin ? actor.fullName || '@mr_ebek' : 'Buyer Confirmed'
+        verifiedByAdmin: isAdmin ? actor.fullName || '@AK_MARKET' : 'Buyer Confirmed'
       };
     } else {
       order.transferDetails.step = 'COMPLETED';
       order.transferDetails.completedAt = timestamp;
-      order.transferDetails.verifiedByAdmin = isAdmin ? actor.fullName || '@mr_ebek' : (order.transferDetails.verifiedByAdmin || 'Buyer Confirmed');
+      order.transferDetails.verifiedByAdmin = isAdmin ? actor.fullName || '@AK_MARKET' : (order.transferDetails.verifiedByAdmin || 'Buyer Confirmed');
     }
 
     order.updatedAt = timestamp;
@@ -635,7 +635,7 @@ class OrderService {
         order.transferDetails.step = 'COMPLETED';
         order.transferDetails.completedAt = timestamp;
       }
-      order.transferDetails.verifiedByAdmin = adminUser.username || adminUser.fullName || '@mr_ebek';
+      order.transferDetails.verifiedByAdmin = adminUser.username || adminUser.fullName || '@AK_MARKET';
     }
 
     order.updatedAt = timestamp;

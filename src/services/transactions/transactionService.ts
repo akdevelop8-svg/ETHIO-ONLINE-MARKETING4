@@ -345,7 +345,7 @@ export class TransactionService {
     tx.verificationStatus = 'VERIFIED';
     tx.escrowStatus = 'HELD';
     tx.verifiedAt = timestamp;
-    tx.verifiedByAdmin = admin.fullName || admin.username || '@mr_ebek';
+    tx.verifiedByAdmin = admin.fullName || admin.username || '@AK_MARKET';
     if (options?.adminNotes) {
       tx.adminNotes = options.adminNotes;
     }
@@ -363,9 +363,9 @@ export class TransactionService {
         platform: tx.platform,
         buyerId: tx.buyerId,
         buyerName: tx.buyerName,
-        instructions: 'Screenshot or download this ticket and send it to @mr_ebek or @EXO_SMM on Telegram to start the ownership handover. Do not share your password outside the official EOM admins.',
+        instructions: 'Screenshot or download this ticket and send it to @AK_MARKET or @EXO_SMM on Telegram to start the ownership handover. Do not share your password outside the official EOM admins.',
         admins: [
-          { name: 'Lead Escrow Officer', telegram: '@mr_ebek' },
+          { name: 'Lead Escrow Officer', telegram: '@AK_MARKET' },
           { name: 'Operations & Moderation Admin', telegram: '@EXO_SMM' }
         ],
         issuedAt: timestamp,
@@ -409,7 +409,7 @@ export class TransactionService {
       targetUserId: tx.buyerId,
       type: 'PAYMENT_VERIFIED',
       title: 'Payment Verified & Escrow Locked',
-      message: `Your deposit of ${tx.amountETB.toLocaleString()} ETB is verified and locked in the EOM escrow vault. Your handover ticket ${tx.purchaseTicket?.ticketId || ''} is ready. Send the ticket screenshot to @mr_ebek or @EXO_SMM.`,
+      message: `Your deposit of ${tx.amountETB.toLocaleString()} ETB is verified and locked in the EOM escrow vault. Your handover ticket ${tx.purchaseTicket?.ticketId || ''} is ready. Send the ticket screenshot to @AK_MARKET or @EXO_SMM.`,
       referenceId: tx.id,
       referenceType: 'transaction'
     });
@@ -572,7 +572,7 @@ export class TransactionService {
         accountHolder: payoutAccount.accountHolder,
         payoutAmountETB: tx.sellerPayoutETB,
         processedAt: timestamp,
-        processedByAdmin: isAdmin ? actor.fullName || '@mr_ebek' : 'System Escrow Release',
+        processedByAdmin: isAdmin ? actor.fullName || '@AK_MARKET' : 'System Escrow Release',
         payoutReference: `EOM-PAY-${Math.floor(100000 + Math.random() * 900000)}`
       };
     } else if (!tx.payoutDetails) {
@@ -582,7 +582,7 @@ export class TransactionService {
         accountHolder: tx.sellerName,
         payoutAmountETB: tx.sellerPayoutETB,
         processedAt: timestamp,
-        processedByAdmin: isAdmin ? actor.fullName || '@mr_ebek' : 'System Escrow Release',
+        processedByAdmin: isAdmin ? actor.fullName || '@AK_MARKET' : 'System Escrow Release',
         payoutReference: `EOM-PAY-${Math.floor(100000 + Math.random() * 900000)}`
       };
     }
@@ -655,7 +655,7 @@ export class TransactionService {
     const refundRecord: TransactionRefundRecord = {
       refundAmountETB: tx.amountETB,
       reason: reason.trim(),
-      authorizedBy: admin.fullName || admin.username || '@mr_ebek',
+      authorizedBy: admin.fullName || admin.username || '@AK_MARKET',
       refundedAt: timestamp,
       refundDestination: refundDestination || tx.buyerPhone || tx.buyerEmail || 'Original Payment Source'
     };
@@ -851,7 +851,7 @@ export class TransactionService {
         accountHolder: tx.sellerName,
         payoutAmountETB: netPayout,
         processedAt: timestamp,
-        processedByAdmin: admin.fullName || '@mr_ebek',
+        processedByAdmin: admin.fullName || '@AK_MARKET',
         payoutReference: `EOM-ARB-${Math.floor(100000 + Math.random() * 900000)}`
       };
     } else if (decision.outcome === 'SPLIT_SETTLEMENT') {
@@ -867,7 +867,7 @@ export class TransactionService {
         accountHolder: tx.sellerName,
         payoutAmountETB: netPayout,
         processedAt: timestamp,
-        processedByAdmin: admin.fullName || '@mr_ebek',
+        processedByAdmin: admin.fullName || '@AK_MARKET',
         payoutReference: `EOM-SPLIT-${Math.floor(100000 + Math.random() * 900000)}`
       };
       

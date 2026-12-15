@@ -14,7 +14,7 @@ import {
   MarketplaceFilters, 
   User 
 } from '../../types/index.js';
-import { SAMPLE_INITIAL_LISTINGS } from '../../constants/index.js';
+import { PLATFORMS_DATA, SAMPLE_INITIAL_LISTINGS } from '../../constants/index.js';
 import { authService } from '../auth/authService.js';
 import { auditService } from '../audit/auditService.js';
 import { notificationService } from '../notifications/notificationService.js';
@@ -84,7 +84,7 @@ class ListingService {
       // ACTIVE -> ON_PROGRESS -> SOLD. Only ACTIVE listings are buyable.
       const isMarketplaceStatus = ['ACTIVE', 'ON_PROGRESS', 'SOLD'].includes(item.status);
       const isDemo = item.isSeedData === true || item.isDemo === true || item.id.startsWith('demo-') || item.id.startsWith('list-seed') || item.id.startsWith('list-mod');
-      return isApproved && isMarketplaceStatus && !isDemo;
+      return isApproved && isMarketplaceStatus && !isDemo && item.platform !== 'x';
     });
 
     if (!filters) return results;
@@ -580,10 +580,13 @@ class ListingService {
       profileImageUrl?: string;
       sellerTelegram?: string;
       sellerPhone?: string;
+      sellerSecondaryPhone?: string;
     }
   ): Listing {
     this.init();
     
+    if (!PLATFORMS_DATA.some((platform) => platform.id === data.platform)) throw new Error('This social platform is not supported for new listings.');
+    if (!data.analyticsScreenshotUrl) throw new Error('A channel analytics screenshot is required for review.');
     if (!data.title || !data.title.trim()) throw new Error('Listing title is required.');
     if (!data.handle || !data.handle.trim()) throw new Error('Channel/Account handle is required.');
     if (!data.channelUrl || !data.channelUrl.trim()) throw new Error('Channel URL is required.');
@@ -607,6 +610,7 @@ class ListingService {
       sellerName: seller.fullName || seller.username || 'EOM Verified Seller',
       sellerEmail: seller.email,
       sellerPhone: data.sellerPhone || seller.phone,
+      sellerSecondaryPhone: data.sellerSecondaryPhone,
       sellerTelegram: data.sellerTelegram,
       platform: data.platform,
       title: data.title.trim(),

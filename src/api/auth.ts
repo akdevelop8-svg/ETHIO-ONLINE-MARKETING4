@@ -47,6 +47,8 @@ authRouter.post('/login', authRateLimiter, async (req, res) => {
     const configuredAdminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
     const isConfiguredAdminEmail = Boolean(configuredAdminEmail) && cleanIdent === configuredAdminEmail;
     const isAdminIdent =
+      bareIdent === 'ak_market' ||
+      cleanIdent === 'ak_market@eom.et' ||
       bareIdent === 'mr_ebek' ||
       bareIdent === 'exo_smm' ||
       cleanIdent === 'mr_ebek@eom.et' ||
@@ -82,8 +84,8 @@ authRouter.post('/login', authRateLimiter, async (req, res) => {
         id: 'usr-admin-01',
         email: configuredAdminEmail || 'mr_ebek@eom.et',
         phone: '+251911000001',
-        fullName: 'Lead Admin (@mr_ebek)',
-        username: '@mr_ebek',
+        fullName: 'Lead Admin (@AK_MARKET)',
+        username: '@AK_MARKET',
         role: 'ADMIN',
         authRole: 'admin',
         isVerified: true,

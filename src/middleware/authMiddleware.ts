@@ -99,7 +99,7 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
         id: decodedId,
         email: isExo ? 'exo_smm@eom.et' : 'mr_ebek@eom.et',
         phone: isExo ? '+251911000002' : '+251911000001',
-        fullName: isExo ? 'Ops Admin (@EXO_SMM)' : 'Lead Admin (@mr_ebek)',
+        fullName: isExo ? 'Ops Admin (@EXO_SMM)' : 'Lead Admin (@AK_MARKET)',
         username: isExo ? '@EXO_SMM' : '@mr_ebek',
         role: 'ADMIN',
         authRole: 'admin',

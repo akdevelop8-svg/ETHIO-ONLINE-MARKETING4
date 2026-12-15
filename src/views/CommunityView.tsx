@@ -4,7 +4,7 @@ import { Send, Users, MessageCircle, ShieldCheck, Clock } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/common/Button';
 import { LoadingState } from '../components/common/StateViews';
-import { buildApiUrl } from '../api/client';
+import { apiClient, buildApiUrl } from '../api/client';
 
 interface CommunityMessage {
   id: string;
@@ -51,17 +51,8 @@ export const CommunityView: React.FC = () => {
 
     setIsSending(true);
     try {
-      const res = await fetch(buildApiUrl('/community/messages'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          userId: user.id,
-          username: user.fullName || user.username || 'Anonymous',
-          message: input
-        }),
-      });
-
-      if (res.ok) {
+      await apiClient.post('/community/messages', { message: input });
+      {
         setInput('');
         fetchMessages();
       }

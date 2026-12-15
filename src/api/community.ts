@@ -1,10 +1,11 @@
 import { Router } from 'express';
 import { pool } from '../db/pg.js';
 import { v4 as uuidv4 } from 'uuid';
+import { requireAuth, AuthRequest } from '../middleware/authMiddleware.js';
+import { User } from '../types/index.js';
 
 const router = Router();
-// The community_messages table is provisioned by src/db/schema.sql.
-// Runtime requests use the restricted application role and never run DDL.
+
 router.get('/messages', async (_req, res) => {
   try {
     if (!pool) return res.status(503).json({ error: 'Database not available' });
@@ -16,25 +17,19 @@ router.get('/messages', async (_req, res) => {
   }
 });
 
-router.post('/messages', async (req, res) => {
+router.post('/messages', requireAuth, async (req: AuthRequest, res) => {
   try {
-    const { userId, username, message } = req.body || {};
-    if (
-      typeof userId !== 'string' || !userId.trim() ||
-      typeof username !== 'string' || !username.trim() ||
-      typeof message !== 'string' || !message.trim()
-    ) {
-      return res.status(400).json({ error: 'Missing required fields' });
-    }
-    if (message.length > 2000 || username.length > 100) {
-      return res.status(400).json({ error: 'Message or username is too long.' });
-    }
+    const user = req.user as User;
+    const { message } = req.body || {};
+    if (typeof message !== 'string' || !message.trim()) return res.status(400).json({ error: 'A message is required.' });
+    if (message.length > 2000) return res.status(400).json({ error: 'Message is too long.' });
     if (!pool) return res.status(503).json({ error: 'Database not available' });
 
     const id = uuidv4();
+    const username = user.fullName || user.username || user.email;
     await pool.query(
       'INSERT INTO community_messages (id, user_id, username, message) VALUES ($1, $2, $3, $4)',
-      [id, userId.trim(), username.trim(), message.trim()]
+      [id, user.id, username, message.trim()]
     );
     res.json({ success: true, id });
   } catch (error: any) {
