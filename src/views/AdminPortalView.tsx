@@ -19,11 +19,12 @@ import { AdminListingsModerationView } from '../components/admin/AdminListingsMo
 import { AdminUsersView } from '../components/admin/AdminUsersView';
 import { AdminAuditLogView } from '../components/admin/AdminAuditLogView';
 import { AdminDisputesView } from '../components/admin/AdminDisputesView';
+import { AdminPayoutsView } from '../components/admin/AdminPayoutsView';
 import { Tabs } from '../components/common/Tabs';
 
 export const AdminPortalView: React.FC = () => {
   const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState<'payments' | 'listings' | 'orders' | 'disputes' | 'users' | 'audit' | 'site'>('payments');
+  const [activeTab, setActiveTab] = useState<'payments' | 'listings' | 'orders' | 'disputes' | 'users' | 'audit' | 'site' | 'payouts'>('payments');
   const [analytics, setAnalytics] = useState<any>(null);
   const [transactions, setTransactions] = useState<any[]>([]);
   const [orders, setOrders] = useState<any[]>([]);
@@ -91,6 +92,7 @@ export const AdminPortalView: React.FC = () => {
 
   const tabs = [
     { id: 'payments', label: `Payments (${transactions.filter((t) => t.status === 'PAYMENT_SUBMITTED').length})` },
+    { id: 'payouts', label: 'Seller Payouts' },
     { id: 'disputes', label: `Disputes (${disputesCount})` },
     { id: 'listings', label: `Moderation (${listings.filter((l) => l.moderationStatus === 'PENDING_REVIEW').length})` },
     { id: 'orders', label: `Orders (${orders.filter((o) => o.status === 'PROCESSING').length})` },
@@ -140,6 +142,8 @@ export const AdminPortalView: React.FC = () => {
       />
 
       {/* Tab Panels */}
+      {activeTab === 'payouts' && <AdminPayoutsView />}
+
       {activeTab === 'payments' && (
         <AdminPaymentsView
           currentUser={user}
