@@ -64,7 +64,7 @@ export const AdminPortalView: React.FC = () => {
         </div>
         <h3 className="text-base font-bold text-slate-100">Admin Authorization Required</h3>
         <p className="text-xs text-slate-400">
-          This portal is restricted to official ኢትዮ Online Market administrators (@mr_ebek & @EXO_SMM) for authoritative payment verification, dispute settlement, and escrow release.
+          This portal is restricted to the configured BIRQ GEBEYA administrator for payment verification, listing review, dispute handling, and order management.
         </p>
       </div>
     );

@@ -18,9 +18,10 @@ import { useAuth } from '../context/AuthContext';
 
 export interface MarketplaceViewProps {
   onOrderCreated: (order: Order) => void;
+  showFavoritesOnly?: boolean;
 }
 
-export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onOrderCreated }) => {
+export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onOrderCreated, showFavoritesOnly = false }) => {
   const { user } = useAuth();
   const [listings, setListings] = useState<Listing[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
@@ -37,7 +38,9 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onOrderCreated
   const loadMarketplace = async () => {
     try {
       const list = await apiClient.get<Listing[]>('/listings');
-      let filtered = list;
+      let filtered = list.filter((item) => ['facebook', 'telegram', 'tiktok', 'youtube'].includes(item.platform));
+      const savedIds = user ? buyerService.getFavoriteListingIds(user.id) : [];
+      if (showFavoritesOnly) filtered = filtered.filter((item) => savedIds.includes(item.id));
       if (filters.platform && filters.platform !== 'all') filtered = filtered.filter((item) => item.platform === filters.platform);
       if (filters.category && filters.category !== 'all' && filters.category !== 'All') filtered = filtered.filter((item) => item.category === filters.category);
       if (filters.searchKeyword?.trim()) {
@@ -50,8 +53,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onOrderCreated
       else if (filters.sortBy === 'followers_desc') filtered = [...filtered].sort((a, b) => b.followersCount - a.followersCount);
       setListings(filtered);
       setCategories(Array.from(new Set(list.map((item) => item.category).filter(Boolean))));
-      if (user) setFavorites(buyerService.getFavoriteListingIds(user.id));
-      else setFavorites([]);
+      setFavorites(savedIds);
     } catch (err) {
       console.error('Failed to load marketplace listings', err);
       setListings([]);
@@ -61,7 +63,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onOrderCreated
 
   useEffect(() => {
     loadMarketplace();
-  }, [filters, user]);
+  }, [filters, user, showFavoritesOnly]);
 
   const handleFilterChange = (updated: Partial<MarketplaceFilters>) => {
     setFilters((prev) => ({ ...prev, ...updated }));
@@ -75,41 +77,14 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onOrderCreated
 
   return (
     <div className="w-full max-w-7xl mx-auto space-y-6 pb-24 text-left">
-      {/* Escrow Guarantee Banner */}
-      <div className="relative p-6 sm:p-8 rounded-3xl overflow-hidden border border-indigo-500/30 shadow-2xl group">
-        {/* Animated Background Gradients */}
-        <div className="absolute inset-0 bg-[#070B14]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-indigo-500/20 via-transparent to-transparent opacity-60" />
-        <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-purple-500/10 blur-[100px] rounded-full" />
-        
-        <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-          <div className="flex items-start sm:items-center gap-5">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500/10 to-purple-500/10 text-indigo-400 flex items-center justify-center shrink-0 border border-indigo-500/30 shadow-inner group-hover:scale-105 transition-transform duration-500">
-              <ShieldCheck className="w-8 h-8" />
-            </div>
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-3 flex-wrap">
-                <h3 className="text-xl sm:text-2xl font-black text-slate-100 tracking-tighter uppercase">
-                  ኢትዮ ONLINE MARKET SECURE ESCROW
-                </h3>
-                <span className="px-2.5 py-1 rounded-lg text-[10px] bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-black tracking-widest uppercase shadow-lg shadow-indigo-500/20">
-                  Locked Integrity
-                </span>
-              </div>
-              <p className="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-2xl font-medium">
-                Buyer payments remain <span className="text-indigo-400 font-bold">100% secured</span> in the ኢትዮ ONLINE MARKET Vault. Funds are only released to sellers after full admin verification and ownership handover.
-              </p>
-            </div>
-          </div>
-          
-          <div className="flex items-center gap-4 w-full sm:w-auto">
-            <div className="flex flex-col items-end hidden sm:flex">
-              <span className="text-[10px] text-slate-500 uppercase font-black tracking-widest">Market Fee</span>
-              <span className="text-lg font-black text-amber-500 font-mono">25% Locked</span>
-            </div>
-          </div>
-        </div>
-      </div>
+      {/* BIRQ GEBEYA marketplace identity */}
+      <section className="relative overflow-hidden rounded-2xl border border-emerald-500/20 bg-[#0c1718] p-4 shadow-lg shadow-black/20 sm:p-5">
+        <div className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full bg-emerald-400/10 blur-3xl" />
+        <div className="relative flex items-center gap-3"><div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-amber-400/30 bg-gradient-to-br from-emerald-900 to-[#111b18] p-1"><img src="/logo.svg" alt="" className="h-full w-full object-contain" /></div>
+          <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h2 className="text-base font-black tracking-tight text-slate-50 sm:text-lg">BIRQ GEBEYA</h2><span className="rounded-md border border-emerald-400/20 bg-emerald-400/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-emerald-300">Marketplace</span></div>
+            <p className="mt-1 text-[11px] leading-relaxed text-slate-400 sm:text-xs">Discover social media channels, compare their audience, and place an order with a clear handover process.</p></div></div>
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-emerald-900/60 pt-3 text-[10px] font-semibold text-slate-400"><span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-emerald-400" /> Listing review</span><span className="inline-flex items-center gap-1.5"><Store className="h-3.5 w-3.5 text-amber-400" /> Order-based checkout</span><span className="font-mono text-amber-300">25% platform fee</span></div>
+      </section>
 
       {/* Filter and Search Bar */}
       <MarketplaceFilterBar
@@ -121,8 +96,8 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onOrderCreated
       {/* Listings Grid */}
       {listings.length === 0 ? (
         <EmptyState
-          title="No channels found"
-          description="Try changing your search terms or selecting a different platform."
+          title={showFavoritesOnly ? 'No saved listings yet' : 'No channels found'}
+          description={showFavoritesOnly ? 'Tap the heart on a marketplace card to save it here.' : 'Try changing your search terms or selecting a different platform.'}
           actionText="Clear Filters"
           onAction={() =>
             setFilters({

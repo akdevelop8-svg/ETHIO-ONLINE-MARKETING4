@@ -1,75 +1,84 @@
-<div align="center">
-<img width="1200" height="475" alt="Ethio Online Market" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# BIRQ GEBEYA
 
-# Ethio Online Market (EOM)
+![BIRQ GEBEYA](/logo.svg)
 
-Ethio Online Market is a React/Vite marketplace with an Express API and Supabase PostgreSQL persistence.
+**BIRQ GEBEYA** is a mobile-first marketplace interface for discovering and listing social-media channels, with order-linked payment review and handover records.
 
-**Deployment stack:** GitHub + Vercel + Supabase only. No Render service is required.
+## Platform catalogue
 
-## Run locally
+The marketplace currently supports **Facebook, Telegram, TikTok, and YouTube**. Other platforms are not offered in the listing form or marketplace filters.
 
-**Prerequisite:** Node.js 22.x.
+## Main features
 
-1. Install packages:
-   \`npm install --include=dev --no-audit --no-fund\`
-2. Create a local \`.env\` file and set \`DATABASE_URL\`, \`JWT_SECRET\`, and \`ADMIN_PASSWORD\`. Add \`GEMINI_API_KEY\` only if the live AI assistant should be enabled.
-3. Start the local app:
-   \`npm run dev\`
-4. Create a production frontend build:
-   \`npm run build\`
+- Public marketplace browsing with search, category and platform filters, sorting, listing details, and saved listings.
+- Seller dashboard and a three-step listing submission flow for channel information, audience/proof, and price/approval.
+- Listing review, order tracking, payment-proof submission, admin verification, dispute records, notifications, and account settings.
+- Responsive mobile navigation with five primary destinations.
+- A short branded BIRQ GEBEYA startup loader on the first app opening.
 
-The local Express entry point is \`dev-server.ts\`. Vercel serves the built Vite frontend from \`dist\` and the serverless API through \`api/[...path].ts\`.
+## Payment flow
 
-## Deploy with Vercel + Supabase
+Payments are attached to a specific order. Buyers do not need a separate wallet top-up to place an order. Payment evidence is reviewed by the authorized administrator before the order proceeds. The configured marketplace fee is 25% and the seller share is 75%, subject to order review and completion. The current workflow uses manual payment verification; it does not claim automated bank settlement.
 
-### 1. Connect GitHub to Vercel
+## Responsible listings
 
-Import \`akdevelop8-svg/ETHIO-ONLINE-MARKETING4\` into Vercel. Keep the project root at the repository root. The checked-in \`vercel.json\` selects the Vite preset, builds the frontend into \`dist\`, includes the SQL schema in the API function, and routes SPA pages to \`index.html\`.
+Only list a channel that you own or are explicitly authorized to transfer. Sellers and buyers must follow the relevant platform's current rules and complete any permitted handover process using the platform's official tools. Never share account passwords in support chat. BIRQ GEBEYA support will not ask users to send passwords in chat.
 
-### 2. Configure environment variables in Vercel
+## Technology
 
-Open **Project Settings → Environment Variables** and add the following to Production. Add them to Preview too when testing preview deployments.
+- React 19, TypeScript, Vite, and Tailwind CSS.
+- Express API endpoints deployed as Vercel serverless functions.
+- PostgreSQL persistence through a Supabase-hosted PostgreSQL database.
+- Server-side password hashing and JWT-protected API routes.
 
-- \`DATABASE_URL\` — Supabase PostgreSQL **Transaction Pooler** connection URI (usually port \`6543\`); copy the URI from the Supabase Connect dialog rather than constructing the host manually.
-- \`JWT_SECRET\` — a unique random secret, at least 32 characters.
-- \`ADMIN_PASSWORD\` — the private password for authorized administrator sign-in.
-- \`REQUIRE_POSTGRES=true\` — documents that persistent storage is mandatory.
-- \`GEMINI_API_KEY\` — optional server-side Gemini key for live AI responses.
-- \`GEMINI_MODEL\` — optional model override for the AI assistant.
-- \`NODE_ENV=production\` — recommended for production behavior.
+## Local development
 
-Never put database credentials, the JWT secret, the admin password, or the Gemini API key in a \`VITE_*\` variable. Never commit real secrets to GitHub or share them in chat.
+Prerequisite: Node.js 22.x.
 
-### 3. Use the same origin for frontend and API
+```bash
+npm install --include=dev
+cp .env.example .env
+npm run dev
+```
 
-The frontend calls \`/api\` on its own Vercel origin. Do **not** set \`VITE_API_BASE_URL\` for this deployment. If it was previously set to a Render or other backend URL, remove it from Vercel and redeploy. \`CORS_ORIGIN\` is not needed for the normal same-origin setup.
+Create a frontend production build:
 
-### 4. Verify the deployment
+```bash
+npm run build
+npm run lint
+```
 
-Open the deployed Vercel site and check:
+## Deployment configuration
 
-1. \`https://YOUR-VERCEL-DOMAIN/api/health\` returns JSON with \`"status":"ok"\`.
-2. \`https://YOUR-VERCEL-DOMAIN/api/health/db\` returns \`"status":"connected"\`.
-3. Register a new test account, sign out, sign in again, and refresh.
-4. Check Supabase's SQL Editor or Table Editor for the new user in \`public.users\`; the password hash is stored separately in \`public.users_secrets\`.
-5. Test listing submission, admin moderation, orders, notifications, and the AI assistant.
+Deploy the GitHub repository `akdevelop8-svg/ETHIO-ONLINE-MARKETING4` to Vercel from the repository root. The checked-in `vercel.json` configures the Vite output and API function schema inclusion.
 
-The SQL schema in \`src/db/schema.sql\` is applied by the serverless app during initialization. If initialization fails, check the Vercel Function logs and the Supabase connection URI. Do not test using real payment credentials or real customer financial information.
+Configure server-only Vercel environment variables:
 
-## Persistence and scale notes
+- `DATABASE_URL`: the PostgreSQL Transaction Pooler connection URI from the correct BIRQ GEBEYA Supabase project.
+- `JWT_SECRET`: a unique random secret of at least 32 characters.
+- `BIRQ_ADMIN_PASSWORD`: the private administrator password. For backward compatibility, the server also accepts the existing `ADMIN_PASSWORD` key when `BIRQ_ADMIN_PASSWORD` is absent.
+- `BIRQ_ADMIN_USERNAME`: defaults to `@BIRQ_GEBEYA`.
+- `BIRQ_ADMIN_EMAIL`: defaults to `admin@birqgebeya.local`.
+- `REQUIRE_POSTGRES=true` and `NODE_ENV=production`.
+- `GEMINI_API_KEY` is optional and must remain server-side.
 
-Most marketplace services use synchronous collection repositories backed by \`backend_storage\`. On Vercel, the API reloads this data from Supabase under a transaction-scoped PostgreSQL advisory lock and waits for queued writes before sending a response. This avoids stale per-instance collection snapshots, but serializes the marketplace API's storage-backed requests and is intended for a small early-stage workload. Before substantial traffic, the long-term improvement is to convert those synchronous repository operations to direct asynchronous SQL transactions.
+Never put database credentials, administrator passwords, JWT secrets, or AI provider keys in `VITE_*` variables or commit them to GitHub. Do not copy a database connection URI from another project. Confirm the Supabase project identity before applying the schema.
 
-Only data written to the connected production Supabase database persists between serverless invocations. Local browser storage, development memory, and any older demo records are not automatically migrated. Back up and explicitly migrate any existing real records before replacing a live database.
+The API initializes the schema in `src/db/schema.sql`. Back up any existing production database before applying schema changes. The schema supports a server-side `backend_storage` persistence adapter. The current Vercel-compatible adapter serializes storage-backed requests through a database lock and is intended for an early-stage workload, not high-volume traffic.
 
-## Marketplace behavior
+## Health checks
 
-- Customer accounts can register and sign in; email verification is not required by the current flow.
-- Normal customers use role \`USER\` and can browse the marketplace and submit listings for review.
-- Authorized admin usernames are \`@mr_ebek\` and \`@EXO_SMM\`; their password must be configured server-side.
-- New seller listings enter \`PENDING_REVIEW\` and become public only after an authorized administrator approves them.
-- The stated marketplace commission is 25%; seller payout is 75% of the order amount.
-- Payment evidence must be checked by an authorized administrator. Uploading proof alone does not mean a payment is verified.
-- \`AK DEVELOP ™\` remains the footer and AI developer attribution.
+After deployment:
+
+- `/api/health` should report `status: ok`.
+- `/api/health/db` should report `status: connected`.
+
+Then test registration, sign-in, listing submission, moderation, order creation, payment-proof review, notifications, and account navigation with test data only.
+
+## Commission and operations
+
+The configured platform fee is 25%; the seller share is 75%. Payment proof must be manually checked by an authorized administrator. An uploaded receipt alone is not payment confirmation. The official support handle is `@BIRQ_GEBEYA`.
+
+---
+
+© BIRQ GEBEYA · Built by AK DEVELOP ™

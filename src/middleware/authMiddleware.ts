@@ -65,53 +65,10 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
       }
     }
 
-    // Development / no-DB fallback: generic users collection first.
+    // No-DB development fallback: generic users collection is the source of truth.
     if (!user) {
       const users = defaultStorageAdapter.getAll<User>('users');
       user = users.find((u) => u.id === decodedId || u.email.toLowerCase() === decodedEmail);
-    }
-
-    // Legacy vault fallback for existing non-DB deployments.
-    if (!user) {
-      try {
-        const adminProbe = {
-          id: 'usr-admin-01',
-          email: 'mr_ebek@eom.et',
-          role: 'ADMIN',
-          authRole: 'admin',
-          isVerified: true,
-          isActive: true,
-          createdAt: '',
-          updatedAt: ''
-        } as User;
-        const allAuthUsers = authService.getAllUsersForAdmin(adminProbe);
-        user = allAuthUsers.find((u) => u.id === decodedId || u.email.toLowerCase() === decodedEmail);
-      } catch {
-        // Ignore fallback lookup failures and return the standard auth error below.
-      }
-    }
-
-    // Admin login is intentionally backed by a small canonical identity set.
-    // This keeps admin access available even when the SQL users table has not been seeded yet.
-    if (!user && (decodedId === 'usr-admin-01' || decodedId === 'usr-admin-02')) {
-      const isExo = decodedId === 'usr-admin-02';
-      user = {
-        id: decodedId,
-        email: isExo ? 'exo_smm@eom.et' : 'mr_ebek@eom.et',
-        phone: isExo ? '+251911000002' : '+251911000001',
-        fullName: isExo ? 'Ops Admin (@EXO_SMM)' : 'Lead Admin (@mr_ebek)',
-        username: isExo ? '@EXO_SMM' : '@mr_ebek',
-        role: 'ADMIN',
-        authRole: 'admin',
-        isVerified: true,
-        emailVerified: true,
-        phoneVerified: true,
-        isActive: true,
-        walletBalanceETB: 0,
-        lockedBalanceETB: 0,
-        createdAt: '2026-08-01T00:00:00.000Z',
-        updatedAt: new Date().toISOString()
-      };
     }
 
     if (!user) {

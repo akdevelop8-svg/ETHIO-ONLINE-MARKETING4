@@ -20,10 +20,10 @@ export const getEnvironmentConfig = (): EOMEnvironmentConfig => {
     appUrl: (env?.VITE_APP_URL as string) || (typeof window !== 'undefined' ? window.location.origin : ''),
     isProduction: Boolean(env?.PROD),
     currency: 'ETB',
-    supportTelegramUrl: 'https://t.me/eom3_bot',
-    botTelegramUrl: 'https://t.me/eom3_bot',
-    admin1TelegramUrl: 'https://t.me/mr_ebek',
-    admin2TelegramUrl: 'https://t.me/EXO_SMM',
+    supportTelegramUrl: 'https://t.me/BIRQ_GEBEYA',
+    botTelegramUrl: 'https://t.me/BIRQ_GEBEYA',
+    admin1TelegramUrl: 'https://t.me/BIRQ_GEBEYA',
+    admin2TelegramUrl: 'https://t.me/BIRQ_GEBEYA',
     maxUploadSizeBytes: 1024 * 1024 // 1MB limit for verification screenshots
   };
 };

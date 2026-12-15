@@ -1,6 +1,6 @@
 {
-  "name": "ኢትዮ Online Market",
-  "description": "The most secure and authoritative Ethiopian social media marketplace for buying and selling verified accounts via secure escrow.",
+  "name": "BIRQ GEBEYA",
+  "description": "A social media marketplace for listing, discovering, and managing channel transfers in Ethiopia.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"

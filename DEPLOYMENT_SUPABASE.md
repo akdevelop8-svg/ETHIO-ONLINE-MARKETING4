@@ -1,4 +1,4 @@
-# EOM Deployment: Vercel + Supabase
+# BIRQ GEBEYA Deployment: Vercel + Supabase
 
 This deployment uses only GitHub, Vercel, and Supabase. The Vite frontend is built into \`dist\`; \`api/[...path].ts\` sends API requests to a Node.js Vercel Function; Supabase provides PostgreSQL. No Render service or separate backend host is needed.
 
@@ -21,7 +21,7 @@ Set these variables in **Vercel → Project → Settings → Environment Variabl
 
 - \`DATABASE_URL\` — exact Supabase Transaction Pooler URI.
 - \`JWT_SECRET\` — a unique, high-entropy random secret of at least 32 characters.
-- \`ADMIN_PASSWORD\` — strong private password for the authorized administrators.
+- \`BIRQ_ADMIN_PASSWORD\` — strong private password for the configured administrator.
 - \`REQUIRE_POSTGRES=true\` — declares the persistent database requirement.
 - \`NODE_ENV=production\` — production behavior.
 - \`GEMINI_API_KEY\` — optional server-side key for live AI responses.

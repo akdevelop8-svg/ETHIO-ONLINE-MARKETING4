@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS listings (
     id VARCHAR(100) PRIMARY KEY,
     seller_id VARCHAR(100) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     seller_name VARCHAR(150) NOT NULL,
-    platform VARCHAR(50) NOT NULL CHECK (platform IN ('youtube', 'instagram', 'tiktok', 'telegram', 'facebook', 'x')),
+    platform VARCHAR(50) NOT NULL CHECK (platform IN ('youtube', 'tiktok', 'telegram', 'facebook')),
     title VARCHAR(255) NOT NULL,
     handle VARCHAR(150) NOT NULL,
     channel_url VARCHAR(500) NOT NULL,
@@ -52,6 +52,10 @@ CREATE TABLE IF NOT EXISTS listings (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
+
+
+-- Existing databases are protected by the allow-list validation in listingService.
+-- Fresh databases also receive a four-platform CHECK constraint from listings.platform above.
 
 -- 3. ORDERS TABLE
 CREATE TABLE IF NOT EXISTS orders (
@@ -163,6 +167,11 @@ CREATE INDEX IF NOT EXISTS idx_listings_seller ON listings(seller_id);
 CREATE INDEX IF NOT EXISTS idx_orders_buyer ON orders(buyer_id);
 CREATE INDEX IF NOT EXISTS idx_orders_seller ON orders(seller_id);
 CREATE INDEX IF NOT EXISTS idx_transactions_order ON transactions(order_id);
+CREATE INDEX IF NOT EXISTS idx_orders_listing ON orders(listing_id);
+CREATE INDEX IF NOT EXISTS idx_transactions_buyer ON transactions(buyer_id);
+CREATE INDEX IF NOT EXISTS idx_transactions_seller ON transactions(seller_id);
+CREATE INDEX IF NOT EXISTS idx_disputes_buyer ON disputes(buyer_id);
+CREATE INDEX IF NOT EXISTS idx_disputes_seller ON disputes(seller_id);
 CREATE INDEX IF NOT EXISTS idx_disputes_order ON disputes(order_id);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_actor ON audit_logs(actor_id);
 CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id);
@@ -179,3 +188,49 @@ CREATE TABLE IF NOT EXISTS community_messages (
 );
 
 CREATE INDEX IF NOT EXISTS idx_community_messages_created_at ON community_messages(created_at);
+
+-- 11. Server-side-only access for marketplace records.
+-- The application connects through the trusted PostgreSQL backend; browser Data API roles
+-- receive no row policies and therefore cannot read or modify these tables directly.
+ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.listings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.transactions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.disputes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.audit_logs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.notifications ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.users_secrets ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.backend_storage ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.community_messages ENABLE ROW LEVEL SECURITY;
+ 
+-- The application connects through the private eom_app database role only.
+-- The role is provisioned separately with a secret stored in Vercel.
+-- If it exists, grant access through an explicit service-role-only RLS policy.
+DO $eom_app_access$
+DECLARE
+  table_name text;
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'eom_app') THEN
+    EXECUTE format('GRANT CONNECT ON DATABASE %I TO eom_app', current_database());
+    EXECUTE 'GRANT USAGE ON SCHEMA public TO eom_app';
+    EXECUTE 'GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO eom_app';
+    EXECUTE 'GRANT USAGE, SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA public TO eom_app';
+    EXECUTE 'ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO eom_app';
+    EXECUTE 'ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO eom_app';
+
+    FOREACH table_name IN ARRAY ARRAY[
+      'users', 'listings', 'orders', 'transactions', 'disputes',
+      'audit_logs', 'notifications', 'users_secrets',
+      'backend_storage', 'community_messages'
+    ]
+    LOOP
+      EXECUTE format('DROP POLICY IF EXISTS eom_app_service_access ON public.%I', table_name);
+      EXECUTE format(
+        'CREATE POLICY eom_app_service_access ON public.%I FOR ALL TO eom_app USING (true) WITH CHECK (true)',
+        table_name
+      );
+    END LOOP;
+  END IF;
+END
+$eom_app_access$;
+

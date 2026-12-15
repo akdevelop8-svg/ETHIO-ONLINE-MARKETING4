@@ -22,6 +22,7 @@ export const ListingCard: React.FC<ListingCardProps> = ({
   const isInProgress = listing.status === 'ON_PROGRESS';
   const audienceCount = listing.followersCount || listing.subscriberCount || listing.subscribersCount || 0;
   const avgViewsCount = listing.averageViews || listing.avgViews;
+  const platformAccent = listing.platform === 'facebook' ? 'from-blue-500 to-blue-800' : listing.platform === 'telegram' ? 'from-sky-400 to-blue-700' : listing.platform === 'tiktok' ? 'from-cyan-400 to-slate-900' : 'from-red-500 to-rose-800';
 
   const getMetricLabel = () => {
     switch (listing.platform) {
@@ -36,9 +37,10 @@ export const ListingCard: React.FC<ListingCardProps> = ({
   return (
     <div
       onClick={() => onSelect(listing)}
-      className="group relative bg-[#05070A] hover:bg-[#090C14] border border-slate-800/80 hover:border-indigo-500/40 rounded-2xl p-4 sm:p-5 transition-all duration-300 shadow-xl hover:shadow-indigo-500/5 flex flex-col justify-between cursor-pointer text-left overflow-hidden animate-flip-3d"
-      style={{ animationDelay: `${index * 1.5}s`, transformStyle: 'preserve-3d' }}
+      className="group relative bg-[#10191d] hover:bg-[#132126] border border-slate-800/90 hover:border-emerald-500/35 rounded-2xl p-3.5 sm:p-4 transition-all duration-200 shadow-lg shadow-black/15 flex flex-col justify-between cursor-pointer text-left overflow-hidden"
+      style={{ animationDelay: `${index * 80}ms` }}
     >
+      <div className={`absolute bottom-4 left-0 top-4 w-1 rounded-r-full bg-gradient-to-b ${platformAccent}`} />
       {/* Background Decor */}
       <div className="absolute -top-12 -right-12 w-24 h-24 bg-indigo-500/5 blur-3xl group-hover:bg-purple-500/10 transition-colors" />
       
@@ -88,12 +90,12 @@ export const ListingCard: React.FC<ListingCardProps> = ({
             </div>
           )}
           <div className="min-w-0">
-            <h4 className="text-base font-black text-slate-100 group-hover:text-indigo-400 transition-colors line-clamp-1 leading-snug tracking-tight">
+            <h4 className="text-base font-black text-slate-100 group-hover:text-emerald-300 transition-colors line-clamp-1 leading-snug tracking-tight">
               {listing.title}
             </h4>
             <div className="flex items-center gap-2 text-[11px] text-slate-500 font-bold mt-0.5">
               {listing.handle && (
-                <span className="font-mono text-indigo-400/80">{listing.handle}</span>
+                <span className="font-mono text-emerald-300/90">{listing.handle}</span>
               )}
               {listing.handle && <span className="text-slate-700">•</span>}
               <span className="truncate uppercase tracking-wider">{listing.category}</span>
@@ -102,11 +104,11 @@ export const ListingCard: React.FC<ListingCardProps> = ({
         </div>
 
         {/* Channel Metrics Box */}
-        <div className="grid grid-cols-2 gap-2.5 p-3 rounded-xl bg-[#070B14]/50 border border-slate-800/50 mb-4 text-xs group-hover:border-indigo-500/20 transition-colors">
+        <div className="grid grid-cols-2 gap-2.5 p-3 rounded-xl bg-[#0b1217] border border-slate-800/80 mb-4 text-xs group-hover:border-indigo-500/20 transition-colors">
           <div className="flex flex-col gap-1">
             <span className="text-[9px] text-slate-500 uppercase font-black tracking-widest block">{getMetricLabel()}</span>
             <div className="flex items-center gap-1.5">
-              <Users className="w-3.5 h-3.5 text-indigo-500/60" />
+              <Users className="w-3.5 h-3.5 text-sky-400/80" />
               <span className="font-black text-slate-200 font-mono text-sm">
                 {audienceCount > 0 ? audienceCount.toLocaleString() : 'N/A'}
               </span>
@@ -116,7 +118,7 @@ export const ListingCard: React.FC<ListingCardProps> = ({
           <div className="flex flex-col gap-1">
             <span className="text-[9px] text-slate-500 uppercase font-black tracking-widest block">Reach Avg</span>
             <div className="flex items-center gap-1.5">
-              <Eye className="w-3.5 h-3.5 text-purple-500/60" />
+              <Eye className="w-3.5 h-3.5 text-emerald-400/70" />
               <span className="font-black text-slate-200 font-mono text-sm">
                 {avgViewsCount ? Number(avgViewsCount).toLocaleString() : 'Active'}
               </span>
@@ -129,12 +131,12 @@ export const ListingCard: React.FC<ListingCardProps> = ({
       <div className="pt-4 border-t border-slate-800/60 flex items-center justify-between gap-2 mt-auto">
         <div>
           <span className="text-[9px] text-slate-500 uppercase font-black tracking-widest block mb-0.5">Escrow Asset</span>
-          <span className="text-lg font-black text-amber-500 font-mono tracking-tighter">
+          <span className="text-lg font-black text-amber-300 font-mono tracking-tighter">
             {Number(listing.priceETB).toLocaleString()} <span className="text-xs">ETB</span>
           </span>
         </div>
 
-        <div className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-500/10 group-hover:bg-gradient-to-r group-hover:from-indigo-500 group-hover:to-purple-600 text-indigo-400 group-hover:text-white text-[11px] font-black uppercase transition-all duration-300 border border-indigo-500/20 group-hover:border-indigo-400 group-hover:shadow-lg group-hover:shadow-indigo-500/20">
+        <div className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600/15 group-hover:bg-blue-600 text-blue-300 group-hover:text-white text-[11px] font-black uppercase transition-all duration-300 border border-blue-500/25 group-hover:border-blue-400 group-hover:shadow-lg group-hover:shadow-blue-500/20">
           <span>{isSold ? 'Sold Out' : isInProgress ? 'On Progress' : 'Buy Now'}</span>
           <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
         </div>

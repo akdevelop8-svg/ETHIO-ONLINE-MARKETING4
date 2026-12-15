@@ -14,7 +14,7 @@ export interface AdminSupportModalProps {
 export const AdminSupportModal: React.FC<AdminSupportModalProps> = ({
   isOpen,
   onClose,
-  title = 'Official EOM Admin & Escrow Support',
+  title = 'BIRQ GEBEYA Support & Escrow Desk',
   contextMessage
 }) => {
   return (
@@ -26,7 +26,7 @@ export const AdminSupportModal: React.FC<AdminSupportModalProps> = ({
           </div>
         ) : (
           <p className="text-xs text-slate-400">
-            Connect directly with verified Ethio Online Market administrators and automated bots for transaction assistance, escrow verification, and dispute resolution.
+            Contact the official BIRQ GEBEYA administrator for listing review, order support, payment verification, and dispute coordination.
           </p>
         )}
 
@@ -81,7 +81,7 @@ export const AdminSupportModal: React.FC<AdminSupportModalProps> = ({
             <span>Escrow Protection Guarantee</span>
           </div>
           <p className="leading-normal">
-            Only conduct transactions through official EOM channels. EOM admins will NEVER ask for your account password or payment to personal unverified accounts.
+            Only use the official BIRQ GEBEYA support channel. The team will never ask you to share a social-media account password in chat.
           </p>
         </div>
 

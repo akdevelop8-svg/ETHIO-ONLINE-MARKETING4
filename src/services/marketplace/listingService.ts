@@ -22,6 +22,14 @@ import { listingRepository, ListingRepository } from '../persistence/index.js';
 
 const STORAGE_LISTINGS_KEY = 'eom_listings_vault_v2';
 
+const SUPPORTED_LISTING_PLATFORMS = new Set(['facebook', 'telegram', 'tiktok', 'youtube']);
+
+function assertSupportedListingPlatform(platform: unknown): asserts platform is Listing['platform'] {
+  if (typeof platform !== 'string' || !SUPPORTED_LISTING_PLATFORMS.has(platform)) {
+    throw new Error('This platform is not supported. Choose Facebook, Telegram, TikTok, or YouTube.');
+  }
+}
+
 class ListingService {
   private repo: ListingRepository;
   private listings: Listing[] = [];
@@ -301,6 +309,7 @@ class ListingService {
     if (!seller || !seller.id) {
       throw new Error('Authentication required to save drafts.');
     }
+    assertSupportedListingPlatform(data.platform);
     this.init();
     const timestamp = new Date().toISOString();
 
@@ -415,6 +424,7 @@ class ListingService {
       throw new Error('Unauthorized: You cannot edit another seller\'s listing.');
     }
 
+    if (updates.platform !== undefined) assertSupportedListingPlatform(updates.platform);
     const timestamp = new Date().toISOString();
     if (updates.platform) listing.platform = updates.platform;
     if (updates.title) listing.title = updates.title.trim();
@@ -474,6 +484,7 @@ class ListingService {
     if (listing.sellerId !== seller.id) {
       throw new Error('Unauthorized: You cannot submit another seller\'s listing.');
     }
+    assertSupportedListingPlatform(listing.platform);
     if (!listing.title || !listing.handle || !listing.channelUrl || !listing.priceETB) {
       throw new Error('Please complete all required fields (title, handle, URL, price) before submitting.');
     }
@@ -582,6 +593,7 @@ class ListingService {
       sellerPhone?: string;
     }
   ): Listing {
+    assertSupportedListingPlatform(data.platform);
     this.init();
     
     if (!data.title || !data.title.trim()) throw new Error('Listing title is required.');

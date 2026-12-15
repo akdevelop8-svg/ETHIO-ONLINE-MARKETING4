@@ -4,7 +4,6 @@ import { useAuth } from '../../context/AuthContext';
 import { Input } from '../common/Input';
 import { Button } from '../common/Button';
 import { Alert } from '../common/Alert';
-import { DEMO_ACCOUNTS } from '../../constants';
 
 export const SignInForm: React.FC = () => {
   const { login, setAuthModalView, authModal } = useAuth();
@@ -30,11 +29,7 @@ export const SignInForm: React.FC = () => {
     }
   };
 
-  const fillQuickAccount = (acc: typeof DEMO_ACCOUNTS[0]) => {
-    setIdentifier(acc.email);
-    setPassword(acc.password);
-    setError(null);
-  };
+
 
   return (
     <div className="space-y-4 text-left">
@@ -83,7 +78,7 @@ export const SignInForm: React.FC = () => {
           isLoading={isSubmitting}
           leftIcon={<LogIn className="w-4 h-4" />}
         >
-          Sign In to EOM
+          Sign In to BIRQ GEBEYA
         </Button>
       </form>
 
@@ -99,26 +94,7 @@ export const SignInForm: React.FC = () => {
         </button>
       </div>
 
-      {/* Quick Test Accounts for Ease of Testing */}
-      <div className="mt-4 pt-3 border-t border-slate-800/80">
-        <span className="text-[11px] font-bold text-slate-400 block mb-2 uppercase tracking-wider">
-          Quick Demo Accounts (Click to Autofill)
-        </span>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
-          {DEMO_ACCOUNTS.map((acc) => (
-            <button
-              key={acc.id}
-              type="button"
-              onClick={() => fillQuickAccount(acc)}
-              className="p-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 hover:border-amber-500/50 text-left transition-all cursor-pointer"
-            >
-              <span className="text-[10px] font-bold text-amber-400 block">{acc.role}</span>
-              <span className="text-[11px] font-medium text-slate-200 block truncate">{acc.label}</span>
-              <span className="text-[9px] text-slate-400 font-mono block truncate">{acc.email}</span>
-            </button>
-          ))}
-        </div>
-      </div>
+
     </div>
   );
 };

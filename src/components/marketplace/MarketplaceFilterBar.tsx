@@ -10,12 +10,10 @@ export interface MarketplaceFilterBarProps {
 }
 
 const PLATFORM_NAV_ITEMS: { id: PlatformType; name: string }[] = [
-  { id: 'telegram', name: 'Telegram' },
-  { id: 'youtube', name: 'YouTube' },
-  { id: 'instagram', name: 'Instagram' },
-  { id: 'tiktok', name: 'TikTok' },
   { id: 'facebook', name: 'Facebook' },
-  { id: 'x', name: 'X' }
+  { id: 'telegram', name: 'Telegram' },
+  { id: 'tiktok', name: 'TikTok' },
+  { id: 'youtube', name: 'YouTube' }
 ];
 
 export const MarketplaceFilterBar: React.FC<MarketplaceFilterBarProps> = ({
@@ -27,7 +25,7 @@ export const MarketplaceFilterBar: React.FC<MarketplaceFilterBarProps> = ({
     <div className="space-y-3.5 text-left w-full">
       {/* Platform Filter Navigation Row */}
       <div className="flex items-center gap-2 overflow-x-auto custom-scrollbar pb-1 pt-0.5">
-        {/* All Platforms */}
+        {/* All platforms */}
         <button
           type="button"
           onClick={() => onFilterChange({ platform: 'all' })}
@@ -41,7 +39,7 @@ export const MarketplaceFilterBar: React.FC<MarketplaceFilterBarProps> = ({
           <span>All Platforms</span>
         </button>
 
-        {/* Telegram, YouTube, Instagram, TikTok, Facebook, X */}
+        {/* Supported social platforms */}
         {PLATFORM_NAV_ITEMS.map((p) => {
           const isActive = filters.platform === p.id;
           return (

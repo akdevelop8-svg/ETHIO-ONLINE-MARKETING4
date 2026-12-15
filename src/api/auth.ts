@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { timingSafeEqual } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
@@ -37,193 +38,160 @@ authRouter.post('/login', authRateLimiter, async (req, res) => {
     const parsed = loginSchema.parse(req.body);
     const identifier = (parsed.identifier || parsed.email || '').trim();
     const password = parsed.password;
-
     const cleanIdent = identifier.toLowerCase();
     const bareIdent = cleanIdent.replace(/^@/, '');
-    const loginPhoneCheck = validateEthiopianPhone(identifier);
-    const normalizedLoginPhone = loginPhoneCheck.isValid ? loginPhoneCheck.normalized : identifier.trim();
+    const configuredAdminPassword = process.env.BIRQ_ADMIN_PASSWORD || process.env.ADMIN_PASSWORD || '';
+    const configuredAdminName = (process.env.BIRQ_ADMIN_USERNAME || '@BIRQ_GEBEYA').trim();
+    const configuredAdminUsername = configuredAdminName.startsWith('@') ? configuredAdminName : '@' + configuredAdminName;
+    const configuredAdminEmail = (process.env.BIRQ_ADMIN_EMAIL || 'admin@birqgebeya.local').trim().toLowerCase();
+    const adminBareName = configuredAdminUsername.replace(/^@/, '').toLowerCase();
+    const isAdminIdentifier = bareIdent === adminBareName || cleanIdent === configuredAdminEmail;
 
-    // Check for Admin Login (@mr_ebek or @EXO_SMM)
-    const isAdminIdent = 
-      bareIdent === 'mr_ebek' || 
-      bareIdent === 'exo_smm' || 
-      cleanIdent === 'mr_ebek@eom.et' || 
-      cleanIdent === 'exo_smm@eom.et' || 
-      cleanIdent === 'mr_ebek@ethioonline.market' || 
-      cleanIdent === 'exo_smm@ethioonline.market';
+    // Remove every legacy administrator from the normalized SQL account table.
+    // Only the environment-provisioned BIRQ administrator may remain active.
+    if (pool) {
+      const keepAdminId = configuredAdminPassword ? 'usr-birq-gebeya-admin' : '';
+      await pool.query(
+        "DELETE FROM users_secrets WHERE user_id IN (SELECT id FROM users WHERE (role = 'ADMIN' OR auth_role = 'admin') AND ($1 = '' OR id <> $1))",
+        [keepAdminId]
+      );
+      await pool.query(
+        "DELETE FROM users WHERE (role = 'ADMIN' OR auth_role = 'admin') AND ($1 = '' OR id <> $1)",
+        [keepAdminId]
+      );
+    }
 
-    if (isAdminIdent) {
-      const configuredAdminPassword = process.env.ADMIN_PASSWORD || (process.env.NODE_ENV === 'production' ? '' : 'mrEXO@2026');
-      if (!configuredAdminPassword || password !== configuredAdminPassword) {
+    if (isAdminIdentifier) {
+      const submitted = Buffer.from(password, 'utf8');
+      const expected = Buffer.from(configuredAdminPassword, 'utf8');
+      const passwordMatches = configuredAdminPassword.length > 0 &&
+        submitted.length === expected.length &&
+        timingSafeEqual(submitted, expected);
+      if (!passwordMatches) {
         return res.status(401).json({ error: 'Invalid email/username or password.' });
       }
 
-      const isExo = bareIdent === 'exo_smm' || cleanIdent.includes('exo_smm');
-      const adminUser: User = isExo ? {
-        id: 'usr-admin-02',
-        email: 'exo_smm@eom.et',
-        phone: '+251911000002',
-        fullName: 'Ops Admin (@EXO_SMM)',
-        username: '@EXO_SMM',
-        role: 'ADMIN',
-        authRole: 'admin',
-        isVerified: true,
-        emailVerified: true,
-        phoneVerified: true,
-        isActive: true,
-        walletBalanceETB: 25000,
-        lockedBalanceETB: 0,
-        createdAt: '2026-08-01T00:00:00Z',
-        updatedAt: new Date().toISOString()
-      } : {
-        id: 'usr-admin-01',
-        email: 'mr_ebek@eom.et',
-        phone: '+251911000001',
-        fullName: 'Lead Admin (@mr_ebek)',
-        username: '@mr_ebek',
-        role: 'ADMIN',
-        authRole: 'admin',
-        isVerified: true,
-        emailVerified: true,
-        phoneVerified: true,
-        isActive: true,
-        walletBalanceETB: 50000,
-        lockedBalanceETB: 0,
-        createdAt: '2026-08-01T00:00:00Z',
-        updatedAt: new Date().toISOString()
-      };
+      // AuthService stores the password only as a salted hash in the durable auth vault.
+      const authResult = await authService.login({
+        identifier: configuredAdminUsername,
+        password: configuredAdminPassword
+      });
+      const adminUser = authResult.user;
+      const passwordHash = await bcrypt.hash(configuredAdminPassword, 12);
+
+      if (pool) {
+        await pool.query(
+          "DELETE FROM users_secrets WHERE user_id IN (SELECT id FROM users WHERE id <> $1 AND (LOWER(email) = $2 OR LOWER(username) = $3))",
+          [adminUser.id, configuredAdminEmail, configuredAdminUsername.toLowerCase()]
+        );
+        await pool.query(
+          "DELETE FROM users WHERE id <> $1 AND (LOWER(email) = $2 OR LOWER(username) = $3)",
+          [adminUser.id, configuredAdminEmail, configuredAdminUsername.toLowerCase()]
+        );
+        const upsertUserSql = [
+          "INSERT INTO users (id, email, normalized_phone, full_name, username, role, auth_role, is_verified, email_verified, phone_verified, is_active, wallet_balance_etb, locked_balance_etb)",
+          "VALUES ($1, $2, NULL, $3, $4, 'ADMIN', 'admin', TRUE, TRUE, FALSE, TRUE, 0, 0)",
+          "ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email, full_name = EXCLUDED.full_name, username = EXCLUDED.username, role = 'ADMIN', auth_role = 'admin', is_verified = TRUE, email_verified = TRUE, phone_verified = FALSE, is_active = TRUE, updated_at = NOW()"
+        ].join(' ');
+        await pool.query(upsertUserSql, [
+          adminUser.id,
+          configuredAdminEmail,
+          'BIRQ GEBEYA Administrator',
+          configuredAdminUsername
+        ]);
+        await pool.query(
+          "INSERT INTO users_secrets (user_id, password_hash) VALUES ($1, $2) ON CONFLICT (user_id) DO UPDATE SET password_hash = EXCLUDED.password_hash, updated_at = NOW()",
+          [adminUser.id, passwordHash]
+        );
+      } else {
+        defaultStorageAdapter.save('users', adminUser);
+        defaultStorageAdapter.save('users_secrets', {
+          id: adminUser.id,
+          user_id: adminUser.id,
+          password_hash: passwordHash
+        });
+      }
 
       const token = jwt.sign(
-        { id: adminUser.id, email: adminUser.email, role: 'ADMIN', authRole: 'admin' },
+        { id: adminUser.id, email: configuredAdminEmail, role: 'ADMIN', authRole: 'admin' },
         getJwtSecret(),
         { expiresIn: '7d' }
       );
-
       return res.json({ success: true, token, user: adminUser });
     }
 
-    let user: User | null = null;
-    const atIdent = `@${bareIdent}`;
-
-    if (pool) {
-      const result = await pool.query(
-        'SELECT * FROM users WHERE LOWER(email) = $1 OR LOWER(username) = $2 OR LOWER(username) = $3 OR normalized_phone = $4',
-        [cleanIdent, cleanIdent, atIdent, normalizedLoginPhone]
-      );
-      if (result.rows.length > 0) {
-        const row = result.rows[0];
-        user = {
-          id: row.id,
-          email: row.email,
-          phone: row.normalized_phone,
-          fullName: row.full_name,
-          username: row.username,
-          role: row.role as any,
-          authRole: row.auth_role as any,
-          isVerified: row.is_verified,
-          emailVerified: row.email_verified,
-          phoneVerified: row.phone_verified,
-          isActive: row.is_active,
-          createdAt: row.created_at,
-          updatedAt: row.updated_at,
-          walletBalanceETB: row.wallet_balance_etb || 0,
-          lockedBalanceETB: row.locked_balance_etb || 0
-        };
+    // Local development without PostgreSQL uses the same salted-hash AuthService.
+    if (!pool) {
+      try {
+        const authResult = await authService.login({ identifier, password });
+        const token = jwt.sign(
+          { id: authResult.user.id, email: authResult.user.email, role: authResult.user.role, authRole: authResult.user.authRole },
+          getJwtSecret(),
+          { expiresIn: '7d' }
+        );
+        return res.json({ success: true, token, user: authResult.user });
+      } catch {
+        return res.status(401).json({ error: 'Invalid email/username or password.' });
       }
     }
 
-    if (!user) {
-      const allUsers = authService.getAllUsersForAdmin({
-        id: 'usr-admin-01',
-        email: 'mr_ebek@eom.et',
-        role: 'ADMIN',
-        authRole: 'admin',
-        isVerified: true,
-        isActive: true,
-        createdAt: '',
-        updatedAt: ''
-      } as User);
-
-      user = allUsers.find(
-        (u) =>
-          u.email.toLowerCase() === cleanIdent ||
-          u.username?.toLowerCase() === cleanIdent ||
-          u.username?.toLowerCase() === bareIdent ||
-          u.username?.toLowerCase() === atIdent ||
-          u.phone === identifier
-      ) || null;
-    }
-
-    if (!user) {
-      const usersFromStorage = defaultStorageAdapter.getAll<User>('users');
-      user = usersFromStorage.find(
-        (u) =>
-          u.email.toLowerCase() === cleanIdent ||
-          u.username?.toLowerCase() === cleanIdent ||
-          u.username?.toLowerCase() === bareIdent ||
-          u.username?.toLowerCase() === atIdent ||
-          u.phone === identifier
-      ) || null;
-    }
-
-    if (!user) {
+    const loginPhoneCheck = validateEthiopianPhone(identifier);
+    const normalizedLoginPhone = loginPhoneCheck.isValid ? loginPhoneCheck.normalized : identifier.trim();
+    const atIdent = '@' + bareIdent;
+    const result = await pool.query(
+      'SELECT * FROM users WHERE LOWER(email) = $1 OR LOWER(username) = $2 OR LOWER(username) = $3 OR normalized_phone = $4',
+      [cleanIdent, cleanIdent, atIdent, normalizedLoginPhone]
+    );
+    if (!result.rows.length) {
       return res.status(401).json({ error: 'Invalid email/username or password.' });
     }
+
+    const row = result.rows[0];
+    const user: User = {
+      id: row.id,
+      email: row.email,
+      phone: row.normalized_phone,
+      fullName: row.full_name,
+      username: row.username,
+      role: row.role as any,
+      authRole: row.auth_role as any,
+      isVerified: row.is_verified,
+      emailVerified: row.email_verified,
+      phoneVerified: row.phone_verified,
+      isActive: row.is_active,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+      walletBalanceETB: row.wallet_balance_etb || 0,
+      lockedBalanceETB: row.locked_balance_etb || 0
+    };
 
     if (!user.isActive) {
       return res.status(403).json({ error: 'Account suspended or deactivated.' });
     }
 
+    const secretResult = await pool.query('SELECT password_hash FROM users_secrets WHERE user_id = $1', [user.id]);
     let isMatch = false;
-    if (pool) {
-      const result = await pool.query('SELECT password_hash FROM users_secrets WHERE user_id = $1', [user.id]);
-      if (result.rows.length > 0) {
-        isMatch = await bcrypt.compare(password, result.rows[0].password_hash);
-      } else {
-        // Verification against authService credentials
-        try {
-          const loginRes = await authService.login({ identifier, password });
-          isMatch = Boolean(loginRes && loginRes.user);
-        } catch {
-          isMatch = false;
-        }
-      }
-    } else {
-      const secrets = defaultStorageAdapter.getAll<any>('users_secrets');
-      const secret = secrets.find((s) => s.id === user?.id || s.userId === user?.id);
-      if (secret && secret.password_hash) {
-        isMatch = await bcrypt.compare(password, secret.password_hash);
-      } else {
-        try {
-          const loginRes = await authService.login({ identifier, password });
-          isMatch = Boolean(loginRes && loginRes.user);
-        } catch {
-          isMatch = false;
-        }
-      }
+    if (secretResult.rows.length) {
+      isMatch = await bcrypt.compare(password, secretResult.rows[0].password_hash);
+    }
+    if (!isMatch) {
+      return res.status(401).json({ error: 'Invalid email/username or password.' });
     }
 
-    if (isMatch) {
-      const token = jwt.sign(
-        { id: user.id, email: user.email, role: user.role, authRole: user.authRole },
-        getJwtSecret(),
-        { expiresIn: '7d' }
-      );
-
-      // Return user without any sensitive secret fields
-      const { ...safeUser } = user;
-      res.json({ success: true, token, user: safeUser });
-    } else {
-      res.status(401).json({ error: 'Invalid email/username or password.' });
-    }
+    const token = jwt.sign(
+      { id: user.id, email: user.email, role: user.role, authRole: user.authRole },
+      getJwtSecret(),
+      { expiresIn: '7d' }
+    );
+    return res.json({ success: true, token, user });
   } catch (err: any) {
     if (err instanceof z.ZodError) {
-      res.status(400).json({ error: err.issues[0].message });
-    } else if (err?.code === '23505') {
-      res.status(409).json({ error: 'An account with the same email, phone number, or username already exists.' });
-    } else {
-      res.status(401).json({ error: err.message || 'Authentication failed' });
+      return res.status(400).json({ error: err.issues[0].message });
     }
+    if (err?.code === '23505') {
+      return res.status(409).json({ error: 'An account with the same email, phone number, or username already exists.' });
+    }
+    return res.status(401).json({ error: err.message || 'Authentication failed' });
   }
 });
 
@@ -235,14 +203,11 @@ authRouter.post('/register', authRateLimiter, async (req, res) => {
     const cleanEmail = email.trim().toLowerCase();
     const rawUsername = (username || cleanEmail.split('@')[0] || '').replace(/^@/, '').toLowerCase();
 
-    // Check reserved administrative handles
-    if (
-      rawUsername === 'mr_ebek' || 
-      rawUsername === 'exo_smm' || 
-      cleanEmail.includes('mr_ebek') || 
-      cleanEmail.includes('exo_smm')
-    ) {
-      return res.status(400).json({ error: 'This username or email address is reserved by EOM system administration.' });
+    // Reserve the official administrator handle and configured email.
+    const adminBareName = (process.env.BIRQ_ADMIN_USERNAME || '@BIRQ_GEBEYA').trim().replace(/^@/, '').toLowerCase();
+    const adminEmail = (process.env.BIRQ_ADMIN_EMAIL || 'admin@birqgebeya.local').trim().toLowerCase();
+    if (rawUsername === adminBareName || cleanEmail === adminEmail) {
+      return res.status(400).json({ error: 'This username or email is reserved for BIRQ GEBEYA administration.' });
     }
 
     const phoneValue = (phone || '').trim();
@@ -415,8 +380,9 @@ authRouter.put('/profile', requireAuth, async (req: AuthRequest, res) => {
       }
       const normalizedPhone = phoneUpdate?.normalized ?? undefined;
       const normalizedUsername = username !== undefined ? `@${String(username).trim().replace(/^@/, '').toLowerCase()}` : undefined;
-      if (normalizedUsername === '@' || normalizedUsername === '@mr_ebek' || normalizedUsername === '@exo_smm') {
-        return res.status(400).json({ error: 'This username is reserved by EOM system administration or is invalid.' });
+      const adminBareName = (process.env.BIRQ_ADMIN_USERNAME || '@BIRQ_GEBEYA').trim().replace(/^@/, '').toLowerCase();
+      if (normalizedUsername === '@' || normalizedUsername === '@' + adminBareName) {
+        return res.status(400).json({ error: 'This username is reserved for BIRQ GEBEYA administration or is invalid.' });
       }
 
       if (normalizedPhone) {
