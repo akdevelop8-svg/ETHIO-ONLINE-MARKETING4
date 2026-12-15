@@ -202,6 +202,26 @@ export const AdminListingsModerationView: React.FC<AdminListingsModerationViewPr
                 </div>
               </div>
 
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-xl bg-slate-900/50 border border-slate-800 p-3 text-xs">
+                <div>
+                  <span className="text-[10px] text-slate-500 block">Primary contact</span>
+                  <span className="text-slate-200">{l.sellerPhone || 'Not provided'}</span>
+                </div>
+                <div>
+                  <span className="text-[10px] text-slate-500 block">Secondary contact</span>
+                  <span className="text-slate-200">{l.sellerSecondaryPhone || 'Not provided'}</span>
+                </div>
+              </div>
+
+              {l.analyticsScreenshotUrl && (
+                <div className="rounded-xl border border-slate-800 bg-black/20 p-3 space-y-2">
+                  <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Seller analytics evidence</span>
+                  <a href={l.analyticsScreenshotUrl} target="_blank" rel="noopener noreferrer" className="block">
+                    <img src={l.analyticsScreenshotUrl} alt={`Analytics evidence for ${l.title}`} className="max-h-56 w-full rounded-lg object-contain bg-black/30" />
+                  </a>
+                </div>
+              )}
+
               {l.description && (
                 <p className="text-xs text-slate-400 line-clamp-2 bg-slate-900/60 p-2.5 rounded-xl">
                   {l.description}
