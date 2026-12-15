@@ -13,7 +13,8 @@ webhooksRouter.post('/payment/:provider', async (req: Request, res: Response) =>
     const result = await webhookService.processPaymentWebhook({
       providerCode,
       headers,
-      body
+      body,
+      rawBody: (req as Request & { rawBody?: string }).rawBody
     });
 
     if (result.success) {
