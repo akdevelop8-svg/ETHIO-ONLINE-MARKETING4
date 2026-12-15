@@ -588,7 +588,8 @@ class OrderService {
     this.init();
     const order = this.orders.find((item) => item.id === orderId || item.orderNumber === orderId);
     if (!order) throw new Error('Order not found.');
-    if (order.sellerId !== seller.id) throw new Error('Only the seller for this order can accept it.');
+    const isAdmin = seller.role === 'ADMIN' || seller.authRole === 'admin';
+    if (!isAdmin && order.sellerId !== seller.id) throw new Error('Only the seller for this order can accept it.');
     if (order.status === 'CANCELLED' || order.status === 'SUCCESS') throw new Error('This order can no longer be accepted.');
     if (order.status === 'DISPUTED') throw new Error('This order is under dispute and must be handled by an administrator.');
     const timestamp = new Date().toISOString();
@@ -596,7 +597,7 @@ class OrderService {
     order.adminNotes = 'Seller accepted the order. Use the platform-approved ownership or service handover process.';
     order.updatedAt = timestamp;
     this.persist();
-    auditService.log({ actorId: seller.id, actorName: seller.fullName || seller.username || seller.email, actorRole: 'SELLER', action: 'ORDER_ACCEPTED', entityType: 'ORDER', entityId: order.id, details: 'Seller accepted order #' + order.orderNumber + ' and moved it to the handover stage.' });
+    auditService.log({ actorId: seller.id, actorName: seller.fullName || seller.username || seller.email, actorRole: isAdmin ? 'ADMIN' : 'SELLER', action: 'ORDER_ACCEPTED', entityType: 'ORDER', entityId: order.id, details: 'Seller accepted order #' + order.orderNumber + ' and moved it to the handover stage.' });
     notificationService.dispatch({ targetUserId: order.buyerId, type: 'ORDER_STATUS_CHANGED', title: 'Seller accepted your order', message: 'The seller accepted order #' + order.orderNumber + '. Continue through the official handover and confirmation steps.', referenceId: order.id, referenceType: 'order' });
     notificationService.dispatch({ targetUserId: 'ADMIN', type: 'ORDER_STATUS_CHANGED', title: 'Seller accepted an order', message: 'Seller accepted order #' + order.orderNumber + '.', referenceId: order.id, referenceType: 'order' });
     return order;
@@ -608,7 +609,8 @@ class OrderService {
     this.init();
     const order = this.orders.find((item) => item.id === orderId || item.orderNumber === orderId);
     if (!order) throw new Error('Order not found.');
-    if (order.sellerId !== seller.id) throw new Error('Only the seller for this order can reject it.');
+    const isAdmin = seller.role === 'ADMIN' || seller.authRole === 'admin';
+    if (!isAdmin && order.sellerId !== seller.id) throw new Error('Only the seller for this order can reject it.');
     if (order.status === 'SUCCESS') throw new Error('A completed order cannot be rejected.');
     if (order.status === 'CANCELLED') return order;
     if (order.status === 'DISPUTED') throw new Error('This order is under dispute and must be handled by an administrator.');
@@ -622,7 +624,7 @@ class OrderService {
     order.updatedAt = timestamp;
     this.persist();
     listingService.restoreListingToActive(order.listingId);
-    auditService.log({ actorId: seller.id, actorName: seller.fullName || seller.username || seller.email, actorRole: 'SELLER', action: 'ORDER_REJECTED', entityType: 'ORDER', entityId: order.id, details: 'Seller rejected order #' + order.orderNumber + '. Reason: ' + rejectionReason });
+    auditService.log({ actorId: seller.id, actorName: seller.fullName || seller.username || seller.email, actorRole: isAdmin ? 'ADMIN' : 'SELLER', action: 'ORDER_REJECTED', entityType: 'ORDER', entityId: order.id, details: 'Seller rejected order #' + order.orderNumber + '. Reason: ' + rejectionReason });
     notificationService.dispatch({ targetUserId: order.buyerId, type: 'ORDER_STATUS_CHANGED', title: 'Seller rejected your order', message: 'Order #' + order.orderNumber + ' was rejected by the seller. Contact EOM admin if you already sent a payment.', referenceId: order.id, referenceType: 'order' });
     notificationService.dispatch({ targetUserId: 'ADMIN', type: 'ORDER_STATUS_CHANGED', title: 'Seller rejected an order', message: 'Order #' + order.orderNumber + ' was rejected and needs review if payment was submitted.', referenceId: order.id, referenceType: 'order' });
     return order;
