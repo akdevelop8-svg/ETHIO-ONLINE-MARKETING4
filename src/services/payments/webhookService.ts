@@ -277,7 +277,8 @@ export class WebhookService {
 
     try {
       transactionService.verifyPaymentAsAdmin(systemAdmin, tx.id, {
-        adminNotes: `Verified automatically via secure ${providerCode} webhook. Provider Reference: ${providerEventId}`
+        adminNotes: `Verified automatically via secure ${providerCode} webhook. Provider Reference: ${providerEventId}`,
+        trustedProviderWebhook: true
       });
 
       const record: WebhookEventRecord = {

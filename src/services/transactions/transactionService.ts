@@ -312,7 +312,7 @@ export class TransactionService {
   public verifyPaymentAsAdmin(
     admin: User,
     transactionId: string,
-    options?: { adminNotes?: string }
+    options?: { adminNotes?: string; trustedProviderWebhook?: boolean }
   ): Transaction {
     const authCheck = authService.checkAdminAccess(admin);
     if (!authCheck.granted) {
@@ -336,8 +336,14 @@ export class TransactionService {
       throw new Error(`Cannot verify payment for a ${tx.status.toLowerCase()} transaction.`);
     }
 
+    if (tx.status === 'PAYMENT_PENDING' && options?.trustedProviderWebhook !== true) {
+      throw new Error('The buyer must submit a payment reference first, or a trusted payment-provider webhook must confirm the deposit.');
+    }
+    if (tx.status === 'PAYMENT_SUBMITTED' && !tx.paymentReference?.trim()) {
+      throw new Error('A buyer payment reference is required before an administrator can verify this deposit.');
+    }
     if (tx.status !== 'PAYMENT_SUBMITTED' && tx.status !== 'PAYMENT_PENDING') {
-       throw new Error(`Cannot verify payment: unexpected status ${tx.status}.`);
+      throw new Error(`Cannot verify payment: unexpected status ${tx.status}.`);
     }
 
     const timestamp = new Date().toISOString();
