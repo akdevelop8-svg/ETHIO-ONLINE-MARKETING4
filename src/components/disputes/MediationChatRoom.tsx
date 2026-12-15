@@ -212,7 +212,7 @@ export const MediationChatRoom: React.FC<MediationChatRoomProps> = ({
             <span>•</span>
             <span>Seller: <strong className="text-emerald-300 font-medium">{dispute.sellerName}</strong></span>
             <span>•</span>
-            <span>Lead Admin: <strong className="text-amber-300 font-medium">{dispute.assignedAdminName || '@mr_ebek'}</strong></span>
+            <span>Lead Admin: <strong className="text-amber-300 font-medium">{dispute.assignedAdminName || '@AK_MARKET'}</strong></span>
           </div>
 
           <div className="flex items-center gap-1.5 font-medium">
