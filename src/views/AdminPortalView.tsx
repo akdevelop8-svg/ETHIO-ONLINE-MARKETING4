@@ -23,13 +23,15 @@ import { Tabs } from '../components/common/Tabs';
 
 export const AdminPortalView: React.FC = () => {
   const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState<'payments' | 'listings' | 'orders' | 'disputes' | 'users' | 'audit'>('payments');
+  const [activeTab, setActiveTab] = useState<'payments' | 'listings' | 'orders' | 'disputes' | 'users' | 'audit' | 'site'>('payments');
   const [analytics, setAnalytics] = useState<any>(null);
   const [transactions, setTransactions] = useState<any[]>([]);
   const [orders, setOrders] = useState<any[]>([]);
   const [listings, setListings] = useState<any[]>([]);
   const [users, setUsers] = useState<any[]>([]);
   const [disputesCount, setDisputesCount] = useState<number>(0);
+  const [maintenanceMode, setMaintenanceMode] = useState(false);
+  const [isUpdatingSite, setIsUpdatingSite] = useState(false);
 
   const loadAdminData = async () => {
     if (!user) return;
@@ -40,6 +42,8 @@ export const AdminPortalView: React.FC = () => {
       const allListings = await apiClient.get<any[]>('/admin/listings');
       const allUsers = await apiClient.get<any[]>('/admin/users');
       const allDisputes = await apiClient.get<any[]>('/admin/disputes');
+      const siteSettings = await apiClient.get<{ maintenanceMode: boolean }>('/admin/site-settings');
+      setMaintenanceMode(Boolean(siteSettings.maintenanceMode));
 
       setAnalytics(stats);
       setTransactions(allTx);
@@ -49,6 +53,21 @@ export const AdminPortalView: React.FC = () => {
       setDisputesCount(allDisputes.filter((d: any) => d.status === 'OPEN' || d.status === 'UNDER_MEDIATION' || d.status === 'EVIDENCE_REQUESTED').length);
     } catch (err) {
       console.error('Failed to load admin data:', err);
+    }
+  };
+
+  const handleToggleMaintenance = async () => {
+    setIsUpdatingSite(true);
+    try {
+      const result = await apiClient.post<{ maintenanceMode: boolean }>('/admin/site-settings/maintenance', {
+        enabled: !maintenanceMode,
+        message: 'EOM is temporarily paused for maintenance. Please try again later.'
+      });
+      setMaintenanceMode(Boolean(result.maintenanceMode));
+    } catch (err: any) {
+      console.error('Could not change website availability:', err);
+    } finally {
+      setIsUpdatingSite(false);
     }
   };
 
@@ -64,7 +83,7 @@ export const AdminPortalView: React.FC = () => {
         </div>
         <h3 className="text-base font-bold text-slate-100">Admin Authorization Required</h3>
         <p className="text-xs text-slate-400">
-          This portal is restricted to official ኢትዮ Online Market administrators (@mr_ebek & @EXO_SMM) for authoritative payment verification, dispute settlement, and escrow release.
+          This portal is restricted to official ኢትዮ Online Market administrators (@AK_MARKET & @EXO_SMM) for authoritative payment verification, dispute settlement, and escrow release.
         </p>
       </div>
     );
@@ -76,7 +95,8 @@ export const AdminPortalView: React.FC = () => {
     { id: 'listings', label: `Moderation (${listings.filter((l) => l.moderationStatus === 'PENDING_REVIEW').length})` },
     { id: 'orders', label: `Orders (${orders.filter((o) => o.status === 'PROCESSING').length})` },
     { id: 'users', label: `Users (${users.length})` },
-    { id: 'audit', label: 'Audit Trail' }
+    { id: 'audit', label: 'Audit Trail' },
+    { id: 'site', label: 'Site Controls' }
   ];
 
   return (
@@ -161,6 +181,27 @@ export const AdminPortalView: React.FC = () => {
 
       {activeTab === 'audit' && (
         <AdminAuditLogView currentUser={user} />
+      )}
+
+      {activeTab === 'site' && (
+        <div className="rounded-2xl border border-slate-800 bg-[#121824] p-5 space-y-4">
+          <div>
+            <h3 className="text-sm font-bold text-slate-100">Website Availability</h3>
+            <p className="mt-1 text-xs text-slate-400">Pause the public marketplace during maintenance. Admin sign-in and administrator controls remain available.</p>
+          </div>
+          <div className="rounded-xl border border-slate-800 bg-black/20 p-4 flex items-center justify-between gap-3">
+            <div>
+              <span className="block text-xs font-bold text-slate-200">Public site status</span>
+              <span className={'mt-1 block text-xs font-semibold ' + (maintenanceMode ? 'text-amber-300' : 'text-emerald-300')}>
+                {maintenanceMode ? 'Paused for maintenance' : 'Online'}
+              </span>
+            </div>
+            <Button variant={maintenanceMode ? 'success' : 'danger'} size="sm" isLoading={isUpdatingSite} onClick={handleToggleMaintenance}>
+              {maintenanceMode ? 'Resume Website' : 'Pause Website'}
+            </Button>
+          </div>
+          <p className="text-[10px] text-slate-500">All pause/resume changes are recorded in the administrator audit trail.</p>
+        </div>
       )}
     </div>
   );

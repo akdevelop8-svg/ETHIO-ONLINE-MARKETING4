@@ -4,7 +4,7 @@ import path from 'node:path';
 import bodyParser from 'body-parser';
 import { pool, requestLockPool } from '../db/pg.js';
 import { PostgresPersistenceAdapter } from '../services/persistence/postgresAdapter.js';
-import { setStorageAdapter } from '../services/persistence/index.js';
+import { defaultStorageAdapter, setStorageAdapter } from '../services/persistence/index.js';
 import { runMigrations } from '../db/migrations.js';
 import {
   securityHeadersMiddleware,
@@ -160,7 +160,8 @@ async function createEomApp(): Promise<Express> {
     { aiRouter },
     { communityRouter },
     { notificationsRouter },
-    { sellerRouter }
+    { sellerRouter },
+    { favoritesRouter }
   ] = await Promise.all([
     import('../api/auth.js'),
     import('../api/admin.js'),
@@ -172,7 +173,8 @@ async function createEomApp(): Promise<Express> {
     import('../api/ai.js'),
     import('../api/community.js'),
     import('../api/notifications.js'),
-    import('../api/seller.js')
+    import('../api/seller.js'),
+    import('../api/favorites.js')
   ]);
 
   const app = express();
@@ -254,6 +256,30 @@ async function createEomApp(): Promise<Express> {
     }
   });
 
+  app.get('/api/site-status', (_req, res) => {
+    const settings = defaultStorageAdapter.getAll<any>('site_settings').find((item) => item.id === 'site');
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ maintenanceMode: Boolean(settings?.maintenanceMode) });
+  });
+
+  // Pause customer-facing API activity during maintenance while keeping admin
+  // controls, authentication, callbacks, and health checks available.
+  app.use('/api', (req, res, next) => {
+    const route = req.path.toLowerCase();
+    const allowed = route === '/site-status' || route.startsWith('/auth') ||
+      route.startsWith('/admin') || route.startsWith('/webhooks') ||
+      route.startsWith('/health') || route === '/db-status';
+    if (allowed) return next();
+    const settings = defaultStorageAdapter.getAll<any>('site_settings').find((item) => item.id === 'site');
+    if (settings?.maintenanceMode) {
+      return res.status(503).json({
+        maintenanceMode: true,
+        error: settings.message || 'EOM is temporarily paused for maintenance. Please try again later.'
+      });
+    }
+    next();
+  });
+
   app.use('/api/auth', authRouter);
   app.use('/api/admin', adminRouter);
   app.use('/api/transactions', transactionsRouter);
@@ -265,6 +291,7 @@ async function createEomApp(): Promise<Express> {
   app.use('/api/community', communityRouter);
   app.use('/api/notifications', notificationsRouter);
   app.use('/api/seller', sellerRouter);
+  app.use('/api/favorites', favoritesRouter);
 
   // Unknown API paths always return JSON instead of the SPA HTML document.
   app.use('/api', (_req, res) => {

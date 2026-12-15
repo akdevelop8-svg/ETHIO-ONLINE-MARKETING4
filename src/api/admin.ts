@@ -387,3 +387,37 @@ adminRouter.post('/transactions/:id/refund', requireAuth, requireAdmin, (req: Au
   }
 });
 
+
+
+// Public website availability is controlled only by an authenticated administrator.
+adminRouter.get('/site-settings', requireAuth, requireAdmin, (_req: AuthRequest, res: any) => {
+  const settings = defaultStorageAdapter.getAll<any>('site_settings').find((item) => item.id === 'site');
+  res.json({ maintenanceMode: Boolean(settings?.maintenanceMode), message: settings?.message || '' });
+});
+
+adminRouter.post('/site-settings/maintenance', requireAuth, requireAdmin, (req: AuthRequest, res: any) => {
+  try {
+    const adminUser = req.user as User;
+    const enabled = req.body?.enabled;
+    if (typeof enabled !== 'boolean') return res.status(400).json({ error: 'The maintenance state must be true or false.' });
+    const previous = defaultStorageAdapter.getAll<any>('site_settings').find((item) => item.id === 'site');
+    const settings = {
+      id: 'site',
+      maintenanceMode: enabled,
+      message: typeof req.body?.message === 'string' ? req.body.message.slice(0, 300) : (previous?.message || ''),
+      updatedAt: new Date().toISOString(),
+      updatedBy: adminUser.id
+    };
+    defaultStorageAdapter.save('site_settings', settings);
+    adminActionLogger.logAction({
+      admin: adminUser,
+      actionType: 'SITE_MAINTENANCE_TOGGLE',
+      targetEntityType: 'SYSTEM',
+      targetEntityId: 'site',
+      details: 'Administrator ' + (enabled ? 'paused' : 'resumed') + ' public EOM website access.'
+    });
+    res.json({ maintenanceMode: settings.maintenanceMode, message: settings.message });
+  } catch (err: any) {
+    res.status(400).json({ error: err.message || 'Could not update website availability.' });
+  }
+});

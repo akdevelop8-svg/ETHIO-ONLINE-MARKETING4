@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ShieldAlert } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider } from './components/common/Toast';
@@ -26,6 +26,22 @@ const MainApp: React.FC = () => {
   const [isAdminSupportOpen, setIsAdminSupportOpen] = useState(false);
   const [activePaymentOrder, setActivePaymentOrder] = useState<Order | null>(null);
   const [activePaymentTx, setActivePaymentTx] = useState<Transaction | null>(null);
+  const [maintenanceMode, setMaintenanceMode] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const refreshSiteStatus = async () => {
+      try {
+        const status = await apiClient.get<{ maintenanceMode: boolean }>('/site-status');
+        if (active) setMaintenanceMode(Boolean(status.maintenanceMode));
+      } catch (error) {
+        console.warn('Could not refresh EOM site status:', error);
+      }
+    };
+    refreshSiteStatus();
+    const interval = window.setInterval(refreshSiteStatus, 5000);
+    return () => { active = false; window.clearInterval(interval); };
+  }, []);
 
   const handleTabChange = (tab: AppTab) => {
     if (!isAuthenticated && tab !== 'marketplace') {
@@ -79,7 +95,7 @@ const MainApp: React.FC = () => {
               </div>
               <h3 className="text-base font-bold text-slate-100">Access Restricted</h3>
               <p className="text-xs text-slate-400 leading-relaxed">
-                The Admin Control Center is strictly restricted to authorized Ethio Online Market Escrow Officers and Administrators (@mr_ebek & @EXO_SMM).
+                The Admin Control Center is strictly restricted to authorized Ethio Online Market Escrow Officers and Administrators (@AK_MARKET & @EXO_SMM).
               </p>
               <Button variant="secondary" size="md" onClick={() => setCurrentTab('marketplace')}>
                 Return to Marketplace
@@ -103,7 +119,14 @@ const MainApp: React.FC = () => {
 
       {/* Main Viewport Container */}
       <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
-        {renderActiveView()}
+        {maintenanceMode && user?.role !== 'ADMIN' && user?.authRole !== 'admin' ? (
+          <div className="mx-auto max-w-xl rounded-3xl border border-amber-500/25 bg-[#101827] p-8 text-center space-y-4">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-300"><ShieldAlert className="h-7 w-7" /></div>
+            <h2 className="text-lg font-black text-slate-100">Website Temporarily Paused</h2>
+            <p className="text-sm text-slate-400">EOM is temporarily unavailable while the administrator performs maintenance. Please try again later.</p>
+            {!isAuthenticated && <Button variant="secondary" size="md" onClick={() => openAuthModal('signin', 'Sign in to access administrator controls.')}>Administrator Sign In</Button>}
+          </div>
+        ) : renderActiveView()}
       </main>
 
       {/* Desktop / Global Footer */}
