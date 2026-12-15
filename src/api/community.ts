@@ -3,7 +3,9 @@ import { pool } from '../db/pg.js';
 import { v4 as uuidv4 } from 'uuid';
 
 const router = Router();
-// The community_messages table is provisioned by src/db/schema.sql.\n// Runtime requests use the restricted application role and never run DDL.\nrouter.get('/messages', async (_req, res) => {
+// The community_messages table is provisioned by src/db/schema.sql.
+// Runtime requests use the restricted application role and never run DDL.
+router.get('/messages', async (_req, res) => {
   try {
     if (!pool) return res.status(503).json({ error: 'Database not available' });
     const result = await pool.query('SELECT * FROM community_messages ORDER BY created_at ASC LIMIT 100');
