@@ -13,7 +13,6 @@ import { ListingDetailModal } from '../components/marketplace/ListingDetailModal
 import { CreateOrderModal } from '../components/marketplace/CreateOrderModal';
 import { MarketplaceFilterBar } from '../components/marketplace/MarketplaceFilterBar';
 import { EmptyState, LoadingState } from '../components/common/StateViews';
-import { buyerService } from '../services/buyer/buyerService';
 import { useAuth } from '../context/AuthContext';
 
 export interface MarketplaceViewProps {
@@ -50,8 +49,10 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onOrderCreated
       else if (filters.sortBy === 'followers_desc') filtered = [...filtered].sort((a, b) => b.followersCount - a.followersCount);
       setListings(filtered);
       setCategories(Array.from(new Set(list.map((item) => item.category).filter(Boolean))));
-      if (user) setFavorites(buyerService.getFavoriteListingIds(user.id));
-      else setFavorites([]);
+      if (user) {
+        const savedIds = await apiClient.get<string[]>('/favorites');
+        setFavorites(Array.isArray(savedIds) ? savedIds : []);
+      } else setFavorites([]);
     } catch (err) {
       console.error('Failed to load marketplace listings', err);
       setListings([]);
@@ -67,10 +68,14 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onOrderCreated
     setFilters((prev) => ({ ...prev, ...updated }));
   };
 
-  const handleToggleFavorite = (listingId: string) => {
+  const handleToggleFavorite = async (listingId: string) => {
     if (!user) return;
-    buyerService.toggleFavorite(user.id, listingId);
-    setFavorites(buyerService.getFavoriteListingIds(user.id));
+    try {
+      const result = await apiClient.post<{ favorites: string[] }>(`/favorites/${listingId}/toggle`, {});
+      setFavorites(result.favorites || []);
+    } catch (err) {
+      console.error('Could not update saved channels:', err);
+    }
   };
 
   return (

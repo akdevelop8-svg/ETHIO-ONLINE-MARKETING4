@@ -1,307 +1,171 @@
 import React, { useEffect, useState } from 'react';
-import { 
-  User, 
-  ShieldCheck, 
-  Mail, 
-  Phone, 
-  Key, 
-  LogOut, 
-  Send, 
-  ExternalLink, 
-  HelpCircle, 
-  Heart, 
-  FileText,
-  Bell,
-  CheckCheck
-} from 'lucide-react';
+import { ArrowLeft, Heart, LayoutDashboard, LogOut, MessageCircle, Trash2, User, UserRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/common/Button';
 import { Input } from '../components/common/Input';
-import { ESCROW_ADMINS } from '../constants';
 import { useToast } from '../components/common/Toast';
 import { apiClient } from '../api/client';
-import { AppNotification } from '../types';
+import { Listing } from '../types';
 
 export interface AccountViewProps {
   onOpenAdminSupport: () => void;
   onNavigateToTab: (tab: string) => void;
 }
 
-export const AccountView: React.FC<AccountViewProps> = ({
-  onOpenAdminSupport,
-  onNavigateToTab
-}) => {
-  const { user, logout, updateProfile, requireAuth } = useAuth();
+type AccountPanel = 'menu' | 'profile' | 'favorites';
+
+export const AccountView: React.FC<AccountViewProps> = ({ onOpenAdminSupport, onNavigateToTab }) => {
+  const { user, logout, updateProfile, openAuthModal } = useAuth();
   const { showToast } = useToast();
+  const [panel, setPanel] = useState<AccountPanel>('menu');
   const [fullName, setFullName] = useState(user?.fullName || '');
   const [username, setUsername] = useState(user?.username || '');
   const [phone, setPhone] = useState(user?.phone || '');
   const [isSaving, setIsSaving] = useState(false);
-  const [notifications, setNotifications] = useState<AppNotification[]>([]);
-  const [loadingNotifications, setLoadingNotifications] = useState(false);
+  const [favorites, setFavorites] = useState<Listing[]>([]);
+  const [isLoadingFavorites, setIsLoadingFavorites] = useState(false);
 
   useEffect(() => {
-    if (!user) {
-      setNotifications([]);
-      return;
+    setFullName(user?.fullName || '');
+    setUsername(user?.username || '');
+    setPhone(user?.phone || '');
+  }, [user?.id, user?.fullName, user?.username, user?.phone]);
+
+  const loadFavorites = async () => {
+    if (!user) return;
+    setIsLoadingFavorites(true);
+    try {
+      const [ids, listings] = await Promise.all([
+        apiClient.get<string[]>('/favorites'),
+        apiClient.get<Listing[]>('/listings')
+      ]);
+      setFavorites(listings.filter((listing) => ids.includes(listing.id)));
+    } catch (err: any) {
+      showToast(err.message || 'Could not load saved channels.', 'error');
+      setFavorites([]);
+    } finally {
+      setIsLoadingFavorites(false);
     }
+  };
 
-    let cancelled = false;
-    const loadNotifications = async () => {
-      setLoadingNotifications(true);
-      try {
-        const data = await apiClient.get<AppNotification[]>('/notifications');
-        if (!cancelled) setNotifications(Array.isArray(data) ? data : []);
-      } catch (err) {
-        if (!cancelled) setNotifications([]);
-      } finally {
-        if (!cancelled) setLoadingNotifications(false);
-      }
-    };
+  useEffect(() => {
+    if (panel === 'favorites') loadFavorites();
+  }, [panel, user?.id]);
 
-    loadNotifications();
-    return () => { cancelled = true; };
-  }, [user?.id]);
-
-  if (!user) {
-    return (
-      <div className="p-8 text-center space-y-4 max-w-md mx-auto">
-        <div className="w-14 h-14 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center mx-auto">
-          <User className="w-7 h-7" />
-        </div>
-        <h3 className="text-base font-bold text-slate-100">Sign In to Your Account</h3>
-        <p className="text-xs text-slate-400">
-          Manage your contact credentials, Telegram escrow handle, and payout settings.
-        </p>
-        <Button
-          variant="primary"
-          size="md"
-          onClick={() => requireAuth('Sign in to access your account profile.', () => {})}
-        >
-          Sign In / Register
-        </Button>
-      </div>
-    );
-  }
-
-  const handleSaveProfile = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSaveProfile = async (event: React.FormEvent) => {
+    event.preventDefault();
     setIsSaving(true);
     try {
-      await updateProfile({
-        fullName: fullName.trim(),
-        phone: phone.trim(),
-        username: username.trim()
-      });
-      showToast('Profile updated successfully!', 'success');
+      await updateProfile({ fullName: fullName.trim(), phone: phone.trim(), username: username.trim() });
+      showToast('Profile updated successfully.', 'success');
+      setPanel('menu');
     } catch (err: any) {
-      showToast(err.message || 'Failed to update profile.', 'error');
+      showToast(err.message || 'Profile could not be saved.', 'error');
     } finally {
       setIsSaving(false);
     }
   };
 
-  const isAdmin = user.authRole === 'admin' || user.role === 'ADMIN';
+  const removeFavorite = async (listingId: string) => {
+    try {
+      await apiClient.post('/favorites/' + listingId + '/toggle', {});
+      setFavorites((current) => current.filter((listing) => listing.id !== listingId));
+    } catch (err: any) {
+      showToast(err.message || 'Could not remove saved channel.', 'error');
+    }
+  };
 
-  return (
-    <div className="space-y-6 pb-24 text-left max-w-xl mx-auto">
-      {/* User Header Profile Card */}
-      <div className="p-5 rounded-2xl bg-[#121824] border border-slate-800/80 space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-400 font-black text-lg flex items-center justify-center border border-amber-500/40">
-              {user.fullName?.charAt(0) || user.email.charAt(0).toUpperCase()}
-            </div>
-            <div>
-              <h3 className="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
-                <span>{user.fullName || user.username || 'EOM User'}</span>
-                {user.isVerified && (
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                    Verified
-                  </span>
-                )}
-              </h3>
-              <span className="text-xs text-slate-400 font-mono">{user.email}</span>
-            </div>
-          </div>
-
-          <span
-            className={`px-2.5 py-1 rounded-xl text-xs font-bold uppercase ${
-              isAdmin
-                ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40'
-                : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-            }`}
-          >
-            {user.authRole}
-          </span>
-        </div>
-
-        {isAdmin && (
-          <div className="p-3 rounded-xl bg-purple-950/30 border border-purple-800/50 flex items-center justify-between">
-            <div className="text-xs text-purple-200">
-              <strong className="block font-bold">Admin Privileges Active</strong>
-              Access transaction verification and user moderation tools.
-            </div>
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => onNavigateToTab('admin')}
-            >
-              Open Admin Portal
-            </Button>
-          </div>
-        )}
+  if (!user) {
+    return (
+      <div className="mx-auto max-w-md rounded-3xl border border-slate-800 bg-[#101827] p-8 text-center space-y-4">
+        <UserRound className="mx-auto h-10 w-10 text-teal-300" />
+        <h3 className="text-base font-bold text-slate-100">Sign in to your account</h3>
+        <Button variant="primary" size="md" onClick={() => openAuthModal('signin')}>Sign In / Register</Button>
       </div>
+    );
+  }
 
-      {/* Notifications */}
-      <div className="p-5 rounded-2xl bg-[#121824] border border-slate-800/80 space-y-3">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Bell className="w-4 h-4 text-amber-400" />
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">Notifications</h4>
-            {notifications.some((n) => !n.isRead) && (
-              <span className="px-1.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[9px] font-black">
-                {notifications.filter((n) => !n.isRead).length} new
-              </span>
-            )}
+  if (panel === 'profile') {
+    return (
+      <div className="mx-auto max-w-xl space-y-4 pb-24 text-left">
+        <button type="button" onClick={() => setPanel('menu')} className="inline-flex items-center gap-2 text-xs font-bold text-slate-400 hover:text-white">
+          <ArrowLeft className="h-4 w-4" /> Back to Account
+        </button>
+        <form onSubmit={handleSaveProfile} className="rounded-3xl border border-slate-800 bg-[#101827] p-5 space-y-4">
+          <div>
+            <h3 className="text-base font-bold text-slate-100">User Profile</h3>
+            <p className="mt-1 text-xs text-slate-500">Update the contact information linked to your EOM account.</p>
           </div>
-          {notifications.some((n) => !n.isRead) && (
-            <button
-              type="button"
-              className="text-[10px] font-bold text-slate-400 hover:text-amber-400 inline-flex items-center gap-1.5"
-              onClick={async () => {
-                try {
-                  await apiClient.post('/notifications/read-all', {});
-                  setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
-                } catch (err: any) {
-                  showToast(err.message || 'Could not mark notifications as read.', 'error');
-                }
-              }}
-            >
-              <CheckCheck className="w-3.5 h-3.5" /> Mark all read
-            </button>
-          )}
-        </div>
+          <Input label="Full Name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
+          <Input label="Email address" value={user.email} disabled />
+          <Input label="Username" value={username} onChange={(e) => setUsername(e.target.value)} />
+          <Input label="Phone Number" value={phone} onChange={(e) => setPhone(e.target.value)} />
+          <Button type="submit" variant="primary" size="md" fullWidth isLoading={isSaving}>Save Profile</Button>
+        </form>
+      </div>
+    );
+  }
 
-        {loadingNotifications ? (
-          <div className="text-xs text-slate-500 py-2">Loading notifications…</div>
-        ) : notifications.length === 0 ? (
-          <div className="text-xs text-slate-500 py-2">No notifications yet. Listing, payment, and order updates will appear here.</div>
+  if (panel === 'favorites') {
+    return (
+      <div className="mx-auto max-w-xl space-y-4 pb-24 text-left">
+        <button type="button" onClick={() => setPanel('menu')} className="inline-flex items-center gap-2 text-xs font-bold text-slate-400 hover:text-white">
+          <ArrowLeft className="h-4 w-4" /> Back to Account
+        </button>
+        <div className="rounded-3xl border border-slate-800 bg-[#101827] p-5">
+          <h3 className="text-base font-bold text-slate-100">Channel Favorite</h3>
+          <p className="mt-1 text-xs text-slate-500">Channels saved from the marketplace.</p>
+        </div>
+        {isLoadingFavorites ? (
+          <div className="p-6 text-center text-xs text-slate-500">Loading saved channels…</div>
+        ) : favorites.length === 0 ? (
+          <div className="rounded-2xl border border-slate-800 bg-[#101827] p-6 text-center text-xs text-slate-400 space-y-3">
+            You have not saved any channels yet.
+            <Button variant="secondary" size="sm" fullWidth onClick={() => onNavigateToTab('marketplace')}>Browse Marketplace</Button>
+          </div>
         ) : (
-          <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
-            {notifications.slice(0, 20).map((notification) => (
-              <button
-                key={notification.id}
-                type="button"
-                onClick={async () => {
-                  if (notification.isRead) return;
-                  try {
-                    await apiClient.post(`/notifications/${notification.id}/read`, {});
-                    setNotifications((prev) => prev.map((n) => n.id === notification.id ? { ...n, isRead: true } : n));
-                  } catch (err: any) {
-                    showToast(err.message || 'Could not update notification.', 'error');
-                  }
-                }}
-                className={`w-full text-left p-3 rounded-xl border transition-colors ${notification.isRead ? 'bg-[#141B26] border-slate-800/70' : 'bg-amber-500/5 border-amber-500/25 hover:border-amber-500/40'}`}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <span className="block text-xs font-bold text-slate-100">{notification.title}</span>
-                    <span className="block mt-1 text-[11px] text-slate-400 leading-relaxed">{notification.message}</span>
-                  </div>
-                  {!notification.isRead && <span className="mt-1 w-2 h-2 rounded-full bg-amber-400 shrink-0" />}
+          <div className="space-y-2">
+            {favorites.map((listing) => (
+              <div key={listing.id} className="rounded-2xl border border-slate-800 bg-[#101827] p-4 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-[10px] font-bold uppercase text-teal-300">{listing.platform}</div>
+                  <h4 className="truncate text-sm font-bold text-slate-100">{listing.title}</h4>
+                  <p className="text-xs text-slate-400">{Number(listing.priceETB).toLocaleString()} ETB · {(listing.followersCount || 0).toLocaleString()} followers</p>
                 </div>
-                <span className="block mt-2 text-[9px] font-mono text-slate-600">{new Date(notification.createdAt).toLocaleString()}</span>
-              </button>
+                <button type="button" onClick={() => removeFavorite(listing.id)} className="rounded-xl border border-rose-500/30 p-2 text-rose-300 hover:bg-rose-500/10" aria-label="Remove favorite">
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
             ))}
           </div>
         )}
       </div>
+    );
+  }
 
-      {/* Profile Edit Form */}
-      <form onSubmit={handleSaveProfile} className="p-5 rounded-2xl bg-[#121824] border border-slate-800/80 space-y-4">
-        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">Personal Information</h4>
+  const actions = [
+    { label: 'User Profile', icon: <User className="h-5 w-5" />, action: () => setPanel('profile') },
+    { label: 'Account Dashboard', icon: <LayoutDashboard className="h-5 w-5" />, action: () => onNavigateToTab('dashboard') },
+    { label: 'Channel Favorite', icon: <Heart className="h-5 w-5" />, action: () => setPanel('favorites') },
+    { label: 'Chat with Admin', icon: <MessageCircle className="h-5 w-5" />, action: onOpenAdminSupport },
+    { label: 'Logout', icon: <LogOut className="h-5 w-5" />, action: logout }
+  ];
 
-        <Input
-          label="Full Name"
-          placeholder="e.g. Dawit Haile"
-          value={fullName}
-          onChange={(e) => setFullName(e.target.value)}
-        />
-
-        <Input
-          label="Telegram Username (@)"
-          placeholder="@username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          helperText="Used for channel ownership handover coordination"
-        />
-
-        <Input
-          label="Phone Number"
-          placeholder="+251 91 123 4567"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-        />
-
-        <div className="pt-2 flex justify-end">
-          <Button type="submit" variant="primary" size="md" isLoading={isSaving}>
-            Save Changes
-          </Button>
-        </div>
-      </form>
-
-      {/* Official Admin Escrow Contact */}
-      <div className="p-5 rounded-2xl bg-[#121824] border border-slate-800/80 space-y-3">
-        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-          Official Escrow Administrators
-        </h4>
-        <p className="text-xs text-slate-300 leading-relaxed">
-          For transaction verification, 2FA credential transfers, or dispute mediation, connect directly with our verified lead admins:
-        </p>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-          {ESCROW_ADMINS.map((admin) => (
-            <a
-              key={admin.telegram}
-              href={`https://t.me/${admin.telegram.replace('@', '')}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-3 rounded-xl bg-[#141B26] border border-slate-800 hover:border-amber-500/40 transition-all flex items-center justify-between group"
-            >
-              <div>
-                <span className="text-xs font-bold text-slate-200 block group-hover:text-amber-400 transition-colors">
-                  {admin.name}
-                </span>
-                <span className="text-[11px] font-mono text-amber-400">{admin.telegram}</span>
-              </div>
-              <ExternalLink className="w-3.5 h-3.5 text-slate-500 group-hover:text-amber-400 transition-colors" />
-            </a>
-          ))}
-        </div>
-
-        <Button
-          variant="outline"
-          fullWidth
-          size="sm"
-          onClick={onOpenAdminSupport}
-          leftIcon={<HelpCircle className="w-3.5 h-3.5" />}
-        >
-          View Bank Accounts & Payment Channels
-        </Button>
+  return (
+    <div className="mx-auto max-w-xl space-y-3 pb-24 text-left">
+      <div className="rounded-3xl border border-slate-800 bg-gradient-to-br from-[#13243a] to-[#0b111d] p-5">
+        <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-teal-300">Account</div>
+        <h2 className="mt-1 text-lg font-black text-white">{user.fullName || user.username || 'EOM User'}</h2>
+        <p className="text-xs text-slate-400">{user.email}</p>
       </div>
-
-      {/* Sign Out Button */}
-      <div className="pt-2">
-        <Button
-          variant="danger"
-          fullWidth
-          size="md"
-          onClick={logout}
-          leftIcon={<LogOut className="w-4 h-4" />}
-        >
-          Sign Out of Account
-        </Button>
+      <div className="space-y-2">
+        {actions.map((item) => (
+          <button key={item.label} type="button" onClick={item.action}
+            className="flex w-full items-center justify-between rounded-2xl border border-slate-800 bg-[#101827] px-4 py-4 text-left text-sm font-bold text-slate-100 transition-colors hover:border-teal-500/50 hover:bg-[#142032]">
+            <span className="flex items-center gap-3">{item.icon}<span>{item.label}</span></span>
+            <span className="text-slate-600">›</span>
+          </button>
+        ))}
       </div>
     </div>
   );

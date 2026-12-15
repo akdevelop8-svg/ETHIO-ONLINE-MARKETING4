@@ -14,10 +14,10 @@ transactionsRouter.get('/', requireAuth, (req: AuthRequest, res: Response) => {
     let userTx = [];
     if (user.role === 'ADMIN' || user.authRole === 'admin') {
       userTx = transactionService.getAllTransactionsForAdmin(user);
-    } else if (user.role === 'SELLER') {
-      userTx = transactionService.getTransactionsBySeller(user.id, user);
     } else {
-      userTx = transactionService.getTransactionsByBuyer(user.id, user);
+      const buyerTransactions = transactionService.getTransactionsByBuyer(user.id, user);
+      const sellerTransactions = transactionService.getTransactionsBySeller(user.id, user);
+      userTx = Array.from(new Map([...buyerTransactions, ...sellerTransactions].map((tx) => [tx.id, tx])).values());
     }
     res.json(userTx);
   } catch (err: any) {

@@ -6,7 +6,7 @@ import { Button } from '../common/Button';
 import { Input } from '../common/Input';
 import { Alert } from '../common/Alert';
 import { PlatformType, Listing } from '../../types';
-import { PLATFORMS_DATA, CATEGORIES_DATA, PLATFORM_FEE_PERCENTAGE } from '../../constants';
+import { PLATFORMS_DATA, CATEGORIES, PLATFORM_FEE_PERCENTAGE } from '../../constants';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../common/Toast';
 
