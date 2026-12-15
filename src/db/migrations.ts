@@ -15,6 +15,28 @@ export async function runMigrations(): Promise<void> {
     return;
   }
 
+  if (process.env.DATABASE_SCHEMA_PREAPPLIED === 'true') {
+    const check = await pool.query(`
+      SELECT
+        to_regclass('public.users') IS NOT NULL AS users_ready,
+        to_regclass('public.users_secrets') IS NOT NULL AS secrets_ready,
+        to_regclass('public.listings') IS NOT NULL AS listings_ready,
+        to_regclass('public.orders') IS NOT NULL AS orders_ready,
+        to_regclass('public.transactions') IS NOT NULL AS transactions_ready,
+        to_regclass('public.disputes') IS NOT NULL AS disputes_ready,
+        to_regclass('public.audit_logs') IS NOT NULL AS audit_ready,
+        to_regclass('public.notifications') IS NOT NULL AS notifications_ready,
+        to_regclass('public.backend_storage') IS NOT NULL AS storage_ready,
+        to_regclass('public.community_messages') IS NOT NULL AS community_ready
+    `);
+    const schemaReady = Object.values(check.rows[0] || {}).every(Boolean);
+    if (!schemaReady) {
+      throw new Error('DATABASE_SCHEMA_PREAPPLIED is true, but one or more required EOM tables are missing.');
+    }
+    console.log('EOM schema verified; skipping runtime DDL for the restricted application role.');
+    return;
+  }
+
   try {
     const schemaPath = path.join(process.cwd(), 'src', 'db', 'schema.sql');
 
