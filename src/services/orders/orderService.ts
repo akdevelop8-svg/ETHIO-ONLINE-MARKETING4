@@ -347,7 +347,7 @@ class OrderService {
       platformFeeETB,
       sellerPayoutETB,
       status: 'PROCESSING',
-      escrowStatus: 'HELD',
+      escrowStatus: 'PENDING',
       paymentMethod,
       adminNotes: buyerNotes || 'Escrow deposit initiated. Channel transfer verification in progress.',
       transferDetails: {

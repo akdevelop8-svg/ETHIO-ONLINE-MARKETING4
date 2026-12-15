@@ -139,7 +139,7 @@ export class TransactionService {
       paymentDestinationAccount: `${escrowAccount.name} (${escrowAccount.accountNumber})`,
       status: 'PAYMENT_PENDING',
       verificationStatus: 'PENDING_SUBMISSION',
-      escrowStatus: 'HELD',
+      escrowStatus: 'PENDING',
       payoutStatus: 'PENDING',
       createdAt: timestamp,
       updatedAt: timestamp
@@ -363,7 +363,7 @@ export class TransactionService {
         platform: tx.platform,
         buyerId: tx.buyerId,
         buyerName: tx.buyerName,
-        instructions: 'Screenshot or download this ticket and send it to @AK_MARKET or @EXO_SMM on Telegram to start the ownership handover. Do not share your password outside the official EOM admins.',
+        instructions: 'Use this ticket ID when contacting official EOM support to coordinate the next steps. Never send passwords, one-time verification codes, 2FA codes, recovery codes, or private login credentials to anyone. Any handover must follow the platform rules and an authorized process.',
         admins: [
           { name: 'Lead Escrow Officer', telegram: '@AK_MARKET' },
           { name: 'Operations & Moderation Admin', telegram: '@EXO_SMM' }
