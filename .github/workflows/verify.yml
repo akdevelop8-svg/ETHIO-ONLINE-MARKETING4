@@ -5,6 +5,8 @@ on:
     branches:
       - main
       - vercel-supabase-serverless
+      - 'feature/**'
+      - 'backend/**'
   pull_request:
     branches:
       - main
