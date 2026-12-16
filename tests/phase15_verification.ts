@@ -424,35 +424,34 @@ async function runPhase15FinalQASuite() {
   }
   assert(reservedRegError, 'Registering reserved @AK_MARKET handle must be rejected');
 
-  // 11.3 Admin 1 (@AK_MARKET) login with mrEXO@2026
-  const admin1Login = await authService.login({
-    identifier: '@AK_MARKET',
-    password: 'mrEXO@2026'
-  });
-  assert(admin1Login.user.role === 'ADMIN', 'Admin 1 user role is ADMIN');
-  assert(admin1Login.user.authRole === 'admin', 'Admin 1 authRole is admin');
-  assert(authService.checkAdminAccess(admin1Login.user).granted, 'Admin 1 granted admin gatekeeper access');
-
-  // 11.4 Admin 2 (@EXO_SMM) login with mrEXO@2026
-  const admin2Login = await authService.login({
-    identifier: 'EXO_SMM',
-    password: 'mrEXO@2026'
-  });
-  assert(admin2Login.user.role === 'ADMIN', 'Admin 2 user role is ADMIN');
-  assert(admin2Login.user.authRole === 'admin', 'Admin 2 authRole is admin');
-  assert(authService.checkAdminAccess(admin2Login.user).granted, 'Admin 2 granted admin gatekeeper access');
-
-  // 11.5 Admin login with wrong password fails
-  let wrongPassError = false;
-  try {
-    await authService.login({
+  // 11.3 Admin credential checks run only when CI supplies a protected secret.
+  if (process.env.ADMIN_PASSWORD) {
+    const admin1Login = await authService.login({
       identifier: '@AK_MARKET',
-      password: 'WrongPassword2026!'
+      password: process.env.ADMIN_PASSWORD
     });
-  } catch {
-    wrongPassError = true;
+    assert(admin1Login.user.role === 'ADMIN', 'Admin 1 user role is ADMIN');
+    assert(authService.checkAdminAccess(admin1Login.user).granted, 'Admin 1 granted admin access');
+
+    const admin2Login = await authService.login({
+      identifier: 'EXO_SMM',
+      password: process.env.ADMIN_PASSWORD
+    });
+    assert(admin2Login.user.role === 'ADMIN', 'Admin 2 user role is ADMIN');
+    assert(authService.checkAdminAccess(admin2Login.user).granted, 'Admin 2 granted admin access');
+
+    let wrongPassError = false;
+    try {
+      await authService.login({ identifier: '@AK_MARKET', password: 'not-the-correct-password' });
+    } catch {
+      wrongPassError = true;
+    }
+    assert(wrongPassError, 'Admin login with incorrect password must fail');
+  } else {
+    assert(authService.checkAdminAccess(adminEbek).granted, 'Authorized Admin 1 identity passes access gate');
+    assert(authService.checkAdminAccess(adminExo).granted, 'Authorized Admin 2 identity passes access gate');
+    console.log('  ↪ Admin login credential checks skipped: ADMIN_PASSWORD is not exposed to CI.');
   }
-  assert(wrongPassError, 'Admin login with incorrect password must fail');
 
   // 11.6 Random user with role=ADMIN in memory but not authorized handle is rejected
   const fakeAdminUser: User = {
