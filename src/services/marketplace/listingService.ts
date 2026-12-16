@@ -411,8 +411,9 @@ class ListingService {
     if (!listing) {
       throw new Error(`Listing "${listingId}" not found.`);
     }
-    if (listing.sellerId !== seller.id) {
-      throw new Error('Unauthorized: You cannot edit another seller\'s listing.');
+    const isAdmin = seller.role === 'ADMIN' || seller.authRole === 'admin';
+    if (!isAdmin && listing.sellerId !== seller.id) {
+      throw new Error('Unauthorized: You can only edit your own listings.');
     }
 
     const timestamp = new Date().toISOString();
