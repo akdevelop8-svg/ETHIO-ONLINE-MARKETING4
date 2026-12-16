@@ -95,12 +95,14 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
             </span>
           </div>
 
-          <div className="p-3 rounded-xl bg-[#141B26] border border-slate-800 text-center">
-            <span className="text-[10px] text-slate-500 uppercase block font-semibold">Monetized</span>
-            <span className="text-base font-black text-slate-100 font-mono">
-              {listing.isMonetized ? 'Yes' : 'No'}
-            </span>
-          </div>
+          {listing.platform === 'youtube' && (
+            <div className="p-3 rounded-xl bg-[#141B26] border border-slate-800 text-center">
+              <span className="text-[10px] text-slate-500 uppercase block font-semibold">Monetization Status</span>
+              <span className="text-base font-black text-slate-100 font-mono">
+                {listing.isMonetized ? 'Monetized' : 'Not Monetized'}
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Channel Description */}
