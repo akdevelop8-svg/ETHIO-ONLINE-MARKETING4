@@ -289,9 +289,9 @@ export class CBEAdapter extends BasePaymentProviderAdapter {
 
   public getAccountDetails(): AccountDetails {
     return {
-      accountNumber: '1000599281923 (EOM Escrow)',
+      accountNumber: 'Not configured — temporarily unavailable',
       accountHolder: 'Ethio Online Market PLC',
-      instructions: 'Transfer funds via CBE Birr, CBE mobile app, or branch deposit. Enter the FT reference or transaction number below.',
+      instructions: 'CBE deposits are temporarily unavailable until an administrator configures the official receiving account.',
       exampleReference: 'FT2608319984'
     };
   }
