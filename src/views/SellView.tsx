@@ -20,7 +20,7 @@ export const SellView: React.FC = () => {
   const { user, requireAuth } = useAuth();
   const [listings, setListings] = useState<Listing[]>([]);
   const [analytics, setAnalytics] = useState<any>(null);
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(true);
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isPayoutModalOpen, setIsPayoutModalOpen] = useState(false);
 
   const loadSellerData = async () => {
