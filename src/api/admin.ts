@@ -15,6 +15,7 @@ import { webhookEventRepository } from '../services/payments/webhookService.js';
 import { User } from '../types/index.js';
 import { requireAuth, requireAdmin, AuthRequest } from '../middleware/authMiddleware.js';
 import { PAYMENT_METHODS_DATA } from '../constants/index.js';
+import { getConfiguredPaymentMethods } from '../services/payments/paymentMethodSettings.js';
 
 export const adminRouter = Router();
 
@@ -446,9 +447,8 @@ adminRouter.post('/site-settings/maintenance', requireAuth, requireAdmin, (req: 
 
 
 adminRouter.get('/payment-methods', requireAuth, requireAdmin, (_req: AuthRequest, res: any) => {
-  const saved = defaultStorageAdapter.getAll<any>('payment_methods').find((item) => item.id === 'methods');
   res.setHeader('Cache-Control', 'no-store');
-  res.json(saved?.methods || PAYMENT_METHODS_DATA);
+  res.json(getConfiguredPaymentMethods());
 });
 
 adminRouter.post('/payment-methods', requireAuth, requireAdmin, (req: AuthRequest, res: any) => {
