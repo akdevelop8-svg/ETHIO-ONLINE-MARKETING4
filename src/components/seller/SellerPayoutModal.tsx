@@ -27,7 +27,7 @@ export const SellerPayoutModal: React.FC<SellerPayoutModalProps> = ({
 }) => {
   const { user } = useAuth();
   const { showToast } = useToast();
-  const [bankName, setBankName] = useState('Commercial Bank of Ethiopia (CBE)');
+  const [bankName, setBankName] = useState('Telebirr (Ethio Telecom)');
   const [accountNumber, setAccountNumber] = useState('');
   const [accountHolder, setAccountHolder] = useState(currentUser?.fullName || '');
   const [amountETB, setAmountETB] = useState(String(availableBalanceETB || ''));
@@ -76,7 +76,7 @@ export const SellerPayoutModal: React.FC<SellerPayoutModalProps> = ({
       <form onSubmit={handleSubmit} className="space-y-4 text-left">
         <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-200">
           <span className="font-bold text-emerald-300 block mb-0.5">Authoritative Seller Payout</span>
-          Funds released from completed orders are processed directly to your Ethiopian bank account or Telebirr.
+          Released seller funds are paid to the CBE, Telebirr, or M-Pesa destination you provide.
         </div>
 
         {error && <Alert variant="error" title="Error" message={error} />}
@@ -94,8 +94,7 @@ export const SellerPayoutModal: React.FC<SellerPayoutModalProps> = ({
             {[
               { id: 'Commercial Bank of Ethiopia (CBE)', name: 'CBE', methodKey: 'CBE' },
               { id: 'Telebirr (Ethio Telecom)', name: 'Telebirr', methodKey: 'TELEBIRR' },
-              { id: 'Dashen Bank (Amole)', name: 'Dashen Bank', methodKey: 'DASHEN' },
-              { id: 'Awash Bank', name: 'Awash Bank', methodKey: 'AWASH' }
+              { id: 'M-Pesa', name: 'M-Pesa', methodKey: 'MPESA' }
             ].map((b) => {
               const isSelected = bankName === b.id;
               return (
