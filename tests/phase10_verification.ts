@@ -204,6 +204,11 @@ async function runTests() {
     updatedAt: new Date().toISOString()
   };
 
+  txService.submitBuyerPayment(testBuyer, freshTx.id, {
+    paymentReference: 'TB2608319984',
+    senderName: 'Test Buyer',
+    paymentMethod: 'TELEBIRR'
+  });
   const verifiedTx = txService.verifyPaymentAsAdmin(adminUser, freshTx.id);
   assert(verifiedTx.status === 'PAYMENT_VERIFIED', 'Status should be PAYMENT_VERIFIED.');
 
@@ -231,7 +236,15 @@ async function runTests() {
   const completedTx = txService.completeTransactionAndReleaseEscrow(adminUser, verifiedTx.id);
   assert(completedTx.status === 'COMPLETED', 'Transaction must advance to COMPLETED.');
   assert(completedTx.escrowStatus === 'RELEASED', 'Escrow status must be RELEASED.');
-  assert(completedTx.payoutStatus === 'PAID', 'Payout status must be PAID.');
+  assert(completedTx.payoutStatus === 'PENDING', 'Escrow release must leave seller payout pending until an external transfer is recorded.');
+
+  const paidTx = txService.recordSellerPayout(adminUser, verifiedTx.id, {
+    accountBank: 'Telebirr',
+    accountNumber: '0982347412',
+    accountHolder: 'Test Seller',
+    payoutReference: 'TEST-TRANSFER-REF-001'
+  });
+  assert(paidTx.payoutStatus === 'PAID', 'Seller payout becomes PAID only after recording an external transfer reference.');
 
   // Try releasing again (re-entrancy / double payout attempt is safe and idempotent)
   const completedAgain = txService.completeTransactionAndReleaseEscrow(adminUser, verifiedTx.id);
