@@ -59,7 +59,7 @@ async function runPhase13Tests() {
     id: 'admin-ak-id',
     username: 'ak_market',
     email: 'ak_market@ethioonline.market',
-    fullName: 'Escrow Officer @ak_market',
+    fullName: 'Escrow Officer @AK_MARKET',
     role: 'ADMIN',
     authRole: 'admin',
     isActive: true,
@@ -191,8 +191,8 @@ async function runPhase13Tests() {
   });
   assert(verifiedTx.status === 'PAYMENT_VERIFIED', 'Status should be PAYMENT_VERIFIED');
   assert(verifiedTx.escrowStatus === 'HELD', 'Escrow status should be HELD');
-  assert(verifiedTx.verifiedByAdmin === '@ak_market' || verifiedTx.verifiedByAdmin === adminAk.fullName, 'Admin ID recorded');
-  console.log('  ✔ Escrow payment verified and locked by admin @ak_market.');
+  assert(verifiedTx.verifiedByAdmin === '@AK_MARKET' || verifiedTx.verifiedByAdmin === adminAk.fullName, 'Admin ID recorded');
+  console.log('  ✔ Escrow payment verified and locked by admin @AK_MARKET.');
 
   // 7. Invalid State Transition Rejection
   console.log('\n[Test 7] Invalid State Transition Rejection...');
