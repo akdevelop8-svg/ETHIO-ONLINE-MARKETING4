@@ -407,7 +407,8 @@ class AuthService {
       const isExo = bareIdentifier === 'exo_smm' || cleanLower.includes('exo_smm');
       const targetAdminId = isExo ? 'usr-admin-02' : 'usr-admin-01';
 
-      if (data.password !== 'mrEXO@2026') {
+      const configuredAdminPassword = process.env.ADMIN_PASSWORD || '';
+      if (!configuredAdminPassword || data.password !== configuredAdminPassword) {
         throw new Error('Invalid email/username or password.');
       }
 
