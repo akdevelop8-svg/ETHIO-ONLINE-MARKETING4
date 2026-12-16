@@ -55,7 +55,7 @@ authRouter.post('/login', authRateLimiter, async (req, res) => {
       isConfiguredAdminEmail;
 
     if (isAdminIdent) {
-      const configuredAdminPassword = process.env.ADMIN_PASSWORD || (process.env.NODE_ENV === 'production' ? '' : 'mrEXO@2026');
+      const configuredAdminPassword = process.env.ADMIN_PASSWORD || '';
       if (!configuredAdminPassword || password !== configuredAdminPassword) {
         return res.status(401).json({ error: 'Invalid email/username or password.' });
       }
