@@ -180,7 +180,7 @@ class ListingService {
    */
   public getListingsBySeller(sellerId: string): Listing[] {
     this.init();
-    return this.listings.filter((l) => l.sellerId === sellerId);
+    return this.listings.filter((l) => l.sellerId === sellerId && String(l.platform) !== 'x');
   }
 
   /**
@@ -200,7 +200,8 @@ class ListingService {
       item.isSeedData !== true && 
       item.isDemo !== true &&
       !item.id.startsWith('demo-') && 
-      !item.id.startsWith('list-seed');
+      !item.id.startsWith('list-seed') &&
+      String(item.platform) !== 'x';
 
     if (!isPubliclyAvailable && !isAdmin && !isOwner) {
       return null;
@@ -301,6 +302,7 @@ class ListingService {
     if (!seller || !seller.id) {
       throw new Error('Authentication required to save drafts.');
     }
+    if (!PLATFORMS_DATA.some((platform) => platform.id === data.platform)) throw new Error('This social platform is not supported for new listings.');
     this.init();
     const timestamp = new Date().toISOString();
 
@@ -416,6 +418,9 @@ class ListingService {
       throw new Error('Unauthorized: You can only edit your own listings.');
     }
 
+    if (updates.platform && !PLATFORMS_DATA.some((platform) => platform.id === updates.platform)) {
+      throw new Error('This social platform is not supported for new listings.');
+    }
     const timestamp = new Date().toISOString();
     if (updates.platform) listing.platform = updates.platform;
     if (updates.title) listing.title = updates.title.trim();
