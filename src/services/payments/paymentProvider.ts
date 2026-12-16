@@ -225,12 +225,7 @@ export class TelebirrAdapter extends BasePaymentProviderAdapter {
   public providerName = 'Telebirr SuperApp (Ethio Telecom)';
 
   public getConnectionStatus(): ProviderConnectionStatus {
-    const appId = process.env.TELEBIRR_APP_ID;
-    const appKey = process.env.TELEBIRR_APP_KEY;
-    const shortCode = process.env.TELEBIRR_SHORT_CODE;
-    if (appId && appKey && shortCode) {
-      return ProviderConnectionStatus.IMPLEMENTED_AND_CONNECTED;
-    }
+    // No live provider API has been implemented; credentials alone do not prove connectivity.
     return ProviderConnectionStatus.IMPLEMENTED_BUT_REQUIRES_CREDENTIALS;
   }
 
@@ -264,11 +259,7 @@ export class CBEAdapter extends BasePaymentProviderAdapter {
   public providerName = 'Commercial Bank of Ethiopia (CBE)';
 
   public getConnectionStatus(): ProviderConnectionStatus {
-    const clientId = process.env.CBE_CLIENT_ID;
-    const clientSecret = process.env.CBE_CLIENT_SECRET;
-    if (clientId && clientSecret) {
-      return ProviderConnectionStatus.IMPLEMENTED_AND_CONNECTED;
-    }
+    // No live provider API has been implemented; credentials alone do not prove connectivity.
     return ProviderConnectionStatus.IMPLEMENTED_BUT_REQUIRES_CREDENTIALS;
   }
 
