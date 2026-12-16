@@ -111,8 +111,8 @@ class AuthService {
           id: 'usr-admin-01',
           email: 'mr_ebek@eom.et',
           phone: '+251911000001',
-          fullName: 'Lead Admin (@mr_ebek)',
-          username: '@mr_ebek',
+          fullName: 'Lead Admin (@AK_MARKET)',
+          username: '@AK_MARKET',
           role: 'ADMIN',
           authRole: 'admin',
           isVerified: true,
@@ -434,8 +434,8 @@ class AuthService {
           id: 'usr-admin-01',
           email: 'mr_ebek@eom.et',
           phone: '+251911000001',
-          fullName: 'Lead Admin (@mr_ebek)',
-          username: '@mr_ebek',
+          fullName: 'Lead Admin (@AK_MARKET)',
+          username: '@AK_MARKET',
           role: 'ADMIN',
           authRole: 'admin',
           isVerified: true,
@@ -837,7 +837,7 @@ class AuthService {
   /**
    * 7. ADMIN AUTHORIZATION GATEKEEPER
    * Strictly restricts administrative control to the TWO authorized EOM administrators:
-   * - Admin 1: @mr_ebek
+   * - Admin 1: @AK_MARKET
    * - Admin 2: @EXO_SMM
    */
   public checkAdminAccess(user: User | null): { isAuthorized: boolean; granted: boolean; reason?: 'GUEST_DENIED' | 'FORBIDDEN' | 'INACTIVE' } {
