@@ -47,7 +47,7 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({ isOpen, 
     const file = event.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith('image/')) return setError('Please select an image file for channel analytics proof.');
-    if (file.size > 2 * 1024 * 1024) return setError('Screenshot must be 2MB or smaller.');
+    if (file.size > 1024 * 1024) return setError('Screenshot must be 1MB or smaller, as shown in the seller guide.');
     const reader = new FileReader();
     reader.onload = () => {
       setProofUrl(String(reader.result || ''));
@@ -181,7 +181,7 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({ isOpen, 
                 <input type="file" accept="image/*" className="hidden" onChange={uploadProof} />
               </label>
               {proofUrl && <img src={proofUrl} alt="Analytics proof preview" className="max-h-40 w-full rounded-xl border border-slate-800 object-contain" />}
-              <p className="text-[10px] text-slate-500">Upload only proof you are authorized to share. Maximum file size: 2MB.</p>
+              <p className="text-[10px] text-slate-500">Upload only proof you are authorized to share. Maximum file size: 1MB.</p>
             </div>
           </div>
         )}
