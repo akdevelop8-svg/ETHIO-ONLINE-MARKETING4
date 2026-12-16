@@ -207,7 +207,40 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({ isOpen, 
                 <div className="flex justify-between border-t border-slate-800 pt-2 font-bold text-rose-300"><span>Estimated seller amount ({100 - PLATFORM_FEE_PERCENTAGE}%)</span><strong>{sellerPayout.toLocaleString()} ETB</strong></div>
               </div>}
               <div className="rounded-xl border border-rose-500/20 bg-rose-500/5 p-3 text-[10px] text-rose-100">The server calculates the EOM fee and seller amount. The browser cannot change the commission.</div>
-              <label className="flex items-start gap-2 text-[11px] text-slate-300"><input type="checkbox" checked={acceptedTerms} onChange={(e) => setAcceptedTerms(e.target.checked)} className="mt-0.5 accent-rose-400" /><span>I confirm the details and screenshot are accurate, and I am authorized to submit this channel for review.</span></label>
+              {price > 0 && (
+                <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3 space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Price strength</span>
+                    <span className="rounded-full bg-emerald-500/15 px-2 py-1 text-[10px] font-black text-emerald-300">
+                      {price < 25000 ? 'VERY GOOD PRICE' : price <= 100000 ? 'GOOD PRICE' : 'MEDIUM PRICE'}
+                    </span>
+                  </div>
+                  <p className="text-[10px] text-slate-400">
+                    {price < 25000
+                      ? 'This listing is within the lower price range used by EOM price guidance.'
+                      : price <= 100000
+                        ? 'This listing is within EOM’s standard price range.'
+                        : 'This listing is in the higher price range. Check that the asking price matches the channel’s value.'}
+                  </p>
+                </div>
+              )}
+              <div className="rounded-2xl border border-amber-500/20 bg-amber-500/5 p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="text-xs font-black uppercase tracking-wider text-amber-200">Seller Permission</h4>
+                  <span className="text-[9px] font-bold text-amber-300">Required</span>
+                </div>
+                <p className="text-[11px] leading-relaxed text-slate-300">
+                  I confirm that I own this channel or have the authority to sell it, and that the submitted channel details and analytics screenshot are accurate.
+                </p>
+                <p className="text-[11px] leading-relaxed text-slate-300">
+                  I understand that EOM must review and approve the listing before it becomes visible in the marketplace. I will provide the correct ownership handover after a verified order.
+                </p>
+                <label className="flex items-start gap-2 rounded-xl border border-slate-700/70 bg-[#070B14] p-3 text-[11px] text-slate-200">
+                  <input type="checkbox" checked={acceptedTerms} onChange={(e) => setAcceptedTerms(e.target.checked)} className="mt-0.5 accent-rose-400" />
+                  <span>I agree to the seller permissions above and confirm that the information is complete and truthful.</span>
+                </label>
+              </div>
+
             </div>
             <div className="flex items-center justify-between gap-2">
               <Button type="button" variant="secondary" size="md" onClick={() => setStep(1)} leftIcon={<ArrowLeft className="h-4 w-4" />}>Back</Button>
