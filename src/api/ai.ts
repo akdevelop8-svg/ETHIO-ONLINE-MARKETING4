@@ -55,11 +55,11 @@ function offlineWebsiteAnswer(message: string): string {
   } else if (/buy|buyer|purchase|order|ግዛ|መግዛት|ግዢ|ትዕዛዝ/.test(q)) {
     answer = "Browse the Marketplace, open the listing you want, then follow the order and payment instructions shown on the site.";
     answerAm = "በMarketplace ውስጥ ያሉትን ማስታወቂያዎች ይመልከቱ፣ የሚፈልጉትን ይክፈቱ፣ ከዚያም በድረገጹ ላይ የታዩትን የትዕዛዝና የክፍያ መመሪያዎች ይከተሉ።";
-  } else if (/telebirr|cbe|payment method|pay|payment|ክፈል|ቴሌብር|ባንክ|ክፍያ መንገድ/.test(q)) {
-    answer = "Telebirr and CBE are the primary payment options described by EOM. Follow the payment method shown in your order, and do not treat a payment as confirmed until the platform status is updated.";
-    answerAm = "EOM ዋና የክፍያ አማራጮች Telebirr እና CBE ናቸው። በትዕዛዝዎ ላይ የታየውን የክፍያ መመሪያ ይከተሉ፤ በድረገጹ ላይ ሁኔታው እስኪዘመን ክፍያ ተረጋግጧል ብለው አይቁጠሩ።";
+  } else if (/telebirr|cbe|m-?pesa|payment method|pay|payment|ክፈል|ቴሌብር|ባንክ|ክፍያ መንገድ/.test(q)) {
+    answer = "EOM currently accepts deposits through enabled Telebirr, CBE, and M-Pesa options. Telebirr: 0982347412; M-Pesa: 0718818822. CBE remains unavailable until an administrator configures its official account. Follow the active payment method shown in your order. A receipt is not confirmation; an authorized EOM administrator must verify the transfer.";
+    answerAm = "EOM ገንዘብ የሚቀበለው በነቁ Telebirr፣ CBE እና M-Pesa መንገዶች ነው። Telebirr፦ 0982347412፤ M-Pesa፦ 0718818822። CBE የባንክ መለያው በአድሚን እስኪዋቀር ድረስ አይገኝም። በትዕዛዝዎ ላይ የታየውን ንቁ የክፍያ መንገድ ይከተሉ። ደረሰኝ ማስገባት ብቻ ክፍያ ተረጋግጧል ማለት አይደለም፤ የEOM አድሚን ማረጋገጥ አለበት።";
   } else if (/sign.?up|register|create account|sign.?in|login|password|username|መመዝገብ|መግባት|ይለፍ ቃል|መለያ/.test(q)) {
-    answer = "To register, enter your full name, email, username, and a password of at least 8 characters. Phone is optional. If you already have an account, choose Sign In; use Forgot Password if you need to reset your password.";
+    answer = "To register, enter your full name, email, username, and a password of at least 8 characters. Phone is optional. If you already have an account, choose Sign In; contact EOM support if you need help accessing your account.";
     answerAm = "ለመመዝገብ ሙሉ ስምዎን፣ ኢሜይልዎን፣ username እና ቢያንስ 8 ቁምፊዎች ያሉትን የይለፍ ቃል ያስገቡ። ስልክ ቁጥር አማራጭ ነው። መለያ ካለዎት Sign In ይጠቀሙ፤ የይለፍ ቃልን ለመቀየር Forgot Password ይምረጡ።";
   } else if (/admin|administrator|dashboard|አድሚን|ዳሽቦርድ/.test(q)) {
     answer = "The admin dashboard is limited to authorized administrators. Regular customers should use the normal Sign Up and Sign In forms.";
@@ -76,8 +76,8 @@ function offlineWebsiteAnswer(message: string): string {
       : "\n\nThe live AI model is temporarily unavailable, so this answer uses the website's built-in help information.");
   }
   return isAmharic
-    ? "የቀጥታ AI አገልግሎቱ ለጊዜው አይሰራም፣ ስለዚህ ለዚህ ጥያቄ ትክክለኛ መልስ አሁን መስጠት አልችልም። ስለ መመዝገብ፣ መግዛትና መሸጥ፣ ክፍያ፣ 25% የመድረክ ክፍያ እና escrow ልረዳዎ እችላለሁ።"
-    : "The live AI model is temporarily unavailable, so I cannot reliably answer that specific question right now. I can still help with EOM registration, buying and selling listings, payment methods, the 25% platform fee, and escrow.";
+    ? "የEOM ቀጥታ AI አገልግሎቱ ለጊዜው አይገኝም። እኔ ስለ Ethio Online Market ብቻ ነው መረጃ መስጠት የምችለው፤ እባክዎ ስለ መመዝገብ፣ መግዛት፣ መሸጥ፣ ክፍያ ወይም የEOM ድጋፍ ይጠይቁ።"
+    : "The live EOM AI service is temporarily unavailable. I can only help with Ethio Online Market topics; please ask about EOM registration, buying, selling, payment methods, or customer support.";
 }
 
 const getProviderStatus = (error: any): number | undefined => {
