@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS listings (
     id VARCHAR(100) PRIMARY KEY,
     seller_id VARCHAR(100) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     seller_name VARCHAR(150) NOT NULL,
-    platform VARCHAR(50) NOT NULL CHECK (platform IN ('youtube', 'instagram', 'tiktok', 'telegram', 'facebook', 'x')),
+    platform VARCHAR(50) NOT NULL CHECK (platform IN ('youtube', 'instagram', 'tiktok', 'telegram', 'facebook')),
     title VARCHAR(255) NOT NULL,
     handle VARCHAR(150) NOT NULL,
     channel_url VARCHAR(500) NOT NULL,
@@ -52,6 +52,11 @@ CREATE TABLE IF NOT EXISTS listings (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Keep the database enum aligned with the five supported marketplace platforms.
+ALTER TABLE public.listings DROP CONSTRAINT IF EXISTS listings_platform_check;
+ALTER TABLE public.listings ADD CONSTRAINT listings_platform_check
+  CHECK (platform IN ('youtube', 'instagram', 'tiktok', 'telegram', 'facebook'));
 
 -- 3. ORDERS TABLE
 CREATE TABLE IF NOT EXISTS orders (
