@@ -148,6 +148,9 @@ export class AdminActionLogger {
    */
   public getCanonicalAdminIdentifier(admin: User | { id: string; username?: string; email?: string; fullName?: string }): string {
     if (admin.username) {
+      const normalizedUsername = admin.username.replace(/^@/, '').toLowerCase();
+      if (normalizedUsername === 'ak_market') return '@AK_MARKET';
+      if (normalizedUsername === 'exo_smm') return '@EXO_SMM';
       return admin.username.startsWith('@') ? admin.username : `@${admin.username}`;
     }
     if (admin.email) {
