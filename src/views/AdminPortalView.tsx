@@ -111,7 +111,7 @@ export const AdminPortalView: React.FC = () => {
         </div>
         <h3 className="text-base font-bold text-slate-100">Admin Authorization Required</h3>
         <p className="text-xs text-slate-400">
-          This portal is restricted to authorized ኢትዮ Online Market administrators. @AK_MARKET is the Leader Admin; @EXO_SMM handles Operations & Moderation. for authoritative payment verification, dispute settlement, and escrow release.
+          This portal is restricted to authorized ኢትዮ Online Market administrators. @AK_MARKET is the Leader Admin, and @EXO_SMM manages Operations & Moderation, including payment verification, dispute settlement, and escrow release.
         </p>
       </div>
     );
