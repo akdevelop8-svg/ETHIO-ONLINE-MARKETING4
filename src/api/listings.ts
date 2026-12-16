@@ -1,6 +1,7 @@
 import { Router, Response } from 'express';
 import { listingService } from '../services/marketplace/listingService.js';
 import { requireAuth, AuthRequest } from '../middleware/authMiddleware.js';
+import { User } from '../types/index.js';
 
 export const listingsRouter = Router();
 
