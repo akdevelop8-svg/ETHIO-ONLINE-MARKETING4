@@ -74,7 +74,14 @@ export const EditListingModal: React.FC<EditListingModalProps> = ({
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
     const audience = Number(followers);
-    if (!title.trim() || !channelUrl.trim() || !/^https?:\\/\\//i.test(channelUrl.trim())) {
+    let parsedChannelUrl: URL;
+    try {
+      parsedChannelUrl = new URL(channelUrl.trim());
+    } catch {
+      setError('Enter a valid public channel URL starting with https://.');
+      return;
+    }
+    if (!title.trim() || !['http:', 'https:'].includes(parsedChannelUrl.protocol)) {
       setError('Enter a channel name and a valid public URL starting with https://.');
       return;
     }
@@ -90,8 +97,7 @@ export const EditListingModal: React.FC<EditListingModalProps> = ({
     setIsSaving(true);
     setError('');
     try {
-      const clean = channelUrl.trim().replace(/^https?:\\/\\/(www\\.)?/i, '');
-      const handlePart = clean.split('/')[1]?.split('?')[0] || clean.split('/')[0];
+      const handlePart = parsedChannelUrl.pathname.split('/').filter(Boolean)[0] || parsedChannelUrl.hostname;
       const handle = handlePart.startsWith('@') ? handlePart : '@' + handlePart;
       const updated = await apiClient.put<Listing>('/listings/' + listing.id, {
         title: title.trim(),
