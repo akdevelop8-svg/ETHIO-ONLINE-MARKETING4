@@ -63,7 +63,7 @@ Customer email verification is disabled: successful registration marks the accou
 
 Only these two handles are accepted by the admin login logic:
 
-- `@mr_ebek`
+- `@AK_MARKET`
 - `@EXO_SMM`
 
 The admin password is currently defined by the application logic. For a real public production launch, move it to a Render secret and rotate it after testing.
@@ -77,7 +77,7 @@ The admin password is currently defined by the application logic. For a real pub
 5. Refresh the page and confirm the session remains valid.
 6. Open Dashboard, Account, Sell, and Orders.
 7. Submit a listing as the customer.
-8. Sign in as `@mr_ebek` or `@EXO_SMM` and approve the listing.
+8. Sign in as `@AK_MARKET` or `@EXO_SMM` and approve the listing.
 9. Confirm the approved listing appears in Marketplace.
 10. Test buyer order creation and payment verification.
 11. Test admin escrow release/refund/dispute controls.
