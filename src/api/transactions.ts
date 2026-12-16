@@ -5,8 +5,18 @@ import { User } from '../types/index.js';
 import { requireAuth, AuthRequest } from '../middleware/authMiddleware.js';
 import { transactionRateLimiter } from '../middleware/rateLimiter.js';
 import { validateReceiptUpload } from '../services/payments/receiptValidator.js';
+import { defaultStorageAdapter } from '../services/persistence/index.js';
+import { PAYMENT_METHODS_DATA } from '../constants/index.js';
 
 export const transactionsRouter = Router();
+
+
+// Public list of EOM deposit options. The receiving details are intentionally public.
+transactionsRouter.get('/payment-methods', (_req, res: Response) => {
+  const saved = defaultStorageAdapter.getAll<any>('payment_methods').find((item) => item.id === 'methods');
+  res.setHeader('Cache-Control', 'no-store');
+  res.json(saved?.methods || PAYMENT_METHODS_DATA);
+});
 
 // Get all transactions for the authenticated user
 transactionsRouter.get('/', requireAuth, (req: AuthRequest, res: Response) => {
