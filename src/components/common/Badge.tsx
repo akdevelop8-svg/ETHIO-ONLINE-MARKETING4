@@ -43,12 +43,6 @@ export const FacebookIcon: React.FC<{ className?: string }> = ({ className = "w-
   </svg>
 );
 
-export const XIcon: React.FC<{ className?: string }> = ({ className = "w-4 h-4" }) => (
-  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-label="X">
-    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-  </svg>
-);
-
 export const PlatformIcon: React.FC<{ platform: PlatformType; className?: string }> = ({ platform, className = "w-4 h-4" }) => {
   switch (platform) {
     case 'telegram':
@@ -61,8 +55,6 @@ export const PlatformIcon: React.FC<{ platform: PlatformType; className?: string
       return <TiktokIcon className={`${className} text-[#00F2FE]`} />;
     case 'facebook':
       return <FacebookIcon className={`${className} text-[#1877F2]`} />;
-    case 'x':
-      return <XIcon className={`${className} text-slate-100`} />;
     default:
       return <Globe className={className} />;
   }
@@ -81,8 +73,6 @@ export const PlatformBadge: React.FC<PlatformBadgeProps> = ({ platform, showLabe
         return 'bg-teal-500/10 text-teal-300 border-teal-500/25';
       case 'facebook':
         return 'bg-blue-500/10 text-blue-400 border-blue-500/25';
-      case 'x':
-        return 'bg-zinc-500/10 text-zinc-200 border-zinc-500/25';
       default:
         return 'bg-slate-800 text-slate-300 border-slate-700';
     }
@@ -95,7 +85,6 @@ export const PlatformBadge: React.FC<PlatformBadgeProps> = ({ platform, showLabe
       case 'instagram': return 'Instagram';
       case 'tiktok': return 'TikTok';
       case 'facebook': return 'Facebook';
-      case 'x': return 'X';
       default: return platform;
     }
   };
