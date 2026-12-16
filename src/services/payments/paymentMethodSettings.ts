@@ -19,7 +19,7 @@ export const getConfiguredPaymentMethods = () => {
         ...base,
         enabled: Boolean(
           base.enabled &&
-          /^[0-9+()\\s-]{6,40}$/.test(base.accountNumber) &&
+          /^[0-9+()\s-]{6,40}$/.test(base.accountNumber) &&
           base.accountName
         )
       };
@@ -30,7 +30,7 @@ export const getConfiguredPaymentMethods = () => {
     const name = String(configured.name ?? base.name).trim().slice(0, 80) || base.name;
     const description = String(configured.description ?? base.description).trim().slice(0, 140) || base.description;
     const hasValidDestination =
-      /^[0-9+()\\s-]{6,40}$/.test(accountNumber) &&
+      /^[0-9+()\s-]{6,40}$/.test(accountNumber) &&
       accountName.length > 0;
 
     return {
