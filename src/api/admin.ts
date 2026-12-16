@@ -14,6 +14,7 @@ import { PaymentProviderRegistry } from '../services/payments/paymentProvider.js
 import { webhookEventRepository } from '../services/payments/webhookService.js';
 import { User } from '../types/index.js';
 import { requireAuth, requireAdmin, AuthRequest } from '../middleware/authMiddleware.js';
+import { PAYMENT_METHODS_DATA } from '../constants/index.js';
 
 export const adminRouter = Router();
 
@@ -442,6 +443,59 @@ adminRouter.post('/site-settings/maintenance', requireAuth, requireAdmin, (req: 
   }
 });
 
+
+
+adminRouter.get('/payment-methods', requireAuth, requireAdmin, (_req: AuthRequest, res: any) => {
+  const saved = defaultStorageAdapter.getAll<any>('payment_methods').find((item) => item.id === 'methods');
+  res.setHeader('Cache-Control', 'no-store');
+  res.json(saved?.methods || PAYMENT_METHODS_DATA);
+});
+
+adminRouter.post('/payment-methods', requireAuth, requireAdmin, (req: AuthRequest, res: any) => {
+  try {
+    const adminUser = req.user as User;
+    const incoming = Array.isArray(req.body?.methods) ? req.body.methods : [];
+    const allowedIds = new Set(PAYMENT_METHODS_DATA.map((method) => method.id));
+    if (incoming.length !== PAYMENT_METHODS_DATA.length || incoming.some((method: any) => !allowedIds.has(method?.id))) {
+      return res.status(400).json({ error: 'Submit the three supported payment methods only: Telebirr, CBE and M-Pesa.' });
+    }
+    const methods = PAYMENT_METHODS_DATA.map((base) => {
+      const input = incoming.find((method: any) => method.id === base.id);
+      if (!input) throw new Error('A supported payment method is missing.');
+      const accountNumber = String(input.accountNumber || '').trim().slice(0, 40);
+      const accountName = String(input.accountName || '').trim().slice(0, 100);
+      const enabled = input.enabled === true;
+      if (enabled && (!/^[0-9+()\s-]{6,40}$/.test(accountNumber) || !accountName)) {
+        throw new Error(base.name + ' cannot be enabled without a valid account/phone number and account name.');
+      }
+      return {
+        ...base,
+        name: String(input.name || base.name).trim().slice(0, 80),
+        description: String(input.description || base.description).trim().slice(0, 140),
+        accountNumber,
+        accountName,
+        enabled
+      };
+    });
+    const saved = {
+      id: 'methods',
+      methods,
+      updatedAt: new Date().toISOString(),
+      updatedBy: adminUser.id
+    };
+    defaultStorageAdapter.save('payment_methods', saved);
+    adminActionLogger.logAction({
+      admin: adminUser,
+      actionType: 'SYSTEM_CONFIG_UPDATE',
+      targetEntityType: 'SYSTEM',
+      targetEntityId: 'payment_methods',
+      details: 'Updated EOM deposit methods and official receiving account details.'
+    });
+    res.json({ methods: saved.methods, updatedAt: saved.updatedAt });
+  } catch (err: any) {
+    res.status(400).json({ error: err.message || 'Could not save payment settings.' });
+  }
+});
 
 // Seller payout requests are queued for manual bank/mobile-money settlement.
 // Marking a request PAID records an administrator-confirmed external transfer;
