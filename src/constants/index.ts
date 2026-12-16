@@ -151,30 +151,9 @@ export const LANGUAGES: LanguageOption[] = [
 ];
 
 export const SUPPORTED_BANKS = [
-  {
-    id: 'dashen',
-    name: 'Dashen Bank / Amole',
-    subtitle: 'Tap to deposit',
-    logoText: 'DASHEN'
-  },
-  {
-    id: 'cbe',
-    name: 'CBE Bank / CBE Birr',
-    subtitle: 'Commercial Bank of Ethiopia',
-    logoText: 'CBE'
-  },
-  {
-    id: 'awash',
-    name: 'Awash Bank',
-    subtitle: 'Tap to deposit',
-    logoText: 'AWASH'
-  },
-  {
-    id: 'telebirr',
-    name: 'Telebirr',
-    subtitle: 'Instant mobile transfer',
-    logoText: 'TELEBIRR'
-  }
+  { id: 'telebirr', name: 'Telebirr', subtitle: 'Mobile money transfer', logoText: 'TELEBIRR' },
+  { id: 'cbe', name: 'CBE', subtitle: 'Temporarily unavailable until account setup', logoText: 'CBE' },
+  { id: 'mpesa', name: 'M-Pesa', subtitle: 'Mobile money transfer', logoText: 'M-PESA' }
 ];
 
 export const AUTHORIZED_ADMIN_USERNAMES = [
