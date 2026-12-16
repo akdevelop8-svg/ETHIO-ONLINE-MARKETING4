@@ -70,7 +70,7 @@ async function runPhase15FinalQASuite() {
     id: 'admin-ak-id',
     username: 'ak_market',
     email: 'ak_market@ethioonline.market',
-    fullName: 'Principal Escrow Officer @ak_market',
+    fullName: 'Principal Escrow Officer @AK_MARKET',
     role: 'ADMIN',
     authRole: 'admin',
     isActive: true,
@@ -211,7 +211,7 @@ async function runPhase15FinalQASuite() {
   }
   assert(unauthVerify, 'Non-admin cannot verify payment');
 
-  // Authorized Admin (@ak_market) verifies payment against official merchant logs
+  // Authorized Admin (@AK_MARKET) verifies payment against official merchant logs
   const verifiedTx = transactionService.verifyPaymentAsAdmin(adminAk, tx.id, {
     adminNotes: 'Confirmed 20,000 ETB received in official Telebirr merchant account.'
   });
@@ -219,7 +219,7 @@ async function runPhase15FinalQASuite() {
   assert(verifiedTx.verificationStatus === 'VERIFIED', 'Verification status must be VERIFIED');
   assert(verifiedTx.escrowStatus === 'HELD', 'Escrow funds securely locked as HELD');
   assert(verifiedTx.verifiedByAdmin?.includes('ak_market') || verifiedTx.verifiedByAdmin?.includes('Principal Escrow Officer'), 'Admin audit stamped');
-  console.log('  ✔ Escrow payment verified and locked by Admin @ak_market.');
+  console.log('  ✔ Escrow payment verified and locked by Admin @AK_MARKET.');
 
   // ---------------------------------------------------------------------------
   // 5. CHANNEL HANDOVER & ORDER COMPLETION / SELLER PAYOUT
@@ -415,7 +415,7 @@ async function runPhase15FinalQASuite() {
       fullName: 'Fake Admin',
       email: 'impersonator@ethioonline.market',
       phone: '+251922112233',
-      username: '@ak_market',
+      username: '@AK_MARKET',
       password: 'SomePassword123!',
       confirmPassword: 'SomePassword123!',
       agreedToTerms: true
@@ -423,12 +423,12 @@ async function runPhase15FinalQASuite() {
   } catch {
     reservedRegError = true;
   }
-  assert(reservedRegError, 'Registering reserved @ak_market handle must be rejected');
+  assert(reservedRegError, 'Registering reserved @AK_MARKET handle must be rejected');
 
-  // 11.3 Admin 1 (@ak_market) login with mrEXO@2026
+  // 11.3 Admin 1 (@AK_MARKET) login with mrEXO@2026
   const admin1Login = await authService.login({
-    identifier: '@ak_market',
-    password: process.env.ADMIN_PASSWORD
+    identifier: '@AK_MARKET',
+    password: process.env.ADMIN_PASSWORD!
   });
   assert(admin1Login.user.role === 'ADMIN', 'Admin 1 user role is ADMIN');
   assert(admin1Login.user.authRole === 'admin', 'Admin 1 authRole is admin');
@@ -437,7 +437,7 @@ async function runPhase15FinalQASuite() {
   // 11.4 Admin 2 (@EXO_SMM) login with mrEXO@2026
   const admin2Login = await authService.login({
     identifier: 'EXO_SMM',
-    password: process.env.ADMIN_PASSWORD
+    password: process.env.ADMIN_PASSWORD!
   });
   assert(admin2Login.user.role === 'ADMIN', 'Admin 2 user role is ADMIN');
   assert(admin2Login.user.authRole === 'admin', 'Admin 2 authRole is admin');
@@ -447,7 +447,7 @@ async function runPhase15FinalQASuite() {
   let wrongPassError = false;
   try {
     await authService.login({
-      identifier: '@ak_market',
+      identifier: '@AK_MARKET',
       password: 'WrongPassword2026!'
     });
   } catch {
@@ -472,7 +472,7 @@ async function runPhase15FinalQASuite() {
   };
   const fakeAdminCheck = authService.checkAdminAccess(fakeAdminUser);
   assert(!fakeAdminCheck.granted, 'User with spoofed admin role but unauthorized identity is strictly denied');
-  console.log('  ✔ Customer unified registration & strict @ak_market / @EXO_SMM admin gatekeeper verified.');
+  console.log('  ✔ Customer unified registration & strict @AK_MARKET / @EXO_SMM admin gatekeeper verified.');
 
   // ===========================================================================
   // 12. ADMIN ACTION LOGGER SERVICE & CREDENTIAL SANITIZATION
@@ -488,7 +488,7 @@ async function runPhase15FinalQASuite() {
     { notes: 'Verified analytics and member count.' }
   );
   assert(approvalLog.actionType === 'LISTING_APPROVAL', 'Listing approval logged with correct action type');
-  assert(approvalLog.adminIdentifier === '@ak_market', 'Listing approval records canonical @ak_market identifier');
+  assert(approvalLog.adminIdentifier === '@AK_MARKET', 'Listing approval records canonical @AK_MARKET identifier');
   assert(approvalLog.status === 'SUCCESS', 'Listing approval status is SUCCESS');
 
   // 12.2 Log payment verification
@@ -508,8 +508,8 @@ async function runPhase15FinalQASuite() {
   assert(paymentLog.metadata?.bankBranch === 'Bole Medhanialem', 'Non-sensitive metadata is preserved');
 
   // 12.3 Query admin actions with filters
-  const ebekActions = adminActionLogger.getActions({ adminIdentifier: '@ak_market' });
-  assert(ebekActions.some((a) => a.id === approvalLog.id), 'Can query actions by admin identifier @ak_market');
+  const ebekActions = adminActionLogger.getActions({ adminIdentifier: '@AK_MARKET' });
+  assert(ebekActions.some((a) => a.id === approvalLog.id), 'Can query actions by admin identifier @AK_MARKET');
 
   const paymentActions = adminActionLogger.getActions({ actionType: 'PAYMENT_VERIFICATION' });
   assert(paymentActions.some((a) => a.id === paymentLog.id), 'Can query actions by actionType PAYMENT_VERIFICATION');
