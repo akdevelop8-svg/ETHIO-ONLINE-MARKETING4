@@ -257,7 +257,8 @@ async function runPhase15FinalQASuite() {
     description: 'Popular Ethiopian TikTok comedy account with 100k followers.',
     followersCount: 100000,
     priceETB: 10000,
-    isMonetized: false
+    isMonetized: false,
+    analyticsScreenshotUrl: 'https://example.com/test.png'
   });
   listingService.moderateListing(adminAk, listingDispute.id, 'APPROVE', { adminNotes: 'Verified.' });
 
