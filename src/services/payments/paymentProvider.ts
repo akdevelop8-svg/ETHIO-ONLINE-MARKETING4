@@ -251,7 +251,7 @@ export class TelebirrAdapter extends BasePaymentProviderAdapter {
 
   public getAccountDetails(): AccountDetails {
     return {
-      accountNumber: '0975199311 (EOM Escrow)',
+      accountNumber: '0982347412 (EOM Escrow)',
       accountHolder: 'Ethio Online Market (EOM)',
       instructions: 'Transfer the exact ETB amount via the Telebirr app using Send Money. Copy and paste your Transaction ID reference below.',
       exampleReference: 'TB26083199'
@@ -372,7 +372,8 @@ export class PaymentProviderRegistry {
   private static adapters: Record<string, IRealPaymentProviderAdapter> = {
     TELEBIRR: new TelebirrAdapter(),
     COMMERCIAL_BANK_OF_ETHIOPIA: new CBEAdapter(),
-    BANK_OF_ABYSSINIA: new BOAAdapter()
+    BANK_OF_ABYSSINIA: new BOAAdapter(),
+    MPESA: new GenericBankPaymentProvider('M-Pesa Ethiopia', '0718818822', 'MP2608319984')
   };
 
   public static getProvider(method: string): IPaymentProvider {
