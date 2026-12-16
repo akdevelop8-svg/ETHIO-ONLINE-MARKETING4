@@ -5,7 +5,6 @@ import { User } from '../types/index.js';
 import { requireAuth, AuthRequest } from '../middleware/authMiddleware.js';
 import { transactionRateLimiter } from '../middleware/rateLimiter.js';
 import { validateReceiptUpload } from '../services/payments/receiptValidator.js';
-import { defaultStorageAdapter } from '../services/persistence/index.js';
 import { getConfiguredPaymentMethods } from '../services/payments/paymentMethodSettings.js';
 
 export const transactionsRouter = Router();
