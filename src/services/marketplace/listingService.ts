@@ -84,7 +84,7 @@ class ListingService {
       // ACTIVE -> ON_PROGRESS -> SOLD. Only ACTIVE listings are buyable.
       const isMarketplaceStatus = ['ACTIVE', 'ON_PROGRESS', 'SOLD'].includes(item.status);
       const isDemo = item.isSeedData === true || item.isDemo === true || item.id.startsWith('demo-') || item.id.startsWith('list-seed') || item.id.startsWith('list-mod');
-      return isApproved && isMarketplaceStatus && !isDemo && item.platform !== 'x';
+      return isApproved && isMarketplaceStatus && !isDemo && String(item.platform) !== 'x';
     });
 
     if (!filters) return results;
