@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - vercel-supabase-serverless
+      - feature/eom-complete-marketplace
   pull_request:
     branches:
       - main
