@@ -36,7 +36,6 @@ interface AdminPaymentMethod {
 export const AdminPortalView: React.FC = () => {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<'payments' | 'listings' | 'orders' | 'disputes' | 'users' | 'audit' | 'site' | 'payouts'>('payments');
-  const [analytics, setAnalytics] = useState<any>(null);
   const [transactions, setTransactions] = useState<any[]>([]);
   const [orders, setOrders] = useState<any[]>([]);
   const [listings, setListings] = useState<any[]>([]);
@@ -51,7 +50,6 @@ export const AdminPortalView: React.FC = () => {
   const loadAdminData = async () => {
     if (!user) return;
     try {
-      const stats = await apiClient.get<any>('/admin/stats');
       const allTx = await apiClient.get<any[]>('/admin/transactions');
       const allOrders = await apiClient.get<any[]>('/admin/orders');
       const allListings = await apiClient.get<any[]>('/admin/listings');
@@ -62,7 +60,6 @@ export const AdminPortalView: React.FC = () => {
       setMaintenanceMode(Boolean(siteSettings.maintenanceMode));
       if (Array.isArray(paymentSettings)) setPaymentMethods(paymentSettings);
 
-      setAnalytics(stats);
       setTransactions(allTx);
       setOrders(allOrders);
       setListings(allListings);
@@ -187,6 +184,7 @@ export const AdminPortalView: React.FC = () => {
       )}
 
       {activeTab === 'site' && (
+        <>
         <div className="rounded-2xl border border-slate-800 bg-[#121824] p-5 space-y-4">
           <div>
             <h3 className="text-sm font-bold text-slate-100">Website Availability</h3>
@@ -251,6 +249,7 @@ export const AdminPortalView: React.FC = () => {
           </div>
           <p className="text-[10px] text-slate-500">Changes are saved in the EOM settings store and recorded in the admin audit log. Do not enable an account until its details have been checked.</p>
         </div>
+        </>
       )}
     </div>
   );
