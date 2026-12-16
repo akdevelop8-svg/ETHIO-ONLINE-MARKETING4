@@ -151,12 +151,12 @@ export class AdminActionLogger {
       return admin.username.startsWith('@') ? admin.username : `@${admin.username}`;
     }
     if (admin.email) {
-      if (admin.email.includes('mr_ebek')) return '@AK_MARKET';
+      if (admin.email.includes('ak_market')) return '@AK_MARKET';
       if (admin.email.includes('exo_smm')) return '@EXO_SMM';
       return admin.email;
     }
     if (admin.fullName) {
-      if (admin.fullName.toLowerCase().includes('ak_market') || admin.fullName.toLowerCase().includes('mr_ebek')) return '@AK_MARKET';
+      if (admin.fullName.toLowerCase().includes('ak_market')) return '@AK_MARKET';
       if (admin.fullName.includes('@EXO_SMM')) return '@EXO_SMM';
       return admin.fullName;
     }
