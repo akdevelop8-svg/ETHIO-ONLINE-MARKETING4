@@ -31,3 +31,9 @@ jobs:
         run: npm run lint
       - name: Build Vite frontend
         run: npm run build
+      - name: Run backend and marketplace regression suites
+        run: |
+          npx tsx tests/phase10_verification.ts
+          npx tsx tests/phase13_verification.ts
+          npx tsx tests/phase14_verification.ts
+          npx tsx tests/phase15_verification.ts
