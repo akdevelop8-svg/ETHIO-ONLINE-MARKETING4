@@ -103,7 +103,7 @@ export const CreateOrderModal: React.FC<CreateOrderModalProps> = ({
           <ShieldCheck className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
           <div>
             <span className="font-bold text-amber-300 block mb-0.5">Secure Purchase Flow</span>
-            Create the order first, then transfer the exact amount using an enabled EOM payment method: Telebirr, CBE, or M-Pesa. Admin verification locks the payment in escrow.
+            Create the order first, then transfer the exact amount using one of the enabled EOM methods: Telebirr, CBE, or M-Pesa. An EOM administrator reviews the receipt before funds are marked verified.
           </div>
         </div>
 
