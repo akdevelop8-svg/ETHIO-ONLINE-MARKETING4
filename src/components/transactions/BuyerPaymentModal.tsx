@@ -57,7 +57,8 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
     transaction?.paymentProofUrl || null
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [paymentMethods, setPaymentMethods] = useState(PAYMENT_METHODS_DATA);
+  const [paymentMethods, setPaymentMethods] = useState<typeof PAYMENT_METHODS_DATA>([]);
+  const [isLoadingPaymentMethods, setIsLoadingPaymentMethods] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -75,17 +76,31 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
   useEffect(() => {
     if (!isOpen) return;
     let active = true;
+    setIsLoadingPaymentMethods(true);
+    setPaymentMethods([]);
     apiClient.get<typeof PAYMENT_METHODS_DATA>('/transactions/payment-methods')
       .then((methods) => {
-        if (!active || !Array.isArray(methods)) return;
+        if (!active) return;
+        if (!Array.isArray(methods)) {
+          setPaymentMethods([]);
+          setError('EOM payment options could not be loaded. Please try again.');
+          setIsLoadingPaymentMethods(false);
+          return;
+        }
         setPaymentMethods(methods);
-        const enabled = methods.filter((method) => method.enabled && method.accountNumber);
+        const enabled = methods.filter((method) => method.enabled && Boolean(method.accountNumber));
         setSelectedMethod((current) => enabled.some((method) => method.id === current)
           ? current
           : (enabled[0]?.id as PaymentMethodType) || 'TELEBIRR');
+        setError(enabled.length ? null : 'There are currently no active EOM deposit methods. Please contact EOM support before sending money.');
+        setIsLoadingPaymentMethods(false);
       })
       .catch(() => {
-        if (active) setPaymentMethods(PAYMENT_METHODS_DATA);
+        if (active) {
+          setPaymentMethods([]);
+          setError('EOM payment options could not be loaded. Please try again before sending money.');
+          setIsLoadingPaymentMethods(false);
+        }
       });
     return () => { active = false; };
   }, [isOpen]);
@@ -97,10 +112,9 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
   const isApproved = transaction.status === 'PAYMENT_VERIFIED' || transaction.status === 'COMPLETED' || transaction.verificationStatus === 'VERIFIED';
   const isRejected = transaction.verificationStatus === 'REJECTED' || transaction.status === 'FAILED';
 
+  const enabledPaymentMethods = paymentMethods.filter((method) => method.enabled && Boolean(method.accountNumber));
   const currentEscrowAccount =
-    paymentMethods.find((method) => method.id === selectedMethod && method.enabled && method.accountNumber) ||
-    paymentMethods.find((method) => method.id === 'TELEBIRR') ||
-    PAYMENT_METHODS_DATA[0];
+    enabledPaymentMethods.find((method) => method.id === selectedMethod) || enabledPaymentMethods[0] || null;
 
   const handleCopyAccount = (text: string) => {
     navigator.clipboard.writeText(text);
@@ -152,6 +166,10 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
       setError('Please enter the bank transaction reference number or confirmation code.');
       return;
     }
+    if (!currentEscrowAccount) {
+      setError('There are currently no active EOM deposit methods. Please contact EOM support before sending money.');
+      return;
+    }
 
     setError(null);
     setIsSubmitting(true);
@@ -161,7 +179,7 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
         senderName: senderName.trim(),
         proofNotes: proofNotes.trim() || undefined,
         proofUrl: receiptImage || undefined,
-        paymentMethod: selectedMethod
+        paymentMethod: currentEscrowAccount.id
       });
       showToast('Bank payment receipt submitted for admin verification!', 'success');
       onPaymentSubmitted(updated);
@@ -425,47 +443,55 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
             </div>
 
             {/* Selected Bank Account Details Box */}
-            <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-700/80 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-amber-400 uppercase tracking-wider">
-                  Official EOM Payment Account
-                </span>
-                <span className="text-[10px] text-slate-400">Authorized Escrow</span>
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-400">Account Name:</span>
-                  <span className="font-bold text-slate-100">{currentEscrowAccount.accountName}</span>
+            {currentEscrowAccount ? (
+              <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-700/80 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold text-amber-400 uppercase tracking-wider">
+                    Official EOM Payment Account
+                  </span>
+                  <span className="text-[10px] text-slate-400">Authorized Escrow</span>
                 </div>
 
-                <div className="flex items-center justify-between p-3 rounded-xl bg-black/50 border border-slate-800">
-                  <div>
-                    <span className="text-[10px] text-slate-400 block uppercase font-semibold">Account Number</span>
-                    <span className="font-mono text-base font-black text-amber-400 tracking-wider">
-                      {currentEscrowAccount.accountNumber}
-                    </span>
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-slate-400">Account Name:</span>
+                    <span className="font-bold text-slate-100">{currentEscrowAccount.accountName}</span>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleCopyAccount(currentEscrowAccount.accountNumber)}
-                    className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors flex items-center gap-1.5 text-xs font-bold cursor-pointer"
-                  >
-                    {copiedAccount ? (
-                      <>
-                        <Check className="w-3.5 h-3.5 text-emerald-400" />
-                        <span className="text-emerald-400">Copied</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5" />
-                        <span>Copy Account Number</span>
-                      </>
-                    )}
-                  </button>
+
+                  <div className="flex items-center justify-between p-3 rounded-xl bg-black/50 border border-slate-800">
+                    <div>
+                      <span className="text-[10px] text-slate-400 block uppercase font-semibold">Account Number</span>
+                      <span className="font-mono text-base font-black text-amber-400 tracking-wider">
+                        {currentEscrowAccount.accountNumber}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyAccount(currentEscrowAccount.accountNumber)}
+                      className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors flex items-center gap-1.5 text-xs font-bold cursor-pointer"
+                    >
+                      {copiedAccount ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-emerald-400" />
+                          <span className="text-emerald-400">Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>Copy Account Number</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
+            ) : (
+              <div role="status" className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-200">
+                {isLoadingPaymentMethods
+                  ? 'Loading current EOM deposit options…'
+                  : 'No deposit method is currently enabled. Do not send money to an old or disabled account. Please contact EOM support.'}
+              </div>
+            )}
 
             {/* Payment Submission Form */}
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -564,6 +590,7 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
                   type="submit"
                   variant="primary"
                   size="md"
+                  disabled={!currentEscrowAccount || isLoadingPaymentMethods || isSubmitting}
                   isLoading={isSubmitting}
                   leftIcon={<Send className="w-4 h-4" />}
                 >
