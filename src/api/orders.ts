@@ -2,6 +2,8 @@ import { Router, Response } from 'express';
 import { orderService } from '../services/orders/orderService.js';
 import { User } from '../types/index.js';
 import { requireAuth, AuthRequest } from '../middleware/authMiddleware.js';
+import { defaultStorageAdapter } from '../services/persistence/index.js';
+import { PAYMENT_METHODS_DATA } from '../constants/index.js';
 
 export const ordersRouter = Router();
 
@@ -43,6 +45,12 @@ ordersRouter.post('/create', requireAuth, (req: AuthRequest, res: Response) => {
   try {
     const user = req.user as User;
     const { listingId, paymentMethod, notes, buyerPhone, buyerTelegram } = req.body;
+    const savedMethods = defaultStorageAdapter.getAll<any>('payment_methods').find((item) => item.id === 'methods');
+    const methods = savedMethods?.methods || PAYMENT_METHODS_DATA;
+    const selectedMethod = methods.find((method: any) => method.id === (paymentMethod || 'TELEBIRR'));
+    if (!selectedMethod || !selectedMethod.enabled || !selectedMethod.accountNumber) {
+      return res.status(400).json({ error: 'Choose a currently enabled EOM deposit method: Telebirr, CBE, or M-Pesa.' });
+    }
     const order = orderService.createOrder(
       user,
       listingId,
