@@ -49,11 +49,11 @@ authRouter.post('/login', authRateLimiter, async (req, res) => {
     const isAdminIdent =
       bareIdent === 'ak_market' ||
       cleanIdent === 'ak_market@eom.et' ||
-      bareIdent === 'mr_ebek' ||
+      bareIdent === 'ak_market' ||
       bareIdent === 'exo_smm' ||
-      cleanIdent === 'mr_ebek@eom.et' ||
+      cleanIdent === 'ak_market@eom.et' ||
       cleanIdent === 'exo_smm@eom.et' ||
-      cleanIdent === 'mr_ebek@ethioonline.market' ||
+      cleanIdent === 'ak_market@ethioonline.market' ||
       cleanIdent === 'exo_smm@ethioonline.market' ||
       isConfiguredAdminEmail;
 
@@ -82,7 +82,7 @@ authRouter.post('/login', authRateLimiter, async (req, res) => {
         updatedAt: new Date().toISOString()
       } : {
         id: 'usr-admin-01',
-        email: configuredAdminEmail || 'mr_ebek@eom.et',
+        email: configuredAdminEmail || 'ak_market@eom.et',
         phone: '+251911000001',
         fullName: 'Lead Admin (@AK_MARKET)',
         username: '@AK_MARKET',
@@ -140,7 +140,7 @@ authRouter.post('/login', authRateLimiter, async (req, res) => {
     if (!user) {
       const allUsers = authService.getAllUsersForAdmin({
         id: 'usr-admin-01',
-        email: 'mr_ebek@eom.et',
+        email: 'ak_market@eom.et',
         role: 'ADMIN',
         authRole: 'admin',
         isVerified: true,
@@ -242,9 +242,9 @@ authRouter.post('/register', authRateLimiter, async (req, res) => {
 
     // Check reserved administrative handles
     if (
-      rawUsername === 'mr_ebek' || 
+      rawUsername === 'ak_market' || 
       rawUsername === 'exo_smm' || 
-      cleanEmail.includes('mr_ebek') || 
+      cleanEmail.includes('ak_market') || 
       cleanEmail.includes('exo_smm')
     ) {
       return res.status(400).json({ error: 'This username or email address is reserved by EOM system administration.' });
@@ -420,7 +420,7 @@ authRouter.put('/profile', requireAuth, async (req: AuthRequest, res) => {
       }
       const normalizedPhone = phoneUpdate?.normalized ?? undefined;
       const normalizedUsername = username !== undefined ? `@${String(username).trim().replace(/^@/, '').toLowerCase()}` : undefined;
-      if (normalizedUsername === '@' || normalizedUsername === '@ak_market' || normalizedUsername === '@mr_ebek' || normalizedUsername === '@exo_smm') {
+      if (normalizedUsername === '@' || normalizedUsername === '@AK_MARKET' || normalizedUsername === '@AK_MARKET' || normalizedUsername === '@exo_smm') {
         return res.status(400).json({ error: 'This username is reserved by EOM system administration or is invalid.' });
       }
 
