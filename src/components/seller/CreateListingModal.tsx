@@ -25,7 +25,7 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({ isOpen, 
   const [platform, setPlatform] = useState<PlatformType>('telegram');
   const [title, setTitle] = useState('');
   const [channelUrl, setChannelUrl] = useState('');
-  const [category, setCategory] = useState(CATEGORIES[0]);
+  const [category, setCategory] = useState(CATEGORIES[1]);
   const [followers, setFollowers] = useState('');
   const [averageViews, setAverageViews] = useState('');
   const [description, setDescription] = useState('');
@@ -116,16 +116,16 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({ isOpen, 
         <div className="flex items-center justify-between gap-2">
           {STEPS.map((label, index) => (
             <div key={label} className="flex-1">
-              <div className={'h-1.5 rounded-full ' + (index <= step ? 'bg-teal-400' : 'bg-slate-800')} />
-              <span className={'mt-2 block text-[10px] font-bold ' + (index === step ? 'text-teal-300' : 'text-slate-500')}>
+              <div className={'h-1.5 rounded-full ' + (index <= step ? 'bg-rose-400' : 'bg-slate-800')} />
+              <span className={'mt-2 block text-[10px] font-bold ' + (index === step ? 'text-rose-300' : 'text-slate-500')}>
                 {index + 1}. {label}
               </span>
             </div>
           ))}
         </div>
 
-        <div className="rounded-2xl border border-teal-500/20 bg-teal-500/5 p-3">
-          <div className="flex items-center gap-2 text-teal-300 text-xs font-bold"><ShieldCheck className="w-4 h-4" />Secure EOM listing review</div>
+        <div className="rounded-2xl border border-rose-500/20 bg-rose-500/5 p-3">
+          <div className="flex items-center gap-2 text-rose-300 text-xs font-bold"><ShieldCheck className="w-4 h-4" />Secure EOM listing review</div>
           <p className="mt-1 text-[11px] text-slate-400">Submit accurate public channel information. EOM reviews each listing before it appears in the marketplace.</p>
         </div>
         {error && <Alert variant="error" title="Please check the form" message={error} />}
@@ -137,7 +137,7 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({ isOpen, 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {PLATFORMS_DATA.map((item) => (
                   <button key={item.id} type="button" onClick={() => setPlatform(item.id)}
-                    className={'flex items-center gap-2 rounded-xl border p-3 text-xs font-bold transition-colors ' + (platform === item.id ? 'border-teal-400 bg-teal-500/15 text-teal-200' : 'border-slate-800 bg-[#080D16] text-slate-400 hover:border-slate-600')}>
+                    className={'flex items-center gap-2 rounded-xl border p-3 text-xs font-bold transition-colors ' + (platform === item.id ? 'border-rose-400 bg-rose-500/15 text-rose-200' : 'border-slate-800 bg-[#080D16] text-slate-400 hover:border-slate-600')}>
                     <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-800 text-xs font-black">{item.name.slice(0, 1)}</span>
                     {item.name}
                   </button>
@@ -165,18 +165,18 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({ isOpen, 
               <div>
                 <span className="mb-2 block text-xs font-semibold text-slate-300">Monetization status</span>
                 <div className="grid grid-cols-2 gap-2">
-                  <button type="button" onClick={() => setIsMonetized(true)} className={'rounded-xl border p-3 text-xs font-bold ' + (isMonetized ? 'border-teal-400 bg-teal-500/15 text-teal-200' : 'border-slate-800 text-slate-400')}>Monetized</button>
-                  <button type="button" onClick={() => setIsMonetized(false)} className={'rounded-xl border p-3 text-xs font-bold ' + (!isMonetized ? 'border-teal-400 bg-teal-500/15 text-teal-200' : 'border-slate-800 text-slate-400')}>Not Monetized</button>
+                  <button type="button" onClick={() => setIsMonetized(true)} className={'rounded-xl border p-3 text-xs font-bold ' + (isMonetized ? 'border-rose-400 bg-rose-500/15 text-rose-200' : 'border-slate-800 text-slate-400')}>Monetized</button>
+                  <button type="button" onClick={() => setIsMonetized(false)} className={'rounded-xl border p-3 text-xs font-bold ' + (!isMonetized ? 'border-rose-400 bg-rose-500/15 text-rose-200' : 'border-slate-800 text-slate-400')}>Not Monetized</button>
                 </div>
               </div>
             </div>
             <div className="rounded-2xl border border-slate-800 bg-[#0B111D] p-4 space-y-3">
-              <div className="flex items-center gap-2"><ImagePlus className="h-5 w-5 text-teal-300" /><div><h4 className="text-xs font-bold text-slate-100">Screenshot requirements *</h4><p className="text-[10px] text-slate-500">Upload a recent screenshot from the channel's own analytics page.</p></div></div>
+              <div className="flex items-center gap-2"><ImagePlus className="h-5 w-5 text-rose-300" /><div><h4 className="text-xs font-bold text-slate-100">Screenshot requirements *</h4><p className="text-[10px] text-slate-500">Upload a recent screenshot from the channel's own analytics page.</p></div></div>
               <div className="grid grid-cols-2 gap-2 text-[10px]">
                 <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-2 text-emerald-200"><CheckCircle2 className="mb-1 h-4 w-4" />Clear, uncropped proof with channel identity and audience metrics.</div>
                 <div className="rounded-xl border border-rose-500/25 bg-rose-500/5 p-2 text-rose-200"><span className="mb-1 block text-sm font-black">×</span>Blurred, edited, unrelated, or incomplete screenshots.</div>
               </div>
-              <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-teal-500/40 bg-teal-500/5 p-4 text-xs font-bold text-teal-200">
+              <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-rose-500/40 bg-rose-500/5 p-4 text-xs font-bold text-rose-200">
                 <UploadCloud className="h-5 w-5" />{proofName || 'Upload analytics screenshot'}
                 <input type="file" accept="image/*" className="hidden" onChange={uploadProof} />
               </label>
@@ -204,10 +204,10 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({ isOpen, 
               {price > 0 && <div className="rounded-xl border border-slate-800 bg-[#070B14] p-3 text-xs space-y-2">
                 <div className="flex justify-between text-slate-400"><span>Listing price</span><strong className="text-slate-100">{price.toLocaleString()} ETB</strong></div>
                 <div className="flex justify-between text-slate-400"><span>EOM fee ({PLATFORM_FEE_PERCENTAGE}%)</span><strong>{platformFee.toLocaleString()} ETB</strong></div>
-                <div className="flex justify-between border-t border-slate-800 pt-2 font-bold text-teal-300"><span>Estimated seller amount ({100 - PLATFORM_FEE_PERCENTAGE}%)</span><strong>{sellerPayout.toLocaleString()} ETB</strong></div>
+                <div className="flex justify-between border-t border-slate-800 pt-2 font-bold text-rose-300"><span>Estimated seller amount ({100 - PLATFORM_FEE_PERCENTAGE}%)</span><strong>{sellerPayout.toLocaleString()} ETB</strong></div>
               </div>}
-              <div className="rounded-xl border border-teal-500/20 bg-teal-500/5 p-3 text-[10px] text-teal-100">The server calculates the EOM fee and seller amount. The browser cannot change the commission.</div>
-              <label className="flex items-start gap-2 text-[11px] text-slate-300"><input type="checkbox" checked={acceptedTerms} onChange={(e) => setAcceptedTerms(e.target.checked)} className="mt-0.5 accent-teal-400" /><span>I confirm the details and screenshot are accurate, and I am authorized to submit this channel for review.</span></label>
+              <div className="rounded-xl border border-rose-500/20 bg-rose-500/5 p-3 text-[10px] text-rose-100">The server calculates the EOM fee and seller amount. The browser cannot change the commission.</div>
+              <label className="flex items-start gap-2 text-[11px] text-slate-300"><input type="checkbox" checked={acceptedTerms} onChange={(e) => setAcceptedTerms(e.target.checked)} className="mt-0.5 accent-rose-400" /><span>I confirm the details and screenshot are accurate, and I am authorized to submit this channel for review.</span></label>
             </div>
             <div className="flex items-center justify-between gap-2">
               <Button type="button" variant="secondary" size="md" onClick={() => setStep(1)} leftIcon={<ArrowLeft className="h-4 w-4" />}>Back</Button>
