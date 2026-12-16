@@ -15,11 +15,26 @@ sellerRouter.post('/payout', requireAuth, (req: AuthRequest, res: Response) => {
     const { amountETB, bankName, accountNumber, accountHolderName } = req.body || {};
     const amount = Number(amountETB);
     if (!Number.isFinite(amount) || amount <= 0) return res.status(400).json({ error: 'Valid payout amount is required.' });
-    if (!bankName || !accountNumber || !accountHolderName) return res.status(400).json({ error: 'Payout destination details are required.' });
+    const method = String(bankName || '').trim().toLowerCase();
+    const allowedMethods: Record<string, string> = {
+      'cbe': 'Commercial Bank of Ethiopia (CBE)',
+      'commercial bank of ethiopia (cbe)': 'Commercial Bank of Ethiopia (CBE)',
+      'telebirr': 'Telebirr (Ethio Telecom)',
+      'telebirr (ethio telecom)': 'Telebirr (Ethio Telecom)',
+      'm-pesa': 'M-Pesa',
+      'mpesa': 'M-Pesa'
+    };
+    const normalizedMethod = allowedMethods[method];
+    const cleanAccount = String(accountNumber || '').trim();
+    const cleanHolder = String(accountHolderName || '').trim();
+    if (!normalizedMethod) return res.status(400).json({ error: 'Seller payouts are supported only through CBE, Telebirr, or M-Pesa.' });
+    if (!/^[0-9+()\\s-]{6,40}$/.test(cleanAccount) || !cleanHolder || cleanHolder.length > 100) {
+      return res.status(400).json({ error: 'Enter a valid payout account/phone number and account holder name.' });
+    }
     const payout = sellerService.requestPayout(user, amount, {
-      bankName: String(bankName),
-      accountNumber: String(accountNumber),
-      accountHolderName: String(accountHolderName)
+      bankName: normalizedMethod,
+      accountNumber: cleanAccount,
+      accountHolderName: cleanHolder
     });
     res.json(payout);
   } catch (err: any) {
