@@ -205,6 +205,25 @@ adminRouter.post('/users/:id/toggle-verification', requireAuth, requireAdmin, as
   }
 });
 
+adminRouter.post('/listings/:id/availability', requireAuth, requireAdmin, (req: AuthRequest, res: any) => {
+  try {
+    const adminUser = req.user as User;
+    const enabled = req.body?.enabled;
+    if (typeof enabled !== 'boolean') return res.status(400).json({ error: 'Availability must be true or false.' });
+    const listing = listingService.setListingAvailabilityAsAdmin(adminUser, req.params.id, enabled);
+    adminActionLogger.logAction({
+      admin: adminUser,
+      actionType: 'LISTING_EDIT',
+      targetEntityType: 'LISTING',
+      targetEntityId: listing.id,
+      details: 'Administrator ' + (enabled ? 'restored' : 'suspended') + ' listing ' + listing.id + ' (' + listing.title + ').'
+    });
+    res.json(listing);
+  } catch (err: any) {
+    res.status(400).json({ error: err.message || 'Could not change listing availability.' });
+  }
+});
+
 adminRouter.delete('/listings/:id', requireAuth, requireAdmin, (req: AuthRequest, res: any) => {
   try {
     const adminUser = req.user as User;
