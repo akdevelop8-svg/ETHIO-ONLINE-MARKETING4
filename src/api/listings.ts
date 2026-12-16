@@ -83,7 +83,8 @@ listingsRouter.delete('/:id', requireAuth, (req: AuthRequest, res: Response) => 
       return res.status(403).json({ error: 'Unauthorized: You can only delete your own listings.' });
     }
 
-    listingService.deleteSellerListing(user, req.params.id);
+    if (isAdmin) listingService.deleteListing(user, req.params.id);
+    else listingService.deleteSellerListing(user, req.params.id);
     res.json({ success: true });
   } catch (err: any) {
     res.status(400).json({ error: err.message });
