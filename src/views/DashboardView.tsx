@@ -56,7 +56,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateToTab })
         </div>
         <h3 className="text-base font-bold text-slate-100">Sign In to View Dashboard</h3>
         <p className="text-xs text-slate-400">
-          Track escrow deposits, channel handovers, and seller payout balances.
+          Track your orders, payment status, and channel handovers.
         </p>
       </div>
     );
