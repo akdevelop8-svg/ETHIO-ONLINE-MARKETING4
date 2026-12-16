@@ -160,9 +160,10 @@ export type OrderStatus =
   | 'CANCELLED' 
   | 'DISPUTED';
 
-export type PaymentMethodType = 
-  | 'TELEBIRR' 
-  | 'COMMERCIAL_BANK_OF_ETHIOPIA' 
+export type PaymentMethodType =
+  | 'TELEBIRR'
+  | 'COMMERCIAL_BANK_OF_ETHIOPIA'
+  | 'MPESA'
   | 'BANK_OF_ABYSSINIA';
 
 export type PayoutStatus = 
