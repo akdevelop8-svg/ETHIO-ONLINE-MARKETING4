@@ -831,6 +831,55 @@ class ListingService {
   }
 
   /**
+   * ADMIN AVAILABILITY CONTROL: temporarily hide or restore an approved listing.
+   * Listings in an active handover or already sold cannot be switched by this action.
+   */
+  public setListingAvailabilityAsAdmin(adminUser: User | null, listingId: string, enabled: boolean): Listing {
+    const authCheck = authService.checkAdminAccess(adminUser);
+    if (!authCheck.granted || !adminUser) {
+      throw new Error(authCheck.reason || 'Unauthorized: Admin privileges required.');
+    }
+    if (typeof enabled !== 'boolean') throw new Error('Availability must be true or false.');
+
+    this.init();
+    const listing = this.listings.find((item) => item.id === listingId);
+    if (!listing) throw new Error('Listing not found.');
+    if (listing.moderationStatus !== 'APPROVED') {
+      throw new Error('Only approved listings can be suspended or restored.');
+    }
+    if (!['ACTIVE', 'SUSPENDED'].includes(listing.status)) {
+      throw new Error('Listings in progress or already sold cannot be changed here.');
+    }
+
+    const timestamp = new Date().toISOString();
+    listing.status = enabled ? 'ACTIVE' : 'SUSPENDED';
+    listing.updatedAt = timestamp;
+    listing.adminNotes = enabled ? 'Restored to the public marketplace by an administrator.' : 'Temporarily suspended by an administrator.';
+    this.persist();
+
+    auditService.log({
+      actorId: adminUser.id,
+      actorName: adminUser.fullName || adminUser.username || adminUser.email,
+      actorRole: 'ADMIN',
+      action: enabled ? 'LISTING_RESTORED' : 'LISTING_SUSPENDED',
+      entityType: 'LISTING',
+      entityId: listing.id,
+      details: (enabled ? 'Restored' : 'Suspended') + ' listing "' + listing.title + '" from the public marketplace.'
+    });
+    notificationService.dispatch({
+      targetUserId: listing.sellerId,
+      type: 'SYSTEM_ALERT',
+      title: enabled ? 'Listing restored' : 'Listing temporarily suspended',
+      message: enabled
+        ? 'Your approved listing "' + listing.title + '" is visible in the marketplace again.'
+        : 'Your approved listing "' + listing.title + '" has been temporarily hidden. Contact EOM support for details.',
+      referenceId: listing.id,
+      referenceType: 'listing'
+    });
+    return listing;
+  }
+
+  /**
    * ADMIN DELETE LISTING
    */
   public deleteListing(adminUser: User | null, listingId: string): boolean {
