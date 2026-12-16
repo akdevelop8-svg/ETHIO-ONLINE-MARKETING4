@@ -19,8 +19,6 @@ import { OrderDetailModal } from '../components/orders/OrderDetailModal';
 import { DisputeModal } from '../components/orders/DisputeModal';
 import { BuyerPaymentModal } from '../components/transactions/BuyerPaymentModal';
 import { TransactionHistoryList } from '../components/transactions/TransactionHistoryList';
-import { SellerPayoutModal } from '../components/seller/SellerPayoutModal';
-import { Button } from '../components/common/Button';
 
 export interface DashboardViewProps {
   onNavigateToTab: (tab: string) => void;
@@ -30,12 +28,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateToTab })
   const { user } = useAuth();
   const [orders, setOrders] = useState<Order[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [sellerStats, setSellerStats] = useState<any>(null);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [paymentModalOrder, setPaymentModalOrder] = useState<Order | null>(null);
   const [paymentModalTx, setPaymentModalTx] = useState<Transaction | null>(null);
   const [disputeModalOrder, setDisputeModalOrder] = useState<Order | null>(null);
-  const [isPayoutModalOpen, setIsPayoutModalOpen] = useState(false);
 
   const loadData = async () => {
     if (!user) return;
@@ -46,17 +42,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateToTab })
     setOrders(userOrders);
     setTransactions(userTxs);
 
-    if (user.role === 'SELLER') {
-      const totalSalesETB = userTxs.filter((t) => t.sellerId === user.id && t.status === 'COMPLETED').reduce((sum, t) => sum + t.amountETB, 0);
-      const lockedBalanceETB = userTxs.filter((t) => t.sellerId === user.id && (t.status === 'PAYMENT_VERIFIED' || t.status === 'PAYMENT_SUBMITTED')).reduce((sum, t) => sum + t.sellerPayoutETB, 0);
-      setSellerStats({
-        availableBalanceETB: Number(user.walletBalanceETB || 0),
-        lockedBalanceETB,
-        totalSalesETB,
-        completedOrdersCount: userTxs.filter((t) => t.sellerId === user.id && t.status === 'COMPLETED').length,
-        activeListingsCount: 0
-      });
-    }
   };
 
   useEffect(() => {
@@ -77,73 +62,23 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateToTab })
     );
   }
 
-  const isSeller = user.role === 'SELLER';
-  const isAdmin = user.authRole === 'admin' || user.role === 'ADMIN';
-
   // Authoritative calculations
   const pendingOrders = orders.filter((o) => o.status === 'PROCESSING');
   const completedOrders = orders.filter((o) => o.status === 'SUCCESS');
-  const totalLockedEscrowETB = transactions
-    .filter((t) => t.status === 'PAYMENT_VERIFIED' || t.status === 'PAYMENT_SUBMITTED')
-    .reduce((sum, t) => sum + t.amountETB, 0);
-
   return (
     <div className="space-y-6 pb-24 text-left max-w-xl mx-auto">
-      {/* Metric Cards Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <div className="p-4 rounded-2xl bg-[#090C14] border border-slate-800/80 space-y-1">
-          <span className="text-[10px] text-slate-500 uppercase font-semibold block">
-            {isSeller ? 'Available Payout' : 'Active Escrow Total'}
-          </span>
-          <span className="text-base sm:text-lg font-black text-amber-500 font-mono">
-            {isSeller
-              ? `${(sellerStats?.availableBalanceETB || 0).toLocaleString()} ETB`
-              : `${totalLockedEscrowETB.toLocaleString()} ETB`}
-          </span>
-          <span className="text-[10px] text-slate-400 block">
-            {isSeller ? '75% Net Disbursable' : `${pendingOrders.length} active orders`}
-          </span>
-        </div>
-
+      <div className="grid grid-cols-2 gap-3">
         <div className="p-4 rounded-2xl bg-[#090C14] border border-slate-800/80 space-y-1">
           <span className="text-[10px] text-slate-500 uppercase font-semibold block">Pending Orders</span>
-          <span className="text-base sm:text-lg font-black text-slate-100 font-mono">
-            {pendingOrders.length}
-          </span>
-          <span className="text-[10px] text-indigo-400 block flex items-center gap-1">
-            <Clock className="w-3 h-3" />
-            <span>Escrow Mediation</span>
-          </span>
+          <span className="text-base sm:text-lg font-black text-slate-100 font-mono">{pendingOrders.length}</span>
+          <span className="text-[10px] text-indigo-400">Awaiting completion</span>
         </div>
-
-        <div className="p-4 rounded-2xl bg-[#090C14] border border-slate-800/80 space-y-1 col-span-2 sm:col-span-1">
+        <div className="p-4 rounded-2xl bg-[#090C14] border border-slate-800/80 space-y-1">
           <span className="text-[10px] text-slate-500 uppercase font-semibold block">Completed Orders</span>
-          <span className="text-base sm:text-lg font-black text-purple-400 font-mono">
-            {completedOrders.length}
-          </span>
-          <span className="text-[10px] text-slate-400 block">100% Escrow Fulfilled</span>
+          <span className="text-base sm:text-lg font-black text-purple-400 font-mono">{completedOrders.length}</span>
+          <span className="text-[10px] text-slate-400">Completed successfully</span>
         </div>
       </div>
-
-      {/* Seller Quick Action Payout Bar */}
-      {isSeller && sellerStats?.availableBalanceETB > 0 && (
-        <div className="p-4 rounded-2xl bg-emerald-950/30 border border-emerald-800/60 flex items-center justify-between gap-3">
-          <div>
-            <span className="text-xs font-bold text-emerald-300 block">
-              Available Balance: {sellerStats.availableBalanceETB.toLocaleString()} ETB
-            </span>
-            <span className="text-[11px] text-emerald-400/80">Ready for direct withdrawal to CBE / Telebirr</span>
-          </div>
-          <Button
-            variant="success"
-            size="sm"
-            onClick={() => setIsPayoutModalOpen(true)}
-            leftIcon={<CreditCard className="w-3.5 h-3.5" />}
-          >
-            Withdraw (75%)
-          </Button>
-        </div>
-      )}
 
       {/* Active Orders Section */}
       <div className="space-y-3">
@@ -264,18 +199,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateToTab })
         />
       )}
 
-      {isPayoutModalOpen && (
-        <SellerPayoutModal
-          isOpen={isPayoutModalOpen}
-          onClose={() => setIsPayoutModalOpen(false)}
-          currentUser={user}
-          availableBalanceETB={sellerStats?.availableBalanceETB || 0}
-          onPayoutRequested={() => {
-            loadData();
-            setIsPayoutModalOpen(false);
-          }}
-        />
-      )}
+
     </div>
   );
 };
