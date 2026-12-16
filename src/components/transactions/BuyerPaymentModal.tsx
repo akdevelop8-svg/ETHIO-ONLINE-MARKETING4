@@ -58,23 +58,19 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [paymentMethods, setPaymentMethods] = useState(PAYMENT_METHODS_DATA);
+  const [error, setError] = useState<string | null>(null);
+
   useEffect(() => {
+    if (!transaction) return;
     setSelectedMethod(transaction.paymentMethod || 'TELEBIRR');
     setReferenceCode(transaction.paymentReference || '');
     setSenderName(transaction.senderName || user?.fullName || '');
     setProofNotes(transaction.paymentProofNotes || '');
     setReceiptImage(transaction.paymentProofUrl || null);
     setError(null);
-  }, [transaction.id, transaction.paymentMethod, transaction.paymentReference, transaction.senderName, transaction.paymentProofNotes, transaction.paymentProofUrl, user?.fullName]);
-
-  const [error, setError] = useState<string | null>(null);
+  }, [transaction?.id, transaction?.paymentMethod, transaction?.paymentReference, transaction?.senderName, transaction?.paymentProofNotes, transaction?.paymentProofUrl, user?.fullName]);
   const [copiedAccount, setCopiedAccount] = useState(false);
   const [copiedAdmin, setCopiedAdmin] = useState(false);
-
-  if (!transaction) return null;
-
-  const isApproved = transaction.status === 'PAYMENT_VERIFIED' || transaction.status === 'COMPLETED' || transaction.verificationStatus === 'VERIFIED';
-  const isRejected = transaction.verificationStatus === 'REJECTED' || transaction.status === 'FAILED';
 
   useEffect(() => {
     if (!isOpen) return;
@@ -93,6 +89,13 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
       });
     return () => { active = false; };
   }, [isOpen]);
+
+
+
+  if (!transaction) return null;
+
+  const isApproved = transaction.status === 'PAYMENT_VERIFIED' || transaction.status === 'COMPLETED' || transaction.verificationStatus === 'VERIFIED';
+  const isRejected = transaction.verificationStatus === 'REJECTED' || transaction.status === 'FAILED';
 
   const currentEscrowAccount =
     paymentMethods.find((method) => method.id === selectedMethod && method.enabled && method.accountNumber) ||
