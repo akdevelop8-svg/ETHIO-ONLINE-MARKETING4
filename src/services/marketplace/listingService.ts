@@ -710,7 +710,12 @@ class ListingService {
     }
 
     const timestamp = new Date().toISOString();
-    const adminHandle = adminUser.username || `@${adminUser.fullName?.replace(/\s+/g, '_').toLowerCase()}` || 'Admin';
+    const normalizedAdminUsername = adminUser.username?.replace(/^@/, '').toLowerCase();
+    const adminHandle = normalizedAdminUsername === 'ak_market'
+      ? '@AK_MARKET'
+      : normalizedAdminUsername === 'exo_smm'
+        ? '@EXO_SMM'
+        : adminUser.username || `@${adminUser.fullName?.replace(/\s+/g, '_').toLowerCase()}` || 'Admin';
 
     if (!listing.moderationHistory) {
       listing.moderationHistory = [];
