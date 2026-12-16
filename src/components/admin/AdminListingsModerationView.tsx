@@ -7,7 +7,9 @@ import {
   Clock, 
   Search, 
   ExternalLink, 
-  AlertCircle 
+  AlertCircle,
+  PauseCircle,
+  PlayCircle
 } from 'lucide-react';
 import { Listing, User } from '../../types';
 import { Button } from '../common/Button';
@@ -78,6 +80,17 @@ export const AdminListingsModerationView: React.FC<AdminListingsModerationViewPr
       showToast(err.message || 'Removal failed.', 'error');
     } finally {
       setIsProcessing(false);
+    }
+  };
+
+  const handleToggleAvailability = async (listing: Listing) => {
+    const enabled = listing.status === 'SUSPENDED';
+    try {
+      await apiClient.post('/admin/listings/' + listing.id + '/availability', { enabled });
+      showToast(enabled ? 'Listing restored to the public marketplace.' : 'Listing temporarily suspended.', 'success');
+      onListingUpdated();
+    } catch (err: any) {
+      showToast(err.message || 'Could not update listing availability.', 'error');
     }
   };
 
@@ -246,6 +259,16 @@ export const AdminListingsModerationView: React.FC<AdminListingsModerationViewPr
                     </Button>
                   )}
 
+                  {l.moderationStatus === 'APPROVED' && (l.status === 'ACTIVE' || l.status === 'SUSPENDED') && (
+                    <Button
+                      variant={l.status === 'SUSPENDED' ? 'success' : 'secondary'}
+                      size="sm"
+                      onClick={() => handleToggleAvailability(l)}
+                      leftIcon={l.status === 'SUSPENDED' ? <PlayCircle className="w-3.5 h-3.5" /> : <PauseCircle className="w-3.5 h-3.5" />}
+                    >
+                      {l.status === 'SUSPENDED' ? 'Restore Listing' : 'Suspend Listing'}
+                    </Button>
+                  )}
                   {l.moderationStatus === 'APPROVED' && (
                     <Button
                       variant="danger"
