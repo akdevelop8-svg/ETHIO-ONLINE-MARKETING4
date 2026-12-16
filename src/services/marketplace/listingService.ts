@@ -351,7 +351,7 @@ class ListingService {
       subscribersCount: data.subscribersCount,
       averageViews: data.averageViews,
       averageLikes: data.averageLikes,
-      isMonetized: Boolean(data.isMonetized),
+      isMonetized: data.platform === 'youtube' && Boolean(data.isMonetized),
       priceETB: Number(data.priceETB) || 0,
       priceRating: 'GOOD_PRICE',
       isNew: true,
@@ -423,6 +423,7 @@ class ListingService {
     }
     const timestamp = new Date().toISOString();
     if (updates.platform) listing.platform = updates.platform;
+    if (listing.platform !== 'youtube') listing.isMonetized = false;
     if (updates.title) listing.title = updates.title.trim();
     if (updates.handle) listing.handle = updates.handle.trim();
     if (updates.channelUrl) listing.channelUrl = updates.channelUrl.trim();
@@ -435,7 +436,7 @@ class ListingService {
     if (updates.subscribersCount !== undefined) listing.subscribersCount = updates.subscribersCount;
     if (updates.averageViews !== undefined) listing.averageViews = updates.averageViews;
     if (updates.averageLikes !== undefined) listing.averageLikes = updates.averageLikes;
-    if (updates.isMonetized !== undefined) listing.isMonetized = Boolean(updates.isMonetized);
+    if (updates.isMonetized !== undefined) listing.isMonetized = listing.platform === 'youtube' && Boolean(updates.isMonetized);
     if (updates.priceETB !== undefined) {
       if (isNaN(Number(updates.priceETB)) || Number(updates.priceETB) <= 0) throw new Error('Valid price greater than 0 ETB is required.');
       listing.priceETB = Number(updates.priceETB);
