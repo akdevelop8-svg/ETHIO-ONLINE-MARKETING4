@@ -126,7 +126,8 @@ async function runPhase15FinalQASuite() {
     description: 'Premier Ethiopian technology news channel with 45,000 active subscribers.',
     followersCount: 45000,
     priceETB: 20000,
-    isMonetized: true
+    isMonetized: false,
+    analyticsScreenshotUrl: 'https://example.com/analytics.png'
   });
 
   assert(draftListing.moderationStatus === 'PENDING_REVIEW', 'Submitted listing must be in PENDING_REVIEW state');
