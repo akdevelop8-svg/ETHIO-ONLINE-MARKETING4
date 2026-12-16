@@ -127,7 +127,12 @@ export const AdminPayoutsView: React.FC = () => {
               <strong className="whitespace-nowrap text-sm text-emerald-300">{Number(tx.sellerPayoutETB).toLocaleString()} ETB</strong>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <input value={details.bank} onChange={(e) => setField('bank', e.target.value)} placeholder="Bank / payment provider" className="w-full rounded-xl border border-slate-800 bg-[#070B14] px-3 py-2.5 text-xs text-slate-100" />
+              <select value={details.bank} onChange={(e) => setField('bank', e.target.value)} className="w-full rounded-xl border border-slate-800 bg-[#070B14] px-3 py-2.5 text-xs text-slate-100">
+                <option value="">Select payout method</option>
+                <option value="Commercial Bank of Ethiopia (CBE)">CBE</option>
+                <option value="Telebirr (Ethio Telecom)">Telebirr</option>
+                <option value="M-Pesa">M-Pesa</option>
+              </select>
               <input value={details.holder} onChange={(e) => setField('holder', e.target.value)} placeholder="Account holder" className="w-full rounded-xl border border-slate-800 bg-[#070B14] px-3 py-2.5 text-xs text-slate-100" />
               <input value={details.number} onChange={(e) => setField('number', e.target.value)} placeholder="Account number / phone" className="w-full rounded-xl border border-slate-800 bg-[#070B14] px-3 py-2.5 text-xs text-slate-100" />
               <input value={details.reference} onChange={(e) => setField('reference', e.target.value)} placeholder="Actual external transfer reference" className="w-full rounded-xl border border-slate-800 bg-[#070B14] px-3 py-2.5 text-xs text-slate-100" />
