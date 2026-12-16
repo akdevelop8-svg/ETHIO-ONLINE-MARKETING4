@@ -4,7 +4,6 @@ import { useAuth } from '../../context/AuthContext';
 import { SignInForm } from './SignInForm';
 import { SignUpForm } from './SignUpForm';
 import { VerifyEmailForm } from './VerifyEmailForm';
-import { ForgotPasswordForm } from './ForgotPasswordForm';
 import { ResetPasswordForm } from './ResetPasswordForm';
 
 export const AuthModal: React.FC = () => {
@@ -18,8 +17,6 @@ export const AuthModal: React.FC = () => {
         return 'Create EOM Account';
       case 'verify-email':
         return 'Verify Email Address';
-      case 'forgot-password':
-        return 'Reset Password';
       case 'reset-password':
         return 'Set New Password';
       default:
@@ -37,7 +34,6 @@ export const AuthModal: React.FC = () => {
       {authModal.view === 'signin' && <SignInForm />}
       {authModal.view === 'signup' && <SignUpForm />}
       {authModal.view === 'verify-email' && <VerifyEmailForm />}
-      {authModal.view === 'forgot-password' && <ForgotPasswordForm />}
       {authModal.view === 'reset-password' && <ResetPasswordForm />}
     </Modal>
   );
