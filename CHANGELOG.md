@@ -12,7 +12,7 @@
 - Payment methods are limited to Telebirr, CBE, and Bank of Abyssinia.
 - Buyer submits sender name, transaction/reference code, receipt screenshot, and optional note.
 - Admin Payments queue supports Approve / Reject.
-- Approval creates a durable EOM handover ticket with item/order/transaction IDs and @ak_market / @EXO_SMM contacts.
+- Approval creates a durable EOM handover ticket with item/order/transaction IDs and @AK_MARKET / @EXO_SMM contacts.
 - Rejection stores the reason and notifies the buyer for corrected resubmission.
 - Increased JSON request limit to safely accept a 5 MB image encoded as base64.
 
