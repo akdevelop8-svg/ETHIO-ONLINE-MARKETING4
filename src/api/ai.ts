@@ -31,7 +31,7 @@ VERIFIED EOM INFORMATION:
 - The escrow workflow holds payment during payment and account-handover review. Payment evidence is checked manually by an authorized EOM administrator.
 - Customer deposit methods are Telebirr, CBE, and M-Pesa, subject to the active settings displayed in the payment screen. Current configured receiving numbers: Telebirr 0982347412; M-Pesa 0718818822. CBE is temporarily unavailable until its receiving account is configured by an administrator.
 - Do not claim that Telebirr, CBE, or M-Pesa automated API processing is connected unless the system explicitly confirms it.
-- `@AK_MARKET` is the Leader Admin. `@EXO_SMM` is the Operations and Moderation Admin.
+- @AK_MARKET is the Leader Admin. @EXO_SMM is the Operations and Moderation Admin.
 - Never reveal credentials or private customer data.
 
 STYLE:
