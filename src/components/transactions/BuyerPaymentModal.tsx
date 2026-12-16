@@ -19,7 +19,7 @@ import { Button } from '../common/Button';
 import { Input } from '../common/Input';
 import { Alert } from '../common/Alert';
 import { Transaction, PaymentMethodType } from '../../types';
-import { OFFICIAL_ESCROW_ACCOUNTS, PAYMENT_METHODS_DATA, ESCROW_ADMINS } from '../../constants';
+import { PAYMENT_METHODS_DATA, ESCROW_ADMINS } from '../../constants';
 import { PaymentMethodIcon } from '../common/PaymentIcons';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../common/Toast';
@@ -57,6 +57,7 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
     transaction?.paymentProofUrl || null
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [paymentMethods, setPaymentMethods] = useState(PAYMENT_METHODS_DATA);
   useEffect(() => {
     setSelectedMethod(transaction.paymentMethod || 'TELEBIRR');
     setReferenceCode(transaction.paymentReference || '');
@@ -75,7 +76,28 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
   const isApproved = transaction.status === 'PAYMENT_VERIFIED' || transaction.status === 'COMPLETED' || transaction.verificationStatus === 'VERIFIED';
   const isRejected = transaction.verificationStatus === 'REJECTED' || transaction.status === 'FAILED';
 
-  const currentEscrowAccount = OFFICIAL_ESCROW_ACCOUNTS[selectedMethod] || OFFICIAL_ESCROW_ACCOUNTS.BANK_OF_ABYSSINIA;
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    apiClient.get<typeof PAYMENT_METHODS_DATA>('/transactions/payment-methods')
+      .then((methods) => {
+        if (!active || !Array.isArray(methods)) return;
+        setPaymentMethods(methods);
+        const enabled = methods.filter((method) => method.enabled && method.accountNumber);
+        setSelectedMethod((current) => enabled.some((method) => method.id === current)
+          ? current
+          : (enabled[0]?.id as PaymentMethodType) || 'TELEBIRR');
+      })
+      .catch(() => {
+        if (active) setPaymentMethods(PAYMENT_METHODS_DATA);
+      });
+    return () => { active = false; };
+  }, [isOpen]);
+
+  const currentEscrowAccount =
+    paymentMethods.find((method) => method.id === selectedMethod && method.enabled && method.accountNumber) ||
+    paymentMethods.find((method) => method.id === 'TELEBIRR') ||
+    PAYMENT_METHODS_DATA[0];
 
   const handleCopyAccount = (text: string) => {
     navigator.clipboard.writeText(text);
@@ -364,23 +386,26 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
               </div>
             </div>
 
-            {/* Payment Method Selector (Defaults to BoA) */}
+            {/* Payment Method Selector */}
             <div>
               <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">
-                Select Destination Bank
+                Select Payment Method
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                {PAYMENT_METHODS_DATA.map((method) => {
+                {paymentMethods.map((method) => {
                   const isSelected = selectedMethod === method.id;
                   return (
                     <button
                       key={method.id}
                       type="button"
+                      disabled={!method.enabled || !method.accountNumber}
                       onClick={() => setSelectedMethod(method.id as PaymentMethodType)}
-                      className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-3 ${
-                        isSelected
-                          ? 'bg-amber-500/15 border-amber-400 text-amber-300 shadow-md shadow-amber-500/20 ring-1 ring-amber-400'
-                          : 'bg-[#141B26] border-slate-800/80 text-slate-300 hover:border-slate-700 hover:bg-[#182232]'
+                      className={`p-3 rounded-xl border text-left transition-all flex items-center gap-3 ${
+                        !method.enabled || !method.accountNumber
+                          ? 'bg-[#101722] border-slate-800/60 text-slate-600 opacity-60 cursor-not-allowed'
+                          : isSelected
+                            ? 'bg-amber-500/15 border-amber-400 text-amber-300 shadow-md shadow-amber-500/20 ring-1 ring-amber-400 cursor-pointer'
+                            : 'bg-[#141B26] border-slate-800/80 text-slate-300 hover:border-slate-700 hover:bg-[#182232] cursor-pointer'
                       }`}
                     >
                       <PaymentMethodIcon method={method.id} className="w-8 h-8 shrink-0 rounded-lg shadow-sm" />
@@ -388,7 +413,7 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
                         <div className="text-xs font-bold truncate text-slate-100">
                           {method.name}
                         </div>
-                        <span className="text-[10px] text-slate-400 block truncate mt-0.5">{method.description}</span>
+                        <span className="text-[10px] text-slate-400 block truncate mt-0.5">{method.enabled && method.accountNumber ? method.description : "Temporarily unavailable — awaiting admin setup"}</span>
                       </div>
                     </button>
                   );
@@ -400,7 +425,7 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
             <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-700/80 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-amber-400 uppercase tracking-wider">
-                  Official EOM Bank Account
+                  Official EOM Payment Account
                 </span>
                 <span className="text-[10px] text-slate-400">Authorized Escrow</span>
               </div>
