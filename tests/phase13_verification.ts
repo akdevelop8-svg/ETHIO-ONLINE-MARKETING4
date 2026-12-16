@@ -344,7 +344,7 @@ async function runPhase13Tests() {
 
   // 19. Refund Idempotency & Admin Refund
   console.log('\n[Test 19] Admin Refund Execution & Idempotency...');
-  const refundTx = transactionService.issueRefund(adminAk, tx4.id, 'Buyer requested cancellation before channel handover.');
+  const refundTx = transactionService.issueRefund(adminAk, tx4.id, 'Buyer requested cancellation before channel handover.', 'Telebirr', 'REFUND-TEST-REFERENCE-001');
   assert(refundTx.status === 'REFUNDED', 'Status REFUNDED');
   assert(refundTx.refundDetails?.reason === 'Buyer requested cancellation before channel handover.', 'Refund reason saved');
 
