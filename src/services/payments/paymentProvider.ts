@@ -181,12 +181,11 @@ export abstract class BasePaymentProviderAdapter implements IRealPaymentProvider
 
     return {
       success: true,
-      verified: true,
-      status: 'VERIFIED',
-      providerTransactionId: params.referenceNumber,
-      paidAmountETB: params.expectedAmountETB,
+      verified: false,
+      status: 'REQUIRES_MANUAL_ADMIN_VERIFICATION',
       expectedAmountETB: params.expectedAmountETB,
-      connectionStatus: status
+      connectionStatus: status,
+      message: 'The transfer reference is recorded, but an authorized EOM administrator must verify the transfer against the provider statement.'
     };
   }
 
@@ -372,7 +371,6 @@ export class PaymentProviderRegistry {
   private static adapters: Record<string, IRealPaymentProviderAdapter> = {
     TELEBIRR: new TelebirrAdapter(),
     COMMERCIAL_BANK_OF_ETHIOPIA: new CBEAdapter(),
-    BANK_OF_ABYSSINIA: new BOAAdapter(),
     MPESA: new GenericBankPaymentProvider('M-Pesa Ethiopia', '0718818822', 'MP2608319984')
   };
 
@@ -401,7 +399,7 @@ export class PaymentProviderRegistry {
       name: adapter.providerName,
       status: adapter.getConnectionStatus(),
       operationalNotice: adapter.operationalNotice,
-      isAutomated: adapter.getConnectionStatus() === ProviderConnectionStatus.IMPLEMENTED_AND_CONNECTED
+      isAutomated: adapter.isAutomatedApiIntegration && adapter.getConnectionStatus() === ProviderConnectionStatus.IMPLEMENTED_AND_CONNECTED
     }));
   }
 }
