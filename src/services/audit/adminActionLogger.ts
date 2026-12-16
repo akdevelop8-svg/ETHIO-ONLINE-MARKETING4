@@ -93,7 +93,7 @@ export class AdminActionLogger {
           .map((log: any) => ({
             id: log.id || `act-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
             timestamp: log.timestamp || new Date().toISOString(),
-            adminIdentifier: log.actorName || log.actorId,
+            adminIdentifier: String(log.actorName || log.actorId).toLowerCase().includes('mr_ebek') ? '@AK_MARKET' : (log.actorName || log.actorId),
             adminId: log.actorId,
             adminRole: 'ADMIN',
             actionType: (log.action as any) || 'SYSTEM_CONFIG_UPDATE',
@@ -148,16 +148,21 @@ export class AdminActionLogger {
    */
   public getCanonicalAdminIdentifier(admin: User | { id: string; username?: string; email?: string; fullName?: string }): string {
     if (admin.username) {
+      const normalizedUsername = admin.username.replace(/^@/, '').toLowerCase();
+      if (normalizedUsername === 'ak_market') return '@AK_MARKET';
+      if (normalizedUsername === 'exo_smm') return '@EXO_SMM';
       return admin.username.startsWith('@') ? admin.username : `@${admin.username}`;
     }
     if (admin.email) {
-      if (admin.email.includes('mr_ebek')) return '@AK_MARKET';
-      if (admin.email.includes('exo_smm')) return '@EXO_SMM';
+      const normalizedEmail = admin.email.toLowerCase();
+      if (normalizedEmail.includes('ak_market')) return '@AK_MARKET';
+      if (normalizedEmail.includes('exo_smm')) return '@EXO_SMM';
       return admin.email;
     }
     if (admin.fullName) {
-      if (admin.fullName.toLowerCase().includes('ak_market') || admin.fullName.toLowerCase().includes('mr_ebek')) return '@AK_MARKET';
-      if (admin.fullName.includes('@EXO_SMM')) return '@EXO_SMM';
+      const normalizedName = admin.fullName.toLowerCase();
+      if (normalizedName.includes('ak_market')) return '@AK_MARKET';
+      if (normalizedName.includes('@exo_smm')) return '@EXO_SMM';
       return admin.fullName;
     }
     return admin.id;
