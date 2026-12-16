@@ -617,8 +617,22 @@ export class TransactionService {
   ): Transaction {
     const authCheck = authService.checkAdminAccess(admin);
     if (!authCheck.granted) throw new Error('Unauthorized: Admin privileges required.');
-    if (!payout.accountBank?.trim() || !payout.accountNumber?.trim() || !payout.accountHolder?.trim() || !payout.payoutReference?.trim()) {
-      throw new Error('Bank/provider, account number, account holder, and external transfer reference are required.');
+    const bankMethod = String(payout.accountBank || '').trim().toLowerCase();
+    const allowedMethods: Record<string, string> = {
+      'cbe': 'Commercial Bank of Ethiopia (CBE)',
+      'commercial bank of ethiopia (cbe)': 'Commercial Bank of Ethiopia (CBE)',
+      'telebirr': 'Telebirr (Ethio Telecom)',
+      'telebirr (ethio telecom)': 'Telebirr (Ethio Telecom)',
+      'm-pesa': 'M-Pesa',
+      'mpesa': 'M-Pesa'
+    };
+    const canonicalMethod = allowedMethods[bankMethod];
+    const accountNumber = String(payout.accountNumber || '').trim();
+    const accountHolder = String(payout.accountHolder || '').trim();
+    const payoutReference = String(payout.payoutReference || '').trim();
+    if (!canonicalMethod) throw new Error('Seller payouts are supported only through CBE, Telebirr, or M-Pesa.');
+    if (accountNumber.length < 6 || accountNumber.length > 40 || [...accountNumber].some((char) => !'0123456789+() -'.includes(char)) || !accountHolder || accountHolder.length > 100 || !payoutReference) {
+      throw new Error('Valid account number, account holder, and actual external transfer reference are required.');
     }
     this.init();
     const tx = this.transactions.find((item) => item.id === transactionIdOrOrderId || item.transactionNumber === transactionIdOrOrderId || item.orderId === transactionIdOrOrderId);
@@ -628,13 +642,13 @@ export class TransactionService {
     const timestamp = new Date().toISOString();
     tx.payoutStatus = 'PAID';
     tx.payoutDetails = {
-      accountBank: payout.accountBank.trim(),
-      accountNumber: payout.accountNumber.trim(),
-      accountHolder: payout.accountHolder.trim(),
+      accountBank: canonicalMethod,
+      accountNumber,
+      accountHolder,
       payoutAmountETB: tx.sellerPayoutETB,
       processedAt: timestamp,
       processedByAdmin: admin.fullName || admin.username || '@AK_MARKET',
-      payoutReference: payout.payoutReference.trim().slice(0, 120)
+      payoutReference: payoutReference.slice(0, 120)
     };
     tx.updatedAt = timestamp;
     this.persist();
