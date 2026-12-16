@@ -93,7 +93,7 @@ export class AdminActionLogger {
           .map((log: any) => ({
             id: log.id || `act-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
             timestamp: log.timestamp || new Date().toISOString(),
-            adminIdentifier: String(log.actorName || log.actorId).toLowerCase().includes('mr_ebek') ? '@AK_MARKET' : (log.actorName || log.actorId),
+            adminIdentifier: log.actorId === 'usr-admin-01' ? '@AK_MARKET' : (log.actorId === 'usr-admin-02' ? '@EXO_SMM' : (log.actorName || log.actorId)),
             adminId: log.actorId,
             adminRole: 'ADMIN',
             actionType: (log.action as any) || 'SYSTEM_CONFIG_UPDATE',
