@@ -7,8 +7,7 @@ import {
   Store, 
   Users, 
   Activity, 
-  DollarSign, 
-  Lock, 
+    Lock, 
   RotateCcw, 
   FileText 
 } from 'lucide-react';
@@ -22,6 +21,16 @@ import { AdminDisputesView } from '../components/admin/AdminDisputesView';
 import { AdminPayoutsView } from '../components/admin/AdminPayoutsView';
 import { Tabs } from '../components/common/Tabs';
 import { Button } from '../components/common/Button';
+import { PAYMENT_METHODS_DATA } from '../constants';
+
+interface AdminPaymentMethod {
+  id: string;
+  name: string;
+  description: string;
+  accountNumber: string;
+  accountName: string;
+  enabled: boolean;
+}
 
 export const AdminPortalView: React.FC = () => {
   const { user } = useAuth();
@@ -34,6 +43,9 @@ export const AdminPortalView: React.FC = () => {
   const [disputesCount, setDisputesCount] = useState<number>(0);
   const [maintenanceMode, setMaintenanceMode] = useState(false);
   const [isUpdatingSite, setIsUpdatingSite] = useState(false);
+  const [paymentMethods, setPaymentMethods] = useState<AdminPaymentMethod[]>(PAYMENT_METHODS_DATA);
+  const [isSavingPayments, setIsSavingPayments] = useState(false);
+  const [paymentSettingsMessage, setPaymentSettingsMessage] = useState('');
 
   const loadAdminData = async () => {
     if (!user) return;
@@ -45,7 +57,9 @@ export const AdminPortalView: React.FC = () => {
       const allUsers = await apiClient.get<any[]>('/admin/users');
       const allDisputes = await apiClient.get<any[]>('/admin/disputes');
       const siteSettings = await apiClient.get<{ maintenanceMode: boolean }>('/admin/site-settings');
+      const paymentSettings = await apiClient.get<AdminPaymentMethod[]>('/admin/payment-methods');
       setMaintenanceMode(Boolean(siteSettings.maintenanceMode));
+      if (Array.isArray(paymentSettings)) setPaymentMethods(paymentSettings);
 
       setAnalytics(stats);
       setTransactions(allTx);
@@ -70,6 +84,20 @@ export const AdminPortalView: React.FC = () => {
       console.error('Could not change website availability:', err);
     } finally {
       setIsUpdatingSite(false);
+    }
+  };
+
+  const savePaymentMethods = async () => {
+    setIsSavingPayments(true);
+    setPaymentSettingsMessage('');
+    try {
+      const result = await apiClient.post<{ methods: AdminPaymentMethod[] }>('/admin/payment-methods', { methods: paymentMethods });
+      setPaymentMethods(result.methods);
+      setPaymentSettingsMessage('Payment account settings saved successfully.');
+    } catch (err: any) {
+      setPaymentSettingsMessage(err.message || 'Payment settings could not be saved.');
+    } finally {
+      setIsSavingPayments(false);
     }
   };
 
@@ -104,37 +132,6 @@ export const AdminPortalView: React.FC = () => {
 
   return (
     <div className="space-y-6 pb-24 text-left max-w-xl mx-auto">
-      {/* Top Overview Metrics (25% Commission / 75% Payout) */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        <div className="p-3.5 rounded-2xl bg-[#121824] border border-slate-800/80 space-y-1">
-          <span className="text-[10px] text-slate-500 uppercase font-semibold block">Total Platform GMV</span>
-          <span className="text-sm sm:text-base font-black text-slate-100 font-mono">
-            {(analytics?.totalSalesVolumeETB || 0).toLocaleString()} ETB
-          </span>
-        </div>
-
-        <div className="p-3.5 rounded-2xl bg-[#121824] border border-slate-800/80 space-y-1">
-          <span className="text-[10px] text-purple-400 uppercase font-semibold block">Platform Revenue (25%)</span>
-          <span className="text-sm sm:text-base font-black text-purple-300 font-mono">
-            {(analytics?.totalPlatformRevenueETB || 0).toLocaleString()} ETB
-          </span>
-        </div>
-
-        <div className="p-3.5 rounded-2xl bg-[#121824] border border-slate-800/80 space-y-1">
-          <span className="text-[10px] text-emerald-400 uppercase font-semibold block">Seller Payouts (75%)</span>
-          <span className="text-sm sm:text-base font-black text-emerald-300 font-mono">
-            {((analytics?.totalSalesVolumeETB || 0) - (analytics?.totalPlatformRevenueETB || 0)).toLocaleString()} ETB
-          </span>
-        </div>
-
-        <div className="p-3.5 rounded-2xl bg-[#121824] border border-slate-800/80 space-y-1">
-          <span className="text-[10px] text-amber-400 uppercase font-semibold block">Locked Escrow</span>
-          <span className="text-sm sm:text-base font-black text-amber-300 font-mono">
-            {(analytics?.totalEscrowLockedETB || 0).toLocaleString()} ETB
-          </span>
-        </div>
-      </div>
-
       {/* Admin Tabs */}
       <Tabs
         tabs={tabs}
@@ -206,6 +203,41 @@ export const AdminPortalView: React.FC = () => {
             </Button>
           </div>
           <p className="text-[10px] text-slate-500">All pause/resume changes are recorded in the administrator audit trail.</p>
+        </div>
+        <div className="rounded-2xl border border-slate-800 bg-[#121824] p-5 space-y-4">
+          <div>
+            <h3 className="text-sm font-bold text-slate-100">Customer Deposit Methods</h3>
+            <p className="mt-1 text-xs text-slate-400">Customers can deposit only through Telebirr, CBE or M-Pesa. Enable CBE after entering its current receiving account.</p>
+          </div>
+          <div className="space-y-3">
+            {paymentMethods.map((method) => (
+              <div key={method.id} className="rounded-xl border border-slate-800 bg-black/20 p-3 space-y-3">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <div className="text-xs font-bold text-slate-100">{method.name}</div>
+                    <div className="text-[10px] text-slate-500">{method.description}</div>
+                  </div>
+                  <label className="flex items-center gap-2 text-[11px] text-slate-300">
+                    <input type="checkbox" checked={method.enabled} onChange={(event) => setPaymentMethods((current) => current.map((item) => item.id === method.id ? { ...item, enabled: event.target.checked } : item))} />
+                    Enabled
+                  </label>
+                </div>
+                <label className="block text-[10px] font-semibold text-slate-400">
+                  Receiving Account / Phone Number
+                  <input value={method.accountNumber} onChange={(event) => setPaymentMethods((current) => current.map((item) => item.id === method.id ? { ...item, accountNumber: event.target.value } : item))} className="mt-1 w-full rounded-lg border border-slate-700 bg-[#070B14] px-3 py-2 text-xs text-slate-100" placeholder="Enter account or mobile number" />
+                </label>
+                <label className="block text-[10px] font-semibold text-slate-400">
+                  Account Holder
+                  <input value={method.accountName} onChange={(event) => setPaymentMethods((current) => current.map((item) => item.id === method.id ? { ...item, accountName: event.target.value } : item))} className="mt-1 w-full rounded-lg border border-slate-700 bg-[#070B14] px-3 py-2 text-xs text-slate-100" placeholder="Account holder name" />
+                </label>
+              </div>
+            ))}
+          </div>
+          {paymentSettingsMessage && <p className="text-xs text-slate-300">{paymentSettingsMessage}</p>}
+          <div className="flex justify-end">
+            <Button variant="primary" size="md" isLoading={isSavingPayments} onClick={savePaymentMethods}>Save Payment Methods</Button>
+          </div>
+          <p className="text-[10px] text-slate-500">Changes are saved in the EOM settings store and recorded in the admin audit log. Do not enable an account until its details have been checked.</p>
         </div>
       )}
     </div>
