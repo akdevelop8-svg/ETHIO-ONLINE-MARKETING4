@@ -68,7 +68,7 @@ Only data written to the connected production Supabase database persists between
 
 - Customer accounts can register and sign in; email verification is not required by the current flow.
 - Normal customers use role \`USER\` and can browse the marketplace and submit listings for review.
-- Authorized admin usernames are \`@mr_ebek\` and \`@EXO_SMM\`; their password must be configured server-side.
+- Authorized admin usernames are \`@AK_MARKET\` and \`@EXO_SMM\`; their password must be configured server-side.
 - New seller listings enter \`PENDING_REVIEW\` and become public only after an authorized administrator approves them.
 - The stated marketplace commission is 25%; seller payout is 75% of the order amount.
 - Payment evidence must be checked by an authorized administrator. Uploading proof alone does not mean a payment is verified.
