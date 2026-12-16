@@ -40,6 +40,7 @@ export const CreateOrderModal: React.FC<CreateOrderModalProps> = ({
   const [notes, setNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [paymentMethods, setPaymentMethods] = useState(PAYMENT_METHODS_DATA);
   useEffect(() => {
     if (!isOpen) return;
     let active = true;
@@ -59,7 +60,6 @@ export const CreateOrderModal: React.FC<CreateOrderModalProps> = ({
   }, [isOpen]);
 
 
-  const [paymentMethods, setPaymentMethods] = useState(PAYMENT_METHODS_DATA);
 
   if (!listing) return null;
 
