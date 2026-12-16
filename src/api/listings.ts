@@ -74,7 +74,7 @@ listingsRouter.post('/:id/resubmit', requireAuth, (req: AuthRequest, res: Respon
     const user = req.user as User;
     const rawListing = listingService.getRawListingById(req.params.id);
     if (!rawListing) return res.status(404).json({ error: 'Listing not found.' });
-    if (rawListing.sellerId !== user.id && user.role !== 'ADMIN' && user.authRole !== 'admin') {
+    if (rawListing.sellerId !== user.id) {
       return res.status(403).json({ error: 'Unauthorized: You can only resubmit your own listing.' });
     }
     const listing = listingService.submitDraftForReview(user, req.params.id);
