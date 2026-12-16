@@ -130,7 +130,7 @@ const MainApp: React.FC = () => {
       </main>
 
       {/* Desktop / Global Footer */}
-      <Footer onOpenAdminSupport={() => setIsAdminSupportOpen(true)} />
+      <Footer onNavigate={handleTabChange} onOpenAdminSupport={() => setIsAdminSupportOpen(true)} />
 
       {/* Mobile Bottom Navigation */}
       <BottomNav
