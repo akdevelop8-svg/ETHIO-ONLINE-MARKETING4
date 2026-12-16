@@ -21,6 +21,7 @@ export const SellView: React.FC = () => {
   const [listings, setListings] = useState<Listing[]>([]);
   const [analytics, setAnalytics] = useState<any>(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [hasAutoOpenedWizard, setHasAutoOpenedWizard] = useState(false);
   const [isPayoutModalOpen, setIsPayoutModalOpen] = useState(false);
 
   const loadSellerData = async () => {
@@ -33,6 +34,10 @@ export const SellView: React.FC = () => {
       const completed = userTransactions.filter((t) => t.sellerId === user.id && t.status === 'COMPLETED');
       const locked = userTransactions.filter((t) => t.sellerId === user.id && (t.status === 'PAYMENT_VERIFIED' || t.status === 'PAYMENT_SUBMITTED'));
       setListings(userListings);
+      if (userListings.length === 0 && !hasAutoOpenedWizard) {
+        setIsCreateModalOpen(true);
+        setHasAutoOpenedWizard(true);
+      }
       setAnalytics({
         availableBalanceETB: Number(user.walletBalanceETB || 0),
         lockedBalanceETB: locked.reduce((sum, t) => sum + t.sellerPayoutETB, 0),
@@ -47,7 +52,7 @@ export const SellView: React.FC = () => {
 
   useEffect(() => {
     loadSellerData();
-  }, [user]);
+  }, [user, hasAutoOpenedWizard]);
 
   if (!user) {
     return (
