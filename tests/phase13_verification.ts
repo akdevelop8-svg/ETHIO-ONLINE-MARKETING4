@@ -171,13 +171,16 @@ async function runPhase13Tests() {
     amountETB: 9000, // Mismatched! Expected 10000
     referenceNumber: tx3.paymentReference
   };
-  const webhookSecret = process.env.WEBHOOK_SECRET || 'eom_webhook_secret_default';
-  const validSignature = crypto.createHmac('sha256', webhookSecret).update(JSON.stringify(mismatchPayload)).digest('hex');
+  const webhookSecret = 'eom_test_webhook_secret_phase13';
+  process.env.WEBHOOK_SECRET = webhookSecret;
+  const mismatchRawBody = JSON.stringify(mismatchPayload);
+  const validSignature = crypto.createHmac('sha256', webhookSecret).update(mismatchRawBody).digest('hex');
 
   const mismatchResult = await webhookService.processPaymentWebhook({
     providerCode: 'TELEBIRR',
     headers: { 'x-event-id': testRunEventId, 'x-signature': validSignature },
-    body: mismatchPayload
+    body: mismatchPayload,
+    rawBody: mismatchRawBody
   });
 
   assert(!mismatchResult.success, 'Mismatched payment webhook should fail auto-verification');
