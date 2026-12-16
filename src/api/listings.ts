@@ -69,6 +69,21 @@ listingsRouter.put('/:id', requireAuth, (req: AuthRequest, res: Response) => {
   }
 });
 
+listingsRouter.post('/:id/resubmit', requireAuth, (req: AuthRequest, res: Response) => {
+  try {
+    const user = req.user as User;
+    const rawListing = listingService.getRawListingById(req.params.id);
+    if (!rawListing) return res.status(404).json({ error: 'Listing not found.' });
+    if (rawListing.sellerId !== user.id && user.role !== 'ADMIN' && user.authRole !== 'admin') {
+      return res.status(403).json({ error: 'Unauthorized: You can only resubmit your own listing.' });
+    }
+    const listing = listingService.submitDraftForReview(user, req.params.id);
+    res.json(listing);
+  } catch (err: any) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
 listingsRouter.delete('/:id', requireAuth, (req: AuthRequest, res: Response) => {
   try {
     const user = req.user as User;
