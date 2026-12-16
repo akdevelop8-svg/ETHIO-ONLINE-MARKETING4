@@ -32,3 +32,6 @@ jobs:
         run: npm run lint
       - name: Build Vite frontend
         run: npm run build
+
+      - name: Run EOM regression suite
+        run: npx tsx tests/phase15_verification.ts
