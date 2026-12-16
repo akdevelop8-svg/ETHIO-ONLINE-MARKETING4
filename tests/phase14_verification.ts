@@ -96,9 +96,9 @@ async function runPhase14Tests() {
 
   const adminUser: User = {
     id: 'usr-admin-p14',
-    username: 'mr_ebek',
-    email: 'mr_ebek@ethioonline.market',
-    fullName: 'Admin Ebek',
+    username: 'ak_market',
+    email: 'ak_market@ethioonline.market',
+    fullName: 'Leader Admin',
     role: 'ADMIN',
     authRole: 'admin',
     isActive: true,
