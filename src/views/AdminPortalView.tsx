@@ -22,6 +22,7 @@ import { AdminPayoutsView } from '../components/admin/AdminPayoutsView';
 import { Tabs } from '../components/common/Tabs';
 import { Button } from '../components/common/Button';
 import { PAYMENT_METHODS_DATA } from '../constants';
+import { PaymentMethodIcon } from '../components/common/PaymentIcons';
 
 interface AdminPaymentMethod {
   id: string;
@@ -113,7 +114,7 @@ export const AdminPortalView: React.FC = () => {
         </div>
         <h3 className="text-base font-bold text-slate-100">Admin Authorization Required</h3>
         <p className="text-xs text-slate-400">
-          This portal is restricted to official ኢትዮ Online Market administrators (@AK_MARKET & @EXO_SMM) for authoritative payment verification, dispute settlement, and escrow release.
+          This portal is restricted to authorized ኢትዮ Online Market administrators. @AK_MARKET is the Leader Admin; @EXO_SMM handles Operations & Moderation. for authoritative payment verification, dispute settlement, and escrow release.
         </p>
       </div>
     );
@@ -213,15 +214,26 @@ export const AdminPortalView: React.FC = () => {
             {paymentMethods.map((method) => (
               <div key={method.id} className="rounded-xl border border-slate-800 bg-black/20 p-3 space-y-3">
                 <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <div className="text-xs font-bold text-slate-100">{method.name}</div>
-                    <div className="text-[10px] text-slate-500">{method.description}</div>
+                  <div className="flex min-w-0 items-center gap-2">
+                    <PaymentMethodIcon method={method.id} className="h-7 w-7 shrink-0" />
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-slate-100">{method.name}</div>
+                      <div className="text-[10px] text-slate-500">{method.description}</div>
+                    </div>
                   </div>
                   <label className="flex items-center gap-2 text-[11px] text-slate-300">
                     <input type="checkbox" checked={method.enabled} onChange={(event) => setPaymentMethods((current) => current.map((item) => item.id === method.id ? { ...item, enabled: event.target.checked } : item))} />
                     Enabled
                   </label>
                 </div>
+                <label className="block text-[10px] font-semibold text-slate-400">
+                  Display Name
+                  <input value={method.name} onChange={(event) => setPaymentMethods((current) => current.map((item) => item.id === method.id ? { ...item, name: event.target.value } : item))} className="mt-1 w-full rounded-lg border border-slate-700 bg-[#070B14] px-3 py-2 text-xs text-slate-100" />
+                </label>
+                <label className="block text-[10px] font-semibold text-slate-400">
+                  Description
+                  <input value={method.description} onChange={(event) => setPaymentMethods((current) => current.map((item) => item.id === method.id ? { ...item, description: event.target.value } : item))} className="mt-1 w-full rounded-lg border border-slate-700 bg-[#070B14] px-3 py-2 text-xs text-slate-100" />
+                </label>
                 <label className="block text-[10px] font-semibold text-slate-400">
                   Receiving Account / Phone Number
                   <input value={method.accountNumber} onChange={(event) => setPaymentMethods((current) => current.map((item) => item.id === method.id ? { ...item, accountNumber: event.target.value } : item))} className="mt-1 w-full rounded-lg border border-slate-700 bg-[#070B14] px-3 py-2 text-xs text-slate-100" placeholder="Enter account or mobile number" />
