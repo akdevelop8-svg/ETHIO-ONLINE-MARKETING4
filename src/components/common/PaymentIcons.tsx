@@ -16,6 +16,13 @@ export const TelebirrLogo: React.FC<{ className?: string }> = ({ className = "w-
   </svg>
 );
 
+export const MpesaLogo: React.FC<{ className?: string }> = ({ className = "w-5 h-5" }) => (
+  <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" className={className} aria-label="M-Pesa">
+    <rect width="48" height="48" rx="10" fill="#D71920" />
+    <path d="M12 32V16h4.2l7.8 10.2L31.8 16H36v16h-4.4v-9.1l-7.6 9.5-7.6-9.5V32H12Z" fill="#FFFFFF" />
+  </svg>
+);
+
 export const CbeLogo: React.FC<{ className?: string }> = ({ className = "w-5 h-5" }) => (
   <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" className={className} aria-label="Commercial Bank of Ethiopia">
     <rect width="48" height="48" rx="10" fill="#581F6D" />
@@ -68,6 +75,9 @@ export const PaymentMethodIcon: React.FC<PaymentMethodIconProps> = ({ method, cl
   if (norm.includes('TELEBIRR')) {
     return <TelebirrLogo className={className} />;
   }
+  if (norm.includes('MPESA') || norm.includes('M-PESA')) {
+    return <MpesaLogo className={className} />;
+  }
   if (norm.includes('COMMERCIAL_BANK_OF_ETHIOPIA') || norm === 'CBE' || norm.includes('CBE_BIRR')) {
     return <CbeLogo className={className} />;
   }
@@ -98,6 +108,9 @@ export const PaymentMethodBadge: React.FC<PaymentMethodBadgeProps> = ({ method, 
   if (norm.includes('TELEBIRR')) {
     label = 'Telebirr';
     badgeStyle = 'bg-sky-500/15 text-sky-400 border-sky-500/30';
+  } else if (norm.includes('MPESA') || norm.includes('M-PESA')) {
+    label = 'M-Pesa';
+    badgeStyle = 'bg-rose-500/15 text-rose-300 border-rose-500/30';
   } else if (norm.includes('COMMERCIAL_BANK_OF_ETHIOPIA') || norm === 'CBE') {
     label = 'CBE';
     badgeStyle = 'bg-purple-500/15 text-purple-400 border-purple-500/30';
