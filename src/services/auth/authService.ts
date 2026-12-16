@@ -103,13 +103,13 @@ class AuthService {
     const seedUsers: StoredCredentialRecord[] = [
       {
         userId: 'usr-admin-01',
-        email: 'mr_ebek@eom.et',
+        email: 'ak_market@eom.et',
         normalizedPhone: '+251911000001',
         passwordHash: dummyHash,
         salt: defaultSalt,
         user: {
           id: 'usr-admin-01',
-          email: 'mr_ebek@eom.et',
+          email: 'ak_market@eom.et',
           phone: '+251911000001',
           fullName: 'Lead Admin (@AK_MARKET)',
           username: '@AK_MARKET',
@@ -287,7 +287,7 @@ class AuthService {
     // 7. Check uniqueness (Email and Phone) and Reserved Admin Usernames
     const rawUsername = (data.username || '').replace(/^@/, '').toLowerCase();
     const formattedUsername = rawUsername ? `@${rawUsername}` : '';
-    if (rawUsername === 'mr_ebek' || rawUsername === 'exo_smm' || cleanEmail.includes('mr_ebek') || cleanEmail.includes('exo_smm')) {
+    if (rawUsername === 'ak_market' || rawUsername === 'exo_smm' || cleanEmail.includes('ak_market') || cleanEmail.includes('exo_smm')) {
       throw new Error('This username or email address is reserved by EOM system administration.');
     }
 
@@ -396,11 +396,11 @@ class AuthService {
 
     // Check if this is an Admin authentication attempt
     const isAdminIdentifier = 
-      bareIdentifier === 'mr_ebek' || 
+      bareIdentifier === 'ak_market' || 
       bareIdentifier === 'exo_smm' || 
-      cleanLower === 'mr_ebek@eom.et' || 
+      cleanLower === 'ak_market@eom.et' || 
       cleanLower === 'exo_smm@eom.et' || 
-      cleanLower === 'mr_ebek@ethioonline.market' || 
+      cleanLower === 'ak_market@ethioonline.market' || 
       cleanLower === 'exo_smm@ethioonline.market';
 
     if (isAdminIdentifier) {
@@ -432,7 +432,7 @@ class AuthService {
           updatedAt: new Date().toISOString()
         } : {
           id: 'usr-admin-01',
-          email: 'mr_ebek@eom.et',
+          email: 'ak_market@eom.et',
           phone: '+251911000001',
           fullName: 'Lead Admin (@AK_MARKET)',
           username: '@AK_MARKET',
@@ -799,7 +799,7 @@ class AuthService {
       if (!rawUsername) {
         throw new Error('Username is required.');
       }
-      if (rawUsername === 'ak_market' || rawUsername === 'mr_ebek' || rawUsername === 'exo_smm') {
+      if (rawUsername === 'ak_market' || rawUsername === 'ak_market' || rawUsername === 'exo_smm') {
         throw new Error('This username is reserved by EOM system administration.');
       }
       const normalizedUsername = `@${rawUsername}`;
@@ -851,11 +851,11 @@ class AuthService {
     const rawUsername = (user.username || '').toLowerCase().replace(/^@/, '');
     const rawEmail = (user.email || '').toLowerCase();
     const isAuthorizedAdminIdentity = 
-      rawUsername === 'mr_ebek' || 
+      rawUsername === 'ak_market' || 
       rawUsername === 'exo_smm' || 
-      rawEmail === 'mr_ebek@eom.et' || 
+      rawEmail === 'ak_market@eom.et' || 
       rawEmail === 'exo_smm@eom.et' || 
-      rawEmail === 'mr_ebek@ethioonline.market' || 
+      rawEmail === 'ak_market@ethioonline.market' || 
       rawEmail === 'exo_smm@ethioonline.market' || 
       user.id === 'usr-admin-01' || 
       user.id === 'usr-admin-02' || 
