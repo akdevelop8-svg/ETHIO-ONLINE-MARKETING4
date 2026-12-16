@@ -62,15 +62,14 @@ export interface PasswordResetConfirmation {
   confirmPassword: string;
 }
 
-export type AuthModalView = 'signin' | 'signup' | 'forgot-password' | 'verify-email' | 'reset-password';
+export type AuthModalView = 'signin' | 'signup' | 'verify-email' | 'reset-password';
 
 export type PlatformType = 
   | 'youtube' 
   | 'instagram' 
   | 'tiktok' 
   | 'telegram' 
-  | 'facebook' 
-  | 'x';
+  | 'facebook' ;
 
 export type ListingStatus = 
   | 'DRAFT' 
