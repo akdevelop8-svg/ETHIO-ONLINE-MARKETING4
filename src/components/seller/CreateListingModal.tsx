@@ -5,6 +5,7 @@ import { Modal } from '../common/Modal';
 import { Button } from '../common/Button';
 import { Input } from '../common/Input';
 import { Alert } from '../common/Alert';
+import { PlatformIcon } from '../common/Badge';
 import { PlatformType, Listing } from '../../types';
 import { PLATFORMS_DATA, CATEGORIES, PLATFORM_FEE_PERCENTAGE } from '../../constants';
 import { useAuth } from '../../context/AuthContext';
@@ -93,7 +94,7 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({ isOpen, 
         followersCount: Number(followers),
         subscribersCount: Number(followers),
         averageViews: averageViews ? Number(averageViews) : undefined,
-        isMonetized,
+        isMonetized: platform === 'youtube' && isMonetized,
         description: description.trim(),
         analyticsScreenshotUrl: proofUrl,
         sellerTelegram: user.username || undefined,
@@ -136,9 +137,9 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({ isOpen, 
               <label className="mb-2 block text-xs font-semibold text-slate-300">Choose Platform</label>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {PLATFORMS_DATA.map((item) => (
-                  <button key={item.id} type="button" onClick={() => setPlatform(item.id)}
+                  <button key={item.id} type="button" onClick={() => { setPlatform(item.id); if (item.id !== 'youtube') setIsMonetized(false); }}
                     className={'flex items-center gap-2 rounded-xl border p-3 text-xs font-bold transition-colors ' + (platform === item.id ? 'border-rose-400 bg-rose-500/15 text-rose-200' : 'border-slate-800 bg-[#080D16] text-slate-400 hover:border-slate-600')}>
-                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-800 text-xs font-black">{item.name.slice(0, 1)}</span>
+                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-800"><PlatformIcon platform={item.id} className="h-4 w-4" /></span>
                     {item.name}
                   </button>
                 ))}
@@ -162,13 +163,15 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({ isOpen, 
                 <label className="mb-1 block text-xs font-semibold text-slate-300">Channel description</label>
                 <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Describe the channel topic, audience, and recent activity..." className="w-full rounded-xl border border-slate-800 bg-[#070B14] px-3 py-3 text-xs text-slate-100 placeholder:text-slate-600" />
               </div>
-              <div>
-                <span className="mb-2 block text-xs font-semibold text-slate-300">Monetization status</span>
-                <div className="grid grid-cols-2 gap-2">
-                  <button type="button" onClick={() => setIsMonetized(true)} className={'rounded-xl border p-3 text-xs font-bold ' + (isMonetized ? 'border-rose-400 bg-rose-500/15 text-rose-200' : 'border-slate-800 text-slate-400')}>Monetized</button>
-                  <button type="button" onClick={() => setIsMonetized(false)} className={'rounded-xl border p-3 text-xs font-bold ' + (!isMonetized ? 'border-rose-400 bg-rose-500/15 text-rose-200' : 'border-slate-800 text-slate-400')}>Not Monetized</button>
+              {platform === 'youtube' && (
+                <div>
+                  <span className="mb-2 block text-xs font-semibold text-slate-300">YouTube monetization status</span>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button type="button" onClick={() => setIsMonetized(true)} className={'rounded-xl border p-3 text-xs font-bold ' + (isMonetized ? 'border-rose-400 bg-rose-500/15 text-rose-200' : 'border-slate-800 text-slate-400')}>Monetized</button>
+                    <button type="button" onClick={() => setIsMonetized(false)} className={'rounded-xl border p-3 text-xs font-bold ' + (!isMonetized ? 'border-rose-400 bg-rose-500/15 text-rose-200' : 'border-slate-800 text-slate-400')}>Not Monetized</button>
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
             <div className="rounded-2xl border border-slate-800 bg-[#0B111D] p-4 space-y-3">
               <div className="flex items-center gap-2"><ImagePlus className="h-5 w-5 text-rose-300" /><div><h4 className="text-xs font-bold text-slate-100">Screenshot requirements *</h4><p className="text-[10px] text-slate-500">Upload a recent screenshot from the channel's own analytics page.</p></div></div>
