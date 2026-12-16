@@ -1,12 +1,7 @@
 import { apiClient } from "../api/client";
 import React, { useState, useEffect } from 'react';
 import { 
-  Plus, 
   Store, 
-  ShieldCheck, 
-  CreditCard, 
-  Lock, 
-  DollarSign, 
   CheckCircle2 
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -57,7 +52,7 @@ export const SellView: React.FC = () => {
         </div>
         <h3 className="text-base font-bold text-slate-100">Sign In to Sell Channels</h3>
         <p className="text-xs text-slate-400">
-          List your Telegram, TikTok, and YouTube channels with official Ethio Online Market escrow guarantee and 75% instant payout.
+          List your YouTube, Instagram, TikTok, Telegram, or Facebook account through the EOM review and escrow process.
         </p>
         <Button
           variant="primary"
@@ -72,58 +67,9 @@ export const SellView: React.FC = () => {
 
   return (
     <div className="space-y-6 pb-24 text-left max-w-xl mx-auto">
-      {/* Seller Financial Summary Bar */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-4 rounded-2xl bg-[#070B14] border border-slate-800/80 space-y-1">
-          <span className="text-[10px] text-slate-500 uppercase font-semibold block">Available Payout</span>
-          <span className="text-base sm:text-lg font-black text-indigo-400 font-mono">
-            {(analytics?.availableBalanceETB || 0).toLocaleString()} ETB
-          </span>
-          <span className="text-[10px] text-emerald-400 block">75% Net Disbursable</span>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-[#070B14] border border-slate-800/80 space-y-1">
-          <span className="text-[10px] text-slate-500 uppercase font-semibold block">Pending Payouts</span>
-          <span className="text-base sm:text-lg font-black text-purple-400 font-mono">
-            {(analytics?.lockedBalanceETB || 0).toLocaleString()} ETB
-          </span>
-          <span className="text-[10px] text-amber-500/60 block">In Escrow Hold</span>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-[#070B14] border border-slate-800/80 space-y-1">
-          <span className="text-[10px] text-slate-500 uppercase font-semibold block">Total Revenue</span>
-          <span className="text-base sm:text-lg font-black text-slate-100 font-mono">
-            {(analytics?.totalSalesETB || 0).toLocaleString()} ETB
-          </span>
-          <span className="text-[10px] text-slate-400 block">{analytics?.completedOrdersCount || 0} channels sold</span>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-[#070B14] border border-slate-800/80 space-y-1">
-          <span className="text-[10px] text-slate-500 uppercase font-semibold block">Channel Inventory</span>
-          <span className="text-base sm:text-lg font-black text-sky-400 font-mono">
-            {listings.length}
-          </span>
-          <span className="text-[10px] text-slate-400 block">
-            {listings.filter((l) => l.moderationStatus === 'APPROVED' && l.status === 'ACTIVE').length} active live
-          </span>
-        </div>
-      </div>
-
-      {/* Payout Action Callout */}
       {analytics?.availableBalanceETB > 0 && (
-        <div className="p-4 rounded-2xl bg-emerald-950/30 border border-emerald-800/60 flex items-center justify-between gap-3">
-          <div>
-            <span className="text-xs font-bold text-emerald-300 block">
-              {(analytics.availableBalanceETB).toLocaleString()} ETB Ready for Payout
-            </span>
-            <span className="text-[11px] text-emerald-400/80">Withdraw to CBE or Telebirr account</span>
-          </div>
-          <Button
-            variant="success"
-            size="sm"
-            onClick={() => setIsPayoutModalOpen(true)}
-            leftIcon={<CreditCard className="w-3.5 h-3.5" />}
-          >
+        <div className="flex justify-end">
+          <Button variant="success" size="sm" onClick={() => setIsPayoutModalOpen(true)}>
             Request Payout
           </Button>
         </div>
@@ -155,12 +101,7 @@ export const SellView: React.FC = () => {
                   <h4 className="text-xs font-bold text-slate-200">{soldListing.title}</h4>
                   <p className="text-[10px] text-slate-500 mt-0.5">{soldListing.platform} • {soldListing.handle}</p>
                 </div>
-                <div className="text-right">
-                  <span className="text-xs font-bold text-emerald-400 font-mono">
-                    +{Number(soldListing.priceETB * 0.75).toLocaleString()} ETB
-                  </span>
-                  <span className="text-[10px] text-slate-500 block mt-0.5">Net Payout</span>
-                </div>
+                <span className="text-[10px] text-slate-500">Sold</span>
               </div>
             ))
           )}
