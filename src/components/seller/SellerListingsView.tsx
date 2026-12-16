@@ -10,6 +10,7 @@ import {
   Trash2 
 } from 'lucide-react';
 import { Listing, User } from '../../types';
+import { EditListingModal } from './EditListingModal';
 import { Button } from '../common/Button';
 import { PlatformBadge } from '../common/Badge';
 import { EmptyState } from '../common/StateViews';
@@ -30,6 +31,7 @@ export const SellerListingsView: React.FC<SellerListingsViewProps> = ({
 }) => {
   const { showToast } = useToast();
   const [filter, setFilter] = useState<'ALL' | 'ACTIVE' | 'PENDING' | 'SOLD'>('ALL');
+  const [editingListing, setEditingListing] = useState<Listing | null>(null);
 
   const filtered = listings.filter((l) => {
     if (filter === 'ACTIVE') return l.status === 'ACTIVE' && l.moderationStatus === 'APPROVED';
@@ -160,6 +162,11 @@ export const SellerListingsView: React.FC<SellerListingsViewProps> = ({
                 </div>
 
                 <div className="flex items-center gap-2">
+                  {listing.status !== 'SOLD' && listing.status !== 'SOLD_OUT' && !(listing.status === 'ACTIVE' && listing.moderationStatus === 'APPROVED') && (
+                    <Button size="sm" variant="secondary" onClick={() => setEditingListing(listing)} leftIcon={<Edit3 className="w-3.5 h-3.5" />}>
+                      Edit
+                    </Button>
+                  )}
                   {listing.channelUrl && (
                     <a
                       href={listing.channelUrl}
@@ -176,6 +183,17 @@ export const SellerListingsView: React.FC<SellerListingsViewProps> = ({
             </div>
           ))}
         </div>
+      )}
+      {editingListing && (
+        <EditListingModal
+          listing={editingListing}
+          isOpen={Boolean(editingListing)}
+          onClose={() => setEditingListing(null)}
+          onListingUpdated={() => {
+            setEditingListing(null);
+            onListingUpdated();
+          }}
+        />
       )}
     </div>
   );
