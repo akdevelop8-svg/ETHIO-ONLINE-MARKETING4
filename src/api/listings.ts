@@ -1,13 +1,11 @@
 import { Router, Response } from 'express';
 import { listingService } from '../services/marketplace/listingService.js';
-import { User } from '../types/index.js';
 import { requireAuth, AuthRequest } from '../middleware/authMiddleware.js';
 
 export const listingsRouter = Router();
 
-listingsRouter.get('/', requireAuth, (req: AuthRequest, res: Response) => {
+listingsRouter.get('/', (_req, res: Response) => {
   try {
-    const user = req.user as User;
     const all = listingService.getPublicApprovedListings();
     res.json(all);
   } catch (err: any) {
