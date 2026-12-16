@@ -49,16 +49,14 @@ authRouter.post('/login', authRateLimiter, async (req, res) => {
     const isAdminIdent =
       bareIdent === 'ak_market' ||
       cleanIdent === 'ak_market@eom.et' ||
-      bareIdent === 'ak_market' ||
       bareIdent === 'exo_smm' ||
-      cleanIdent === 'ak_market@eom.et' ||
       cleanIdent === 'exo_smm@eom.et' ||
       cleanIdent === 'ak_market@ethioonline.market' ||
       cleanIdent === 'exo_smm@ethioonline.market' ||
       isConfiguredAdminEmail;
 
     if (isAdminIdent) {
-      const configuredAdminPassword = process.env.ADMIN_PASSWORD || (process.env.NODE_ENV === 'production' ? '' : 'mrEXO@2026');
+      const configuredAdminPassword = process.env.ADMIN_PASSWORD || '';
       if (!configuredAdminPassword || password !== configuredAdminPassword) {
         return res.status(401).json({ error: 'Invalid email/username or password.' });
       }
