@@ -202,9 +202,7 @@ export const SUPPORTED_BANKS = [
 export const AUTHORIZED_ADMIN_USERNAMES = [
   '@AK_MARKET',
   'ak_market',
-  '@mr_ebek',
   '@EXO_SMM',
-  'mr_ebek',
   'EXO_SMM'
 ] as const;
 
@@ -418,43 +416,6 @@ export const INITIAL_PENDING_LISTINGS: Listing[] = [
     updatedAt: '2026-08-30T20:10:00Z'
   },
   {
-    id: 'demo-seed-mod-003',
-    sellerId: 'usr-seller-06',
-    sellerName: 'Mulugeta Crypto',
-    sellerEmail: 'mulu.crypto@outlook.com',
-    sellerPhone: '+251966789012',
-    sellerTelegram: '@mulu_crypto',
-    platform: 'x',
-    title: 'Ethio Web3 & Airdrops (18K Followers)',
-    handle: '@ethioweb3_hub',
-    channelUrl: 'https://x.com/ethioweb3_hub',
-    category: 'Crypto & NFT',
-    description: 'X account with active Ethiopian web3 and freelance developer followers. Good engagement on telegram airdrop threads.',
-    followersCount: 18900,
-    isMonetized: false,
-    priceETB: 16000,
-    priceRating: 'HIGH_PRICE',
-    isNew: false,
-    status: 'CHANGES_REQUESTED',
-    moderationStatus: 'CHANGES_REQUESTED',
-    isSeedData: true,
-    isDemo: true,
-    adminNotes: 'Please provide full screen screenshot showing profile edit settings and primary phone link.',
-    rejectionReason: 'Analytics screenshot cuts off handle verification header.',
-    moderationHistory: [
-      {
-        id: 'mod-hist-03',
-        adminId: 'admin_2',
-        adminUsername: '@EXO_SMM',
-        action: 'CHANGES_REQUESTED',
-        reason: 'Analytics screenshot cuts off handle verification header. Please re-upload uncropped proof.',
-        timestamp: '2026-08-29T14:20:00Z'
-      }
-    ],
-    createdAt: '2026-08-29T11:00:00Z',
-    updatedAt: '2026-08-29T14:20:00Z'
-  },
-  {
     id: 'demo-seed-mod-004',
     sellerId: 'usr-seller-07',
     sellerName: 'Fast Promo 251',
@@ -495,25 +456,6 @@ export const INITIAL_PENDING_LISTINGS: Listing[] = [
 export const SAMPLE_INITIAL_LISTINGS: Listing[] = [
   ...INITIAL_PUBLIC_LISTINGS,
   ...INITIAL_PENDING_LISTINGS
-];
-
-export const DEMO_ACCOUNTS = [
-  {
-    id: 'customer_abebe',
-    role: 'Customer Account',
-    label: 'Abebe Media (@abebe_media)',
-    email: 'abebe.media@gmail.com',
-    password: 'Password123!',
-    telegram: '@abebe_media'
-  },
-  {
-    id: 'customer_yared',
-    role: 'Customer Account',
-    label: 'Yared Getachew (@yared_g)',
-    email: 'yared.getachew@gmail.com',
-    password: 'Password123!',
-    telegram: '@yared_g'
-  }
 ];
 
 export const ESCROW_ADMINS = [
