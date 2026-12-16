@@ -23,50 +23,28 @@ export interface EscrowAccountDetail {
 
 export const OFFICIAL_ESCROW_ACCOUNTS: Record<PaymentMethodType, EscrowAccountDetail> = {
   TELEBIRR: {
-    id: 'TELEBIRR',
-    name: 'Telebirr SuperApp',
-    provider: 'Ethio Telecom Telebirr',
-    accountNumber: '0975199311',
-    accountName: 'Bereket',
-    logoText: 'TELEBIRR',
-    instructions: [
-      'Open your Telebirr App on your mobile phone',
-      'Select "Send Money" or "Pay via Telebirr"',
-      'Enter EOM Escrow Phone: 0975199311 (Receiver: Bereket)',
-      'Transfer the exact escrow deposit amount',
-      'Copy the Telebirr Transaction ID (e.g., TB2026889921) and paste below'
-    ],
-    referenceExample: 'TB8934201948'
+    id: 'TELEBIRR', name: 'Telebirr', provider: 'Ethio Telecom Telebirr',
+    accountNumber: '0982347412', accountName: 'Ethio Online Market (EOM)', logoText: 'TELEBIRR',
+    instructions: ['Open Telebirr and choose Send Money', 'Send the exact order amount to EOM: 0982347412', 'Keep the transaction reference and submit it with your receipt'],
+    referenceExample: 'TB2608319984'
   },
   COMMERCIAL_BANK_OF_ETHIOPIA: {
-    id: 'COMMERCIAL_BANK_OF_ETHIOPIA',
-    name: 'Commercial Bank of Ethiopia (CBE)',
-    provider: 'Commercial Bank of Ethiopia Account',
-    accountNumber: '1000545036747',
-    accountName: 'Bereket',
-    logoText: 'CBE',
-    instructions: [
-      'Transfer via CBE Mobile Banking (CBE Mobile App / *889#) or Branch Deposit',
-      'Account Number: 1000545036747 (Receiver: Bereket)',
-      'Put Order Number in the reason/remark field',
-      'Enter the FT Reference code (e.g. FT260812345678) below'
-    ],
-    referenceExample: 'FT260812345678'
+    id: 'COMMERCIAL_BANK_OF_ETHIOPIA', name: 'Commercial Bank of Ethiopia (CBE)', provider: 'CBE',
+    accountNumber: '', accountName: 'Not configured yet', logoText: 'CBE',
+    instructions: ['CBE deposits are temporarily unavailable because the EOM receiving account has not been configured.', 'An administrator can add the official account details in Admin → Site Controls.'],
+    referenceExample: 'FT2608319984'
+  },
+  MPESA: {
+    id: 'MPESA', name: 'M-Pesa', provider: 'M-Pesa Ethiopia',
+    accountNumber: '0718818822', accountName: 'Ethio Online Market (EOM)', logoText: 'M-PESA',
+    instructions: ['Open M-Pesa and choose Send Money', 'Send the exact order amount to EOM: 0718818822', 'Keep the transaction reference and submit it with your receipt'],
+    referenceExample: 'MP2608319984'
   },
   BANK_OF_ABYSSINIA: {
-    id: 'BANK_OF_ABYSSINIA',
-    name: 'Bank of Abyssinia',
-    provider: 'Bank of Abyssinia Account',
-    accountNumber: '189429266',
-    accountName: 'Bereket Nigusse',
-    logoText: 'BOA',
-    instructions: [
-      'Transfer via BoA Mobile Banking App or Branch Deposit',
-      'Account Number: 189429266 (Receiver: Bereket Nigusse)',
-      'Include the Order Number in the transfer remarks/reference',
-      'Enter your BoA Transaction Reference Code below'
-    ],
-    referenceExample: 'BOA-TX-7749102'
+    id: 'BANK_OF_ABYSSINIA', name: 'Bank of Abyssinia (legacy)', provider: 'Legacy transactions only',
+    accountNumber: '', accountName: 'Unavailable', logoText: 'BOA',
+    instructions: ['This legacy payment method is no longer available for new orders.'],
+    referenceExample: 'LEGACY-REF'
   }
 };
 
@@ -476,27 +454,9 @@ export const ESCROW_ADMINS = [
 export const PLATFORMS_DATA = PLATFORMS;
 
 export const PAYMENT_METHODS_DATA = [
-  {
-    id: 'TELEBIRR',
-    name: 'Telebirr',
-    description: 'Ethio Telecom Instant Mobile Deposit',
-    accountNumber: '0975199311',
-    accountName: 'Bereket'
-  },
-  {
-    id: 'COMMERCIAL_BANK_OF_ETHIOPIA',
-    name: 'Commercial Bank of Ethiopia (CBE)',
-    description: 'CBE Mobile Banking & Branch Deposit',
-    accountNumber: '1000545036747',
-    accountName: 'Bereket'
-  },
-  {
-    id: 'BANK_OF_ABYSSINIA',
-    name: 'Bank of Abyssinia',
-    description: 'BoA Mobile Banking & Branch Deposit',
-    accountNumber: '189429266',
-    accountName: 'Bereket Nigusse'
-  }
+  { id: 'TELEBIRR', name: 'Telebirr', description: 'Ethio Telecom mobile money', accountNumber: '0982347412', accountName: 'Ethio Online Market (EOM)', enabled: true },
+  { id: 'COMMERCIAL_BANK_OF_ETHIOPIA', name: 'Commercial Bank of Ethiopia (CBE)', description: 'CBE mobile banking / bank transfer', accountNumber: '', accountName: '', enabled: false },
+  { id: 'MPESA', name: 'M-Pesa', description: 'M-Pesa Ethiopia mobile money', accountNumber: '0718818822', accountName: 'Ethio Online Market (EOM)', enabled: true }
 ];
 
 export const CATEGORIES_DATA = CATEGORIES.filter((c) => c !== 'All');
