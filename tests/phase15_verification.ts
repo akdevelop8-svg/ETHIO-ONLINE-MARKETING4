@@ -25,6 +25,7 @@ function assert(condition: boolean, message: string) {
 }
 
 async function runPhase15FinalQASuite() {
+  process.env.ADMIN_PASSWORD = 'EomTestAdmin!2026';
   console.log('================================================================================');
   console.log('       ETHIO ONLINE MARKET (EOM) - PHASE 15 PRODUCTION RELEASE AUDIT & QA       ');
   console.log('================================================================================');
@@ -65,11 +66,11 @@ async function runPhase15FinalQASuite() {
     updatedAt: new Date().toISOString()
   };
 
-  const adminEbek: User = {
-    id: 'admin-ebek-id',
-    username: 'mr_ebek',
-    email: 'mr_ebek@ethioonline.market',
-    fullName: 'Principal Escrow Officer @mr_ebek',
+  const adminAk: User = {
+    id: 'admin-ak-id',
+    username: 'ak_market',
+    email: 'ak_market@ethioonline.market',
+    fullName: 'Principal Escrow Officer @ak_market',
     role: 'ADMIN',
     authRole: 'admin',
     isActive: true,
@@ -148,7 +149,7 @@ async function runPhase15FinalQASuite() {
   assert(unauthModError, 'Non-admin cannot moderate listings');
 
   // 1.4 Admin approves listing
-  const approvedListing = listingService.moderateListing(adminEbek, draftListing.id, 'APPROVE', {
+  const approvedListing = listingService.moderateListing(adminAk, draftListing.id, 'APPROVE', {
     adminNotes: 'Verified channel ownership, active engagement metrics, and clean transfer history.'
   });
   assert(approvedListing.moderationStatus === 'APPROVED', 'Listing status must become APPROVED');
@@ -210,15 +211,15 @@ async function runPhase15FinalQASuite() {
   }
   assert(unauthVerify, 'Non-admin cannot verify payment');
 
-  // Authorized Admin (@mr_ebek) verifies payment against official merchant logs
-  const verifiedTx = transactionService.verifyPaymentAsAdmin(adminEbek, tx.id, {
+  // Authorized Admin (@ak_market) verifies payment against official merchant logs
+  const verifiedTx = transactionService.verifyPaymentAsAdmin(adminAk, tx.id, {
     adminNotes: 'Confirmed 20,000 ETB received in official Telebirr merchant account.'
   });
   assert(verifiedTx.status === 'PAYMENT_VERIFIED', 'Status must transition to PAYMENT_VERIFIED');
   assert(verifiedTx.verificationStatus === 'VERIFIED', 'Verification status must be VERIFIED');
   assert(verifiedTx.escrowStatus === 'HELD', 'Escrow funds securely locked as HELD');
-  assert(verifiedTx.verifiedByAdmin?.includes('mr_ebek') || verifiedTx.verifiedByAdmin?.includes('Principal Escrow Officer'), 'Admin audit stamped');
-  console.log('  ✔ Escrow payment verified and locked by Admin @mr_ebek.');
+  assert(verifiedTx.verifiedByAdmin?.includes('ak_market') || verifiedTx.verifiedByAdmin?.includes('Principal Escrow Officer'), 'Admin audit stamped');
+  console.log('  ✔ Escrow payment verified and locked by Admin @ak_market.');
 
   // ---------------------------------------------------------------------------
   // 5. CHANNEL HANDOVER & ORDER COMPLETION / SELLER PAYOUT
@@ -226,7 +227,7 @@ async function runPhase15FinalQASuite() {
   console.log('\n[E2E 5] Secure Channel Ownership Handover & Seller Payout Execution...');
   
   // Update transfer step to CREDENTIAL_HANDOVER
-  const handoverOrder = orderService.updateTransferStep(adminEbek, order.id, 'CREDENTIAL_HANDOVER', 'Credentials shared in secure admin chat.');
+  const handoverOrder = orderService.updateTransferStep(adminAk, order.id, 'CREDENTIAL_HANDOVER', 'Credentials shared in secure admin chat.');
   assert(handoverOrder.transferDetails?.step === 'CREDENTIAL_HANDOVER', 'Transfer step moved to CREDENTIAL_HANDOVER');
 
   // Buyer confirms successful ownership transfer and completes order
@@ -257,7 +258,7 @@ async function runPhase15FinalQASuite() {
     priceETB: 10000,
     isMonetized: false
   });
-  listingService.moderateListing(adminEbek, listingDispute.id, 'APPROVE', { adminNotes: 'Verified.' });
+  listingService.moderateListing(adminAk, listingDispute.id, 'APPROVE', { adminNotes: 'Verified.' });
 
   const orderDispute = orderService.createOrder(buyer, listingDispute.id, 'COMMERCIAL_BANK_OF_ETHIOPIA');
   const txDispute = transactionService.getTransactionByOrderId(orderDispute.id)!;
@@ -280,7 +281,7 @@ async function runPhase15FinalQASuite() {
   // Release MUST be blocked when escrow is disputed
   let blockedReleaseErr = false;
   try {
-    transactionService.completeTransactionAndReleaseEscrow(adminEbek, txDispute.id);
+    transactionService.completeTransactionAndReleaseEscrow(adminAk, txDispute.id);
   } catch (err: any) {
     blockedReleaseErr = true;
     assert(err.message.includes('dispute') || err.message.includes('DISPUTED'), 'Error must specify dispute block');
@@ -289,7 +290,7 @@ async function runPhase15FinalQASuite() {
   console.log('  ✔ Escrow release safely blocked during active dispute.');
 
   // Admin resolves dispute with Full Buyer Refund
-  const resolvedDispute = disputeService.arbitrateDisputeAsAdmin(adminEbek, dispute.id, {
+  const resolvedDispute = disputeService.arbitrateDisputeAsAdmin(adminAk, dispute.id, {
     outcome: 'FULL_REFUND_BUYER',
     resolutionNotes: 'Seller failed to initiate TikTok ownership transfer. Full 10,000 ETB refunded to buyer.'
   });
@@ -342,7 +343,7 @@ async function runPhase15FinalQASuite() {
   // ---------------------------------------------------------------------------
   console.log('\n[E2E 8] Security Audit Trail & Notification Logging...');
   
-  const recentAudits = auditService.getLogsForAdmin(adminEbek);
+  const recentAudits = auditService.getLogsForAdmin(adminAk);
   assert(recentAudits.length > 5, 'Comprehensive audit entries generated across all actions');
   
   const buyerNotifs = notificationService.getNotificationsForUser(buyer);
@@ -414,7 +415,7 @@ async function runPhase15FinalQASuite() {
       fullName: 'Fake Admin',
       email: 'impersonator@ethioonline.market',
       phone: '+251922112233',
-      username: '@mr_ebek',
+      username: '@ak_market',
       password: 'SomePassword123!',
       confirmPassword: 'SomePassword123!',
       agreedToTerms: true
@@ -422,12 +423,12 @@ async function runPhase15FinalQASuite() {
   } catch {
     reservedRegError = true;
   }
-  assert(reservedRegError, 'Registering reserved @mr_ebek handle must be rejected');
+  assert(reservedRegError, 'Registering reserved @ak_market handle must be rejected');
 
-  // 11.3 Admin 1 (@mr_ebek) login with mrEXO@2026
+  // 11.3 Admin 1 (@ak_market) login with mrEXO@2026
   const admin1Login = await authService.login({
-    identifier: '@mr_ebek',
-    password: 'mrEXO@2026'
+    identifier: '@ak_market',
+    password: process.env.ADMIN_PASSWORD
   });
   assert(admin1Login.user.role === 'ADMIN', 'Admin 1 user role is ADMIN');
   assert(admin1Login.user.authRole === 'admin', 'Admin 1 authRole is admin');
@@ -436,7 +437,7 @@ async function runPhase15FinalQASuite() {
   // 11.4 Admin 2 (@EXO_SMM) login with mrEXO@2026
   const admin2Login = await authService.login({
     identifier: 'EXO_SMM',
-    password: 'mrEXO@2026'
+    password: process.env.ADMIN_PASSWORD
   });
   assert(admin2Login.user.role === 'ADMIN', 'Admin 2 user role is ADMIN');
   assert(admin2Login.user.authRole === 'admin', 'Admin 2 authRole is admin');
@@ -446,7 +447,7 @@ async function runPhase15FinalQASuite() {
   let wrongPassError = false;
   try {
     await authService.login({
-      identifier: '@mr_ebek',
+      identifier: '@ak_market',
       password: 'WrongPassword2026!'
     });
   } catch {
@@ -471,7 +472,7 @@ async function runPhase15FinalQASuite() {
   };
   const fakeAdminCheck = authService.checkAdminAccess(fakeAdminUser);
   assert(!fakeAdminCheck.granted, 'User with spoofed admin role but unauthorized identity is strictly denied');
-  console.log('  ✔ Customer unified registration & strict @mr_ebek / @EXO_SMM admin gatekeeper verified.');
+  console.log('  ✔ Customer unified registration & strict @ak_market / @EXO_SMM admin gatekeeper verified.');
 
   // ===========================================================================
   // 12. ADMIN ACTION LOGGER SERVICE & CREDENTIAL SANITIZATION
@@ -481,13 +482,13 @@ async function runPhase15FinalQASuite() {
 
   // 12.1 Log listing approval
   const approvalLog = adminActionLogger.logListingApproval(
-    adminEbek,
+    adminAk,
     'lst-test-approval-15',
     'Addis Tech Telegram Channel',
     { notes: 'Verified analytics and member count.' }
   );
   assert(approvalLog.actionType === 'LISTING_APPROVAL', 'Listing approval logged with correct action type');
-  assert(approvalLog.adminIdentifier === '@mr_ebek', 'Listing approval records canonical @mr_ebek identifier');
+  assert(approvalLog.adminIdentifier === '@ak_market', 'Listing approval records canonical @ak_market identifier');
   assert(approvalLog.status === 'SUCCESS', 'Listing approval status is SUCCESS');
 
   // 12.2 Log payment verification
@@ -507,8 +508,8 @@ async function runPhase15FinalQASuite() {
   assert(paymentLog.metadata?.bankBranch === 'Bole Medhanialem', 'Non-sensitive metadata is preserved');
 
   // 12.3 Query admin actions with filters
-  const ebekActions = adminActionLogger.getActions({ adminIdentifier: '@mr_ebek' });
-  assert(ebekActions.some((a) => a.id === approvalLog.id), 'Can query actions by admin identifier @mr_ebek');
+  const ebekActions = adminActionLogger.getActions({ adminIdentifier: '@ak_market' });
+  assert(ebekActions.some((a) => a.id === approvalLog.id), 'Can query actions by admin identifier @ak_market');
 
   const paymentActions = adminActionLogger.getActions({ actionType: 'PAYMENT_VERIFICATION' });
   assert(paymentActions.some((a) => a.id === paymentLog.id), 'Can query actions by actionType PAYMENT_VERIFICATION');
