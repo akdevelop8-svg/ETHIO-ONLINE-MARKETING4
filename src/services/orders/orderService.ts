@@ -4,7 +4,7 @@
  */
 
 import { Order, OrderStatus, EscrowStatus, PaymentMethodType, User, Listing, DisputeTicket } from '../../types/index.js';
-import { PLATFORM_FEE_PERCENTAGE } from '../../constants/index.js';
+import { PLATFORM_FEE_PERCENTAGE, PLATFORMS_DATA } from '../../constants/index.js';
 import { authService } from '../auth/authService.js';
 import { auditService } from '../audit/auditService.js';
 import { notificationService } from '../notifications/notificationService.js';
@@ -288,6 +288,10 @@ class OrderService {
     const listing = listingService.getRawListingById(listingId);
     if (!listing) {
       throw new Error('Channel listing not found or has been removed.');
+    }
+
+    if (!PLATFORMS_DATA.some((platform) => platform.id === listing.platform)) {
+      throw new Error('This channel platform is no longer supported for purchases.');
     }
 
     if (listing.status === 'SOLD') {
