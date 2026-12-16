@@ -90,6 +90,15 @@ transactionsRouter.post('/:id/submit', requireAuth, transactionRateLimiter, (req
     
     const { reference, senderName, proofNotes, proofUrl, paymentMethod } = req.body;
 
+    if (paymentMethod) {
+      const savedMethods = defaultStorageAdapter.getAll<any>('payment_methods').find((item) => item.id === 'methods');
+      const methods = savedMethods?.methods || PAYMENT_METHODS_DATA;
+      const selectedMethod = methods.find((method: any) => method.id === paymentMethod);
+      if (!selectedMethod || !selectedMethod.enabled || !selectedMethod.accountNumber) {
+        return res.status(400).json({ error: 'This EOM payment method is currently unavailable. Select an enabled option.' });
+      }
+    }
+
     // Validate receipt upload security
     const receiptCheck = validateReceiptUpload(proofUrl, proofNotes);
     if (!receiptCheck.isValid) {
