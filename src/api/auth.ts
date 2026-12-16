@@ -81,7 +81,7 @@ authRouter.post('/login', authRateLimiter, async (req, res) => {
         id: 'usr-admin-01',
         email: configuredAdminEmail || 'ak_market@eom.et',
         phone: '+251911000001',
-        fullName: 'Lead Admin (@AK_MARKET)',
+        fullName: 'Leader Admin (@AK_MARKET)',
         username: '@AK_MARKET',
         role: 'ADMIN',
         authRole: 'admin',
