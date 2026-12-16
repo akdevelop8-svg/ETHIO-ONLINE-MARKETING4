@@ -46,6 +46,8 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
   const [transaction, setTransaction] = useState<Transaction | null>(null);
   const [isConfirmingCompletion, setIsConfirmingCompletion] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
+  const [isSellerActionPending, setIsSellerActionPending] = useState(false);
+  const [sellerRejectionReason, setSellerRejectionReason] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -97,6 +99,39 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
       setError(err.message || 'Failed to cancel order.');
     } finally {
       setIsCancelling(false);
+    }
+  };
+
+  const handleSellerAccept = async () => {
+    if (!user || !isSeller) return;
+    setError(null);
+    setIsSellerActionPending(true);
+    try {
+      const updated = await apiClient.post<Order>(`/orders/${order.id}/accept`, {});
+      showToast('Order accepted. The handover stage is now open.', 'success');
+      onOrderUpdated(updated);
+    } catch (err: any) {
+      setError(err.message || 'Could not accept this order.');
+    } finally {
+      setIsSellerActionPending(false);
+    }
+  };
+
+  const handleSellerReject = async () => {
+    if (!user || !isSeller) return;
+    setError(null);
+    setIsSellerActionPending(true);
+    try {
+      const updated = await apiClient.post<Order>(`/orders/${order.id}/reject`, {
+        reason: sellerRejectionReason.trim() || 'Seller declined this order.'
+      });
+      showToast('Order declined. The buyer and EOM administrators have been notified.', 'info');
+      onOrderUpdated(updated);
+      onClose();
+    } catch (err: any) {
+      setError(err.message || 'Could not decline this order.');
+    } finally {
+      setIsSellerActionPending(false);
     }
   };
 
@@ -220,6 +255,51 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
             </div>
           )}
 
+          {/* Seller Actions */}
+          {isSeller && order.status === 'PROCESSING' && (
+            <div className="space-y-3 rounded-xl border border-indigo-500/25 bg-indigo-500/5 p-3">
+              <div>
+                <span className="block text-xs font-bold text-indigo-200">Seller Order Actions</span>
+                <p className="mt-1 text-[11px] text-slate-300">
+                  {transaction?.status === 'PAYMENT_VERIFIED'
+                    ? 'EOM has verified the buyer deposit and locked it in escrow. You may accept and begin the official ownership handover.'
+                    : 'You can review this order now. Accepting and beginning handover becomes available only after EOM verifies the buyer payment.'}
+                </p>
+              </div>
+              <Button
+                variant="success"
+                fullWidth
+                size="md"
+                disabled={transaction?.status !== 'PAYMENT_VERIFIED'}
+                isLoading={isSellerActionPending}
+                onClick={handleSellerAccept}
+                leftIcon={<CheckCircle2 className="w-4 h-4" />}
+              >
+                Accept Order & Start Handover
+              </Button>
+              {transaction?.verificationStatus !== 'VERIFIED' && (
+                <>
+                  <textarea
+                    rows={2}
+                    value={sellerRejectionReason}
+                    onChange={(event) => setSellerRejectionReason(event.target.value)}
+                    placeholder="Reason for declining (optional)"
+                    className="w-full rounded-xl border border-slate-700 bg-[#070B14] px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500"
+                  />
+                  <Button
+                    variant="danger"
+                    fullWidth
+                    size="sm"
+                    disabled={isSellerActionPending}
+                    onClick={handleSellerReject}
+                  >
+                    Decline Order
+                  </Button>
+                </>
+              )}
+            </div>
+          )}
+
           {/* Buyer Actions */}
           {isBuyer && order.status === 'PROCESSING' && (
             <div className="space-y-2">
@@ -233,16 +313,24 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
                 Deposit / Submit Payment Reference
               </Button>
 
-              <Button
-                variant="success"
-                fullWidth
-                size="md"
-                isLoading={isConfirmingCompletion}
-                onClick={handleConfirmCompletion}
-                leftIcon={<CheckCircle2 className="w-4 h-4" />}
-              >
-                I Received Channel Ownership (Release Escrow)
-              </Button>
+              {transaction?.status === 'PAYMENT_VERIFIED' && order.transferDetails?.step === 'CREDENTIAL_HANDOVER' ? (
+                <Button
+                  variant="success"
+                  fullWidth
+                  size="md"
+                  isLoading={isConfirmingCompletion}
+                  onClick={handleConfirmCompletion}
+                  leftIcon={<CheckCircle2 className="w-4 h-4" />}
+                >
+                  I Received Channel Ownership (Release Escrow)
+                </Button>
+              ) : (
+                <div className="rounded-xl border border-slate-800 bg-[#141B26] p-3 text-[11px] text-slate-400">
+                  {transaction?.status === 'PAYMENT_VERIFIED'
+                    ? 'Your deposit is secured. The seller must accept the order and begin the handover before you can confirm receipt.'
+                    : 'Your order can be completed only after EOM verifies your deposit and the seller begins the handover.'}
+                </div>
+              )}
 
               <div className="flex items-center gap-2">
                 <Button
@@ -254,15 +342,17 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
                 >
                   Raise Dispute
                 </Button>
-                <Button
-                  variant="danger"
-                  size="sm"
-                  fullWidth
-                  isLoading={isCancelling}
-                  onClick={handleCancelOrder}
-                >
-                  Cancel Order
-                </Button>
+                {transaction?.verificationStatus !== 'VERIFIED' && (
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    fullWidth
+                    isLoading={isCancelling}
+                    onClick={handleCancelOrder}
+                  >
+                    Cancel Order
+                  </Button>
+                )}
               </div>
             </div>
           )}
