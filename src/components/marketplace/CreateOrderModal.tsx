@@ -40,6 +40,26 @@ export const CreateOrderModal: React.FC<CreateOrderModalProps> = ({
   const [notes, setNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    apiClient.get<typeof PAYMENT_METHODS_DATA>('/transactions/payment-methods')
+      .then((methods) => {
+        if (!active || !Array.isArray(methods)) return;
+        setPaymentMethods(methods);
+        const enabled = methods.filter((method) => method.enabled && method.accountNumber);
+        setPaymentMethod((current) => enabled.some((method) => method.id === current)
+          ? current
+          : (enabled[0]?.id as PaymentMethodType) || 'TELEBIRR');
+      })
+      .catch(() => {
+        if (active) setPaymentMethods(PAYMENT_METHODS_DATA);
+      });
+    return () => { active = false; };
+  }, [isOpen]);
+
+
+  const [paymentMethods, setPaymentMethods] = useState(PAYMENT_METHODS_DATA);
 
   if (!listing) return null;
 
@@ -83,7 +103,7 @@ export const CreateOrderModal: React.FC<CreateOrderModalProps> = ({
           <ShieldCheck className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
           <div>
             <span className="font-bold text-amber-300 block mb-0.5">Secure Purchase Flow</span>
-            Create the order first, then transfer the exact amount using Telebirr, CBE, or Bank of Abyssinia. Admin verification locks the payment in escrow.
+            Create the order first, then transfer the exact amount using an enabled EOM payment method: Telebirr, CBE, or M-Pesa. Admin verification locks the payment in escrow.
           </div>
         </div>
 
@@ -113,23 +133,26 @@ export const CreateOrderModal: React.FC<CreateOrderModalProps> = ({
             Select Escrow Payment Channel
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {PAYMENT_METHODS_DATA.map((method) => {
+            {paymentMethods.map((method) => {
               const isSelected = paymentMethod === method.id;
               return (
                 <button
                   key={method.id}
                   type="button"
+                  disabled={!method.enabled || !method.accountNumber}
                   onClick={() => setPaymentMethod(method.id as PaymentMethodType)}
-                  className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-3 ${
-                    isSelected
-                      ? 'bg-amber-500/15 border-amber-400 text-amber-300 shadow-sm ring-1 ring-amber-400'
-                      : 'bg-[#141B26] border-slate-800 text-slate-300 hover:border-slate-700 hover:bg-[#182232]'
+                  className={`p-3 rounded-xl border text-left transition-all flex items-center gap-3 ${
+                    !method.enabled || !method.accountNumber
+                      ? 'bg-[#101722] border-slate-800/60 text-slate-600 opacity-60 cursor-not-allowed'
+                      : isSelected
+                        ? 'bg-amber-500/15 border-amber-400 text-amber-300 shadow-sm ring-1 ring-amber-400 cursor-pointer'
+                        : 'bg-[#141B26] border-slate-800 text-slate-300 hover:border-slate-700 hover:bg-[#182232] cursor-pointer'
                   }`}
                 >
                   <PaymentMethodIcon method={method.id} className="w-8 h-8 shrink-0 rounded-lg shadow-sm" />
                   <div className="min-w-0 flex-1">
                     <span className="text-xs font-bold block truncate text-slate-100">{method.name}</span>
-                    <span className="text-[10px] text-slate-400 block truncate mt-0.5">{method.description}</span>
+                    <span className="text-[10px] text-slate-400 block truncate mt-0.5">{method.enabled && method.accountNumber ? method.description : "Temporarily unavailable — awaiting admin setup"}</span>
                   </div>
                 </button>
               );
