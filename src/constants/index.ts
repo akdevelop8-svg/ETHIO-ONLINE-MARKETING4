@@ -200,7 +200,7 @@ export interface OfficialContact {
 export const OFFICIAL_EOM_CONTACTS: OfficialContact[] = [
   {
     id: 'admin_1',
-    name: 'Admin 1',
+    name: 'Leader Admin',
     username: '@AK_MARKET',
     role: 'Lead Administrator & Escrow Officer',
     url: 'https://t.me/AK_MARKET',
@@ -438,7 +438,7 @@ export const SAMPLE_INITIAL_LISTINGS: Listing[] = [
 
 export const ESCROW_ADMINS = [
   {
-    name: 'Admin 1 (Lead Escrow Officer)',
+    name: 'Leader Admin (@AK_MARKET)',
     telegram: '@AK_MARKET',
     role: 'Lead Administrator & Escrow Officer',
     description: 'Direct transaction disputes, identity verification & bank release approvals.'
