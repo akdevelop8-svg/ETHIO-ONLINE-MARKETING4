@@ -178,7 +178,7 @@ async function runPhase15FinalQASuite() {
   assert(tx.platformFeeETB === 5000, 'Transaction platform fee is 25% (5,000 ETB)');
   assert(tx.sellerPayoutETB === 15000, 'Transaction seller payout is 75% (15,000 ETB)');
   assert(tx.status === 'PAYMENT_PENDING', 'Transaction initialized in PAYMENT_PENDING state');
-  assert(tx.escrowStatus === 'HELD', 'Escrow status starts HELD');
+  assert(tx.escrowStatus === 'PENDING', 'Escrow remains pending until payment is verified by an admin');
   console.log('  ✔ Server-authoritative 25% fee (5,000 ETB) and 75% seller payout (15,000 ETB) verified.');
 
   // ---------------------------------------------------------------------------
