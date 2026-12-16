@@ -14,8 +14,7 @@ const PLATFORM_NAV_ITEMS: { id: PlatformType; name: string }[] = [
   { id: 'youtube', name: 'YouTube' },
   { id: 'instagram', name: 'Instagram' },
   { id: 'tiktok', name: 'TikTok' },
-  { id: 'facebook', name: 'Facebook' },
-  { id: 'x', name: 'X' }
+  { id: 'facebook', name: 'Facebook' }
 ];
 
 export const MarketplaceFilterBar: React.FC<MarketplaceFilterBarProps> = ({
@@ -41,7 +40,7 @@ export const MarketplaceFilterBar: React.FC<MarketplaceFilterBarProps> = ({
           <span>All Platforms</span>
         </button>
 
-        {/* Telegram, YouTube, Instagram, TikTok, Facebook, X */}
+        {/* Telegram, YouTube, Instagram, TikTok, Facebook */}
         {PLATFORM_NAV_ITEMS.map((p) => {
           const isActive = filters.platform === p.id;
           return (
