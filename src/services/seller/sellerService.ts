@@ -217,15 +217,32 @@ class SellerService {
       throw new Error('Payout amount must be greater than zero.');
     }
 
+    const normalizedMethod = String(payout.bankName || '').trim().toLowerCase();
+    const allowedMethods: Record<string, string> = {
+      'cbe': 'Commercial Bank of Ethiopia (CBE)',
+      'commercial bank of ethiopia (cbe)': 'Commercial Bank of Ethiopia (CBE)',
+      'telebirr': 'Telebirr (Ethio Telecom)',
+      'telebirr (ethio telecom)': 'Telebirr (Ethio Telecom)',
+      'm-pesa': 'M-Pesa',
+      'mpesa': 'M-Pesa'
+    };
+    const canonicalMethod = allowedMethods[normalizedMethod];
+    const cleanAccountNumber = String(payout.accountNumber || '').trim();
+    const cleanAccountHolder = String(payout.accountHolderName || '').trim();
+    if (!canonicalMethod) throw new Error('Seller payouts are supported only through CBE, Telebirr, or M-Pesa.');
+    if (!/^[0-9+()\\s-]{6,40}$/.test(cleanAccountNumber) || !cleanAccountHolder || cleanAccountHolder.length > 100) {
+      throw new Error('Enter a valid payout account/phone number and account holder name.');
+    }
+
     const currentBalance = user.walletBalanceETB || 0;
     if (amountETB > currentBalance) {
       throw new Error(`Requested amount exceeds available balance (${currentBalance} ETB).`);
     }
 
     this.updatePayoutAccount(user, {
-      bankName: payout.bankName,
-      accountNumber: payout.accountNumber,
-      accountHolder: payout.accountHolderName
+      bankName: canonicalMethod,
+      accountNumber: cleanAccountNumber,
+      accountHolder: cleanAccountHolder
     });
 
     const pendingTotal = this.payoutRequests
@@ -240,9 +257,9 @@ class SellerService {
       id: `payout-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       sellerId: user.id,
       amountETB,
-      bankName: payout.bankName,
-      accountNumber: payout.accountNumber,
-      accountHolder: payout.accountHolderName,
+      bankName: canonicalMethod,
+      accountNumber: cleanAccountNumber,
+      accountHolder: cleanAccountHolder,
       status: 'PENDING',
       requestedAt: timestamp
     };
@@ -259,10 +276,10 @@ class SellerService {
       action: 'PAYOUT_REQUESTED',
       entityType: 'WALLET',
       entityId: req.id,
-      details: `Requested withdrawal of ${amountETB} ETB to ${payout.bankName} (${payout.accountNumber}).`,
+      details: `Requested withdrawal of ${amountETB} ETB to ${canonicalMethod} (${cleanAccountNumber}).`,
       metadata: {
         amountETB,
-        bankName: payout.bankName
+        bankName: canonicalMethod
       }
     });
 
