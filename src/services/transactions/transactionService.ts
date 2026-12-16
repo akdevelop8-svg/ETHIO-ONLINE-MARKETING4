@@ -673,31 +673,32 @@ export class TransactionService {
       throw new Error(`Unauthorized: Admin privileges required (${authCheck.reason || 'FORBIDDEN'}).`);
     }
 
-    if (!reason || !reason.trim()) {
-      throw new Error('A detailed refund reason is required.');
-    }
-    if (!refundReference || !refundReference.trim()) {
-      throw new Error('Enter the actual external bank/mobile-money refund reference after the refund has been sent.');
-    }
-
     this.init();
     const tx = this.transactions.find(
       (t) => t.id === transactionIdOrOrderId || t.transactionNumber === transactionIdOrOrderId || t.orderId === transactionIdOrOrderId
     );
 
     if (!tx) {
-      throw new Error(`Transaction not found.`);
+      throw new Error('Transaction not found.');
     }
 
+    // Idempotent retries should return the recorded refund without requiring
+    // clients to resend the original reason or bank reference.
     if (tx.status === 'REFUNDED') {
-      return tx; // Already refunded
+      return tx;
     }
 
     if (tx.status === 'COMPLETED') {
       throw new Error('Cannot refund an order after seller payout/escrow release has been completed.');
     }
-    if (tx.verificationStatus !== 'VERIFIED') {
-      throw new Error('Only funds verified and held in escrow can be refunded through this workflow.');
+    if (tx.verificationStatus !== 'VERIFIED' || tx.escrowStatus !== 'HELD') {
+      throw new Error('Only verified funds currently held in escrow can be refunded through this workflow.');
+    }
+    if (!reason || !reason.trim()) {
+      throw new Error('A detailed refund reason is required.');
+    }
+    if (!refundReference || !refundReference.trim()) {
+      throw new Error('Enter the actual external bank/mobile-money refund reference after the refund has been sent.');
     }
 
     const timestamp = new Date().toISOString();
