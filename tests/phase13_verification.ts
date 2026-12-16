@@ -55,11 +55,11 @@ async function runPhase13Tests() {
     updatedAt: new Date().toISOString()
   };
 
-  const adminEbek: User = {
-    id: 'admin-ebek-id',
-    username: 'mr_ebek',
-    email: 'mr_ebek@ethioonline.market',
-    fullName: 'Escrow Officer @mr_ebek',
+  const adminAk: User = {
+    id: 'admin-ak-id',
+    username: 'ak_market',
+    email: 'ak_market@ethioonline.market',
+    fullName: 'Escrow Officer @ak_market',
     role: 'ADMIN',
     authRole: 'admin',
     isActive: true,
@@ -186,13 +186,13 @@ async function runPhase13Tests() {
 
   // 6. Valid Payment Verification
   console.log('\n[Test 6] Valid Payment Verification & Escrow Lock...');
-  const verifiedTx = transactionService.verifyPaymentAsAdmin(adminEbek, tx1.id, {
+  const verifiedTx = transactionService.verifyPaymentAsAdmin(adminAk, tx1.id, {
     adminNotes: 'Verified against official Telebirr merchant portal logs.'
   });
   assert(verifiedTx.status === 'PAYMENT_VERIFIED', 'Status should be PAYMENT_VERIFIED');
   assert(verifiedTx.escrowStatus === 'HELD', 'Escrow status should be HELD');
-  assert(verifiedTx.verifiedByAdmin === '@mr_ebek' || verifiedTx.verifiedByAdmin === adminEbek.fullName, 'Admin ID recorded');
-  console.log('  ✔ Escrow payment verified and locked by admin @mr_ebek.');
+  assert(verifiedTx.verifiedByAdmin === '@ak_market' || verifiedTx.verifiedByAdmin === adminAk.fullName, 'Admin ID recorded');
+  console.log('  ✔ Escrow payment verified and locked by admin @ak_market.');
 
   // 7. Invalid State Transition Rejection
   console.log('\n[Test 7] Invalid State Transition Rejection...');
@@ -298,7 +298,7 @@ async function runPhase13Tests() {
   const tx4 = transactionService.createTransactionForOrder(buyer, mockOrder4, 'TELEBIRR');
   transactionService.submitBuyerPayment(buyer, tx4.id, { paymentReference: 'TB44444444' });
 
-  const rejectedTx4 = transactionService.rejectPaymentAsAdmin(adminEbek, tx4.id, 'Invalid bank transaction screenshot provided.');
+  const rejectedTx4 = transactionService.rejectPaymentAsAdmin(adminAk, tx4.id, 'Invalid bank transaction screenshot provided.');
   assert(rejectedTx4.status === 'FAILED', 'Status should be FAILED');
   assert(rejectedTx4.verificationStatus === 'REJECTED', 'Verification status REJECTED');
   assert(rejectedTx4.rejectionReason?.includes('Invalid bank transaction'), 'Rejection reason stored');
@@ -330,7 +330,7 @@ async function runPhase13Tests() {
 
   // 18. Financial 25%/75% Integrity Verification
   console.log('\n[Test 18] Comprehensive Financial 25%/75% Integrity Check...');
-  const allTxs = transactionService.getAllTransactionsForAdmin(adminEbek);
+  const allTxs = transactionService.getAllTransactionsForAdmin(adminAk);
   for (const t of allTxs) {
     const expectedFee = Math.round((t.amountETB * 25) / 100);
     const expectedPayout = t.amountETB - expectedFee;
@@ -341,11 +341,11 @@ async function runPhase13Tests() {
 
   // 19. Refund Idempotency & Admin Refund
   console.log('\n[Test 19] Admin Refund Execution & Idempotency...');
-  const refundTx = transactionService.issueRefund(adminEbek, tx4.id, 'Buyer requested cancellation before channel handover.');
+  const refundTx = transactionService.issueRefund(adminAk, tx4.id, 'Buyer requested cancellation before channel handover.');
   assert(refundTx.status === 'REFUNDED', 'Status REFUNDED');
   assert(refundTx.refundDetails?.reason === 'Buyer requested cancellation before channel handover.', 'Refund reason saved');
 
-  const secondRefundCall = transactionService.issueRefund(adminEbek, tx4.id, 'Duplicate refund call');
+  const secondRefundCall = transactionService.issueRefund(adminAk, tx4.id, 'Duplicate refund call');
   assert(secondRefundCall.status === 'REFUNDED', 'Subsequent refund call is idempotent');
   console.log('  ✔ Admin refund executed and proven idempotent.');
 
