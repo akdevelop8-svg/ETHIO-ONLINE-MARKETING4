@@ -9,6 +9,7 @@ import { User } from '../types/index.js';
 import { requireAuth, AuthRequest, getJwtSecret } from '../middleware/authMiddleware.js';
 import { authRateLimiter } from '../middleware/rateLimiter.js';
 import { validateEthiopianPhone } from '../services/auth/validators.js';
+import { clearProfileAvatar, getProfileAvatarUrl, saveProfileAvatarUrl } from '../services/profile/profileImageService.js';
 
 export const authRouter = Router();
 
@@ -101,6 +102,7 @@ authRouter.post('/login', authRateLimiter, async (req, res) => {
         { expiresIn: '7d' }
       );
 
+      adminUser.avatarUrl = getProfileAvatarUrl(adminUser.id, adminUser.avatarUrl);
       return res.json({ success: true, token, user: adminUser });
     }
 
@@ -175,6 +177,7 @@ authRouter.post('/login', authRateLimiter, async (req, res) => {
     if (!user.isActive) {
       return res.status(403).json({ error: 'Account suspended or deactivated.' });
     }
+    user.avatarUrl = getProfileAvatarUrl(user.id, user.avatarUrl);
 
     let isMatch = false;
     if (pool) {
@@ -408,7 +411,18 @@ authRouter.post('/confirm-password-reset', authRateLimiter, async (req, res) => 
 authRouter.put('/profile', requireAuth, async (req: AuthRequest, res) => {
   try {
     const user = req.user as User;
-    const { fullName, phone, username } = req.body || {};
+    const { fullName, phone, username, avatarUrl } = req.body || {};
+
+    if (avatarUrl !== undefined) {
+      if (avatarUrl === '/logo.jpg' || avatarUrl === '') {
+        clearProfileAvatar(user.id);
+      } else if (typeof avatarUrl === 'string') {
+        saveProfileAvatarUrl(user.id, avatarUrl);
+      } else {
+        return res.status(400).json({ error: 'Please upload a valid profile image.' });
+      }
+    }
+    const resolvedAvatarUrl = getProfileAvatarUrl(user.id, user.avatarUrl);
 
     if (pool) {
       const phoneUpdate = phone !== undefined ? validateEthiopianPhone(String(phone)) : null;
@@ -439,14 +453,14 @@ authRouter.put('/profile', requireAuth, async (req: AuthRequest, res) => {
       return res.json({
         id: row.id, email: row.email, phone: row.normalized_phone, fullName: row.full_name, username: row.username,
         role: row.role, authRole: row.auth_role, isVerified: Boolean(row.is_verified), emailVerified: Boolean(row.email_verified),
-        phoneVerified: Boolean(row.phone_verified), isActive: Boolean(row.is_active), avatarUrl: row.avatar_url || undefined,
+        phoneVerified: Boolean(row.phone_verified), isActive: Boolean(row.is_active), avatarUrl: resolvedAvatarUrl,
         walletBalanceETB: Number(row.wallet_balance_etb || 0), lockedBalanceETB: Number(row.locked_balance_etb || 0),
         createdAt: new Date(row.created_at).toISOString(), updatedAt: new Date(row.updated_at).toISOString()
       });
     }
 
     const updated = await authService.updateProfile(user.id, { fullName, phone, username });
-    res.json(updated);
+    res.json({ ...updated, avatarUrl: resolvedAvatarUrl });
   } catch (err: any) {
     res.status(400).json({ error: err.message });
   }
