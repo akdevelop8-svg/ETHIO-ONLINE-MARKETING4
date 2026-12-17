@@ -151,18 +151,29 @@ class OrderService {
 
   private init() {
     if (this.isInitialized) return;
+    const isProductionRuntime = Boolean(process.env.VERCEL) || process.env.NODE_ENV === 'production';
     try {
       const stored = this.repo.findAll();
       if (stored && stored.length > 0) {
         this.orders = stored;
+      } else if (isProductionRuntime) {
+        // Never create sample/demo orders in the live customer order history.
+        this.orders = [];
       } else {
         this.orders = [...INITIAL_SAMPLE_ORDERS];
         this.persist();
       }
     } catch {
-      this.orders = [...INITIAL_SAMPLE_ORDERS];
+      // Production failures must not be disguised with demo order history.
+      this.orders = isProductionRuntime ? [] : [...INITIAL_SAMPLE_ORDERS];
     }
     this.isInitialized = true;
+  }
+
+  /** Reload the order snapshot after the request middleware refreshes PostgreSQL. */
+  private refreshFromPersistence() {
+    this.isInitialized = false;
+    this.refreshFromPersistence();
   }
 
   private persist() {
@@ -174,7 +185,7 @@ class OrderService {
   }
 
   public getUserOrders(userId: string, requestingUser?: User | null): Order[] {
-    this.init();
+    this.refreshFromPersistence();
     if (requestingUser) {
       const isAdmin = requestingUser.authRole === 'admin' || requestingUser.role === 'ADMIN';
       if (!isAdmin && requestingUser.id !== userId) {
@@ -189,7 +200,7 @@ class OrderService {
   }
 
   public getOrdersBySeller(sellerId: string, requestingUser?: User | null): Order[] {
-    this.init();
+    this.refreshFromPersistence();
     if (requestingUser) {
       const isAdmin = requestingUser.authRole === 'admin' || requestingUser.role === 'ADMIN';
       if (!isAdmin && requestingUser.id !== sellerId) {
@@ -202,7 +213,7 @@ class OrderService {
   }
 
   public getOrdersByBuyer(buyerId: string, requestingUser?: User | null): Order[] {
-    this.init();
+    this.refreshFromPersistence();
     if (requestingUser) {
       const isAdmin = requestingUser.authRole === 'admin' || requestingUser.role === 'ADMIN';
       if (!isAdmin && requestingUser.id !== buyerId) {
@@ -227,7 +238,7 @@ class OrderService {
     if (!authCheck.granted) {
       throw new Error(authCheck.reason || 'Unauthorized: Admin privileges required.');
     }
-    this.init();
+    this.refreshFromPersistence();
     let results = [...this.orders];
     if (filter) {
       if (filter.status && filter.status !== 'ALL') {
@@ -258,7 +269,7 @@ class OrderService {
   }
 
   public getOrderById(orderId: string, requestingUser?: User | null): Order | null {
-    this.init();
+    this.refreshFromPersistence();
     const order = this.orders.find((o) => o.id === orderId || o.orderNumber === orderId);
     if (!order) return null;
 
@@ -282,7 +293,7 @@ class OrderService {
     if (!buyer || !buyer.id) {
       throw new Error('Authentication required: You must be logged in to create an order.');
     }
-    this.init();
+    this.refreshFromPersistence();
 
     const listingId = typeof listingOrId === 'string' ? listingOrId : listingOrId.id;
     const listing = listingService.getRawListingById(listingId);
@@ -292,16 +303,6 @@ class OrderService {
 
     if (!PLATFORMS_DATA.some((platform) => platform.id === listing.platform)) {
       throw new Error('This channel platform is no longer supported for purchases.');
-    }
-
-    if (listing.status === 'SOLD') {
-      throw new Error('This channel has already been sold and is no longer available.');
-    }
-    if (listing.status === 'SUSPENDED') {
-      throw new Error('This channel is currently suspended and cannot be purchased.');
-    }
-    if (listing.status !== 'ACTIVE' || listing.moderationStatus !== 'APPROVED') {
-      throw new Error('Only active, approved marketplace channels can be ordered.');
     }
 
     if (
@@ -317,11 +318,30 @@ class OrderService {
       throw new Error('You cannot purchase your own listed channel.');
     }
 
+    // A previous request may have created the order but failed while the
+    // non-critical notification writes were being confirmed. Return that
+    // buyer's existing order on retry instead of reporting a misleading
+    // listing-status error or creating a duplicate escrow transaction.
     const existingActiveOrder = this.orders.find(
       (o) => o.listingId === listing.id && o.status === 'PROCESSING'
     );
     if (existingActiveOrder) {
-      throw new Error('An active escrow order is already in progress for this channel. Please check back later.');
+      if (existingActiveOrder.buyerId === buyer.id) {
+        return existingActiveOrder;
+      }
+      throw new Error('This channel already has an active escrow order. Please check back later.');
+    }
+
+    if (listing.status === 'SOLD') {
+      throw new Error('This channel has already been sold and is no longer available.');
+    }
+    if (listing.status === 'SUSPENDED') {
+      throw new Error('This channel is currently suspended and cannot be purchased.');
+    }
+    if (listing.status !== 'ACTIVE' || listing.moderationStatus !== 'APPROVED') {
+      throw new Error(
+        `This channel is not currently available for purchase (listing status: ${listing.status || 'UNKNOWN'}; moderation: ${listing.moderationStatus || 'UNKNOWN'}). Refresh Marketplace and check its latest status.`
+      );
     }
 
     const timestamp = new Date().toISOString();
@@ -430,7 +450,7 @@ class OrderService {
     if (!actor || !actor.id) {
       throw new Error('Authentication required.');
     }
-    this.init();
+    this.refreshFromPersistence();
     const order = this.orders.find((o) => o.id === orderId || o.orderNumber === orderId);
     if (!order) {
       throw new Error(`Order #${orderId} not found.`);
@@ -529,7 +549,7 @@ class OrderService {
     if (!actor || !actor.id) {
       throw new Error('Authentication required.');
     }
-    this.init();
+    this.refreshFromPersistence();
     const order = this.orders.find((o) => o.id === orderId || o.orderNumber === orderId);
     if (!order) {
       throw new Error(`Order #${orderId} not found.`);
@@ -593,7 +613,7 @@ class OrderService {
   /** Seller accepts a valid order and advances it to the ownership/service handover stage. */
   public acceptOrderAsSeller(seller: User, orderId: string): Order {
     if (!seller || !seller.id) throw new Error('Authentication required.');
-    this.init();
+    this.refreshFromPersistence();
     const order = this.orders.find((item) => item.id === orderId || item.orderNumber === orderId);
     if (!order) throw new Error('Order not found.');
     const isAdmin = seller.role === 'ADMIN' || seller.authRole === 'admin';
@@ -618,7 +638,7 @@ class OrderService {
   /** Seller may reject an unpaid/unverified order. Verified escrow must be handled by an administrator. */
   public rejectOrderAsSeller(seller: User, orderId: string, reason?: string): Order {
     if (!seller || !seller.id) throw new Error('Authentication required.');
-    this.init();
+    this.refreshFromPersistence();
     const order = this.orders.find((item) => item.id === orderId || item.orderNumber === orderId);
     if (!order) throw new Error('Order not found.');
     const isAdmin = seller.role === 'ADMIN' || seller.authRole === 'admin';
@@ -661,7 +681,7 @@ class OrderService {
     if (!authCheck.granted || !adminUser) {
       throw new Error(authCheck.reason || 'Unauthorized: Admin privileges required.');
     }
-    this.init();
+    this.refreshFromPersistence();
     const order = this.orders.find((o) => o.id === orderId || o.orderNumber === orderId);
     if (!order) {
       throw new Error(`Order #${orderId} not found.`);
@@ -752,7 +772,7 @@ class OrderService {
     if (!buyer || !buyer.id) {
       throw new Error('Authentication required.');
     }
-    this.init();
+    this.refreshFromPersistence();
     const order = this.orders.find((o) => o.id === orderId || o.orderNumber === orderId);
     if (!order) {
       throw new Error('Order not found.');
@@ -828,7 +848,7 @@ class OrderService {
     if (!buyer || !buyer.id) {
       throw new Error('Authentication required.');
     }
-    this.init();
+    this.refreshFromPersistence();
     const order = this.orders.find((o) => o.id === orderId || o.orderNumber === orderId);
     if (!order) {
       throw new Error('Order not found.');
