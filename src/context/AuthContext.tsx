@@ -33,7 +33,7 @@ export interface AuthContextType {
   resendVerificationEmail: () => Promise<{ code: string }>;
   requestPasswordReset: (email: string) => Promise<{ resetToken: string }>;
   confirmPasswordReset: (token: string, newPass: string, confirmPass: string) => Promise<void>;
-  updateProfile: (data: { fullName?: string; phone?: string; username?: string }) => Promise<void>;
+  updateProfile: (data: { fullName?: string; phone?: string; username?: string; avatarUrl?: string }) => Promise<void>;
   requireAuth: (reason: string, callback?: () => void) => boolean;
 }
 
@@ -198,7 +198,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setAuthModalView('signin');
   };
 
-  const updateProfile = async (data: { fullName?: string; phone?: string; username?: string }) => {
+  const updateProfile = async (data: { fullName?: string; phone?: string; username?: string; avatarUrl?: string }) => {
     if (!user) throw new Error('User not authenticated.');
     const updated: any = await apiClient.put('/auth/profile', data);
     setUser({ ...updated });
