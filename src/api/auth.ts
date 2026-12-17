@@ -288,9 +288,9 @@ authRouter.post('/register', authRateLimiter, async (req, res) => {
       try {
         await client.query('BEGIN');
         await client.query(
-          `INSERT INTO users (id, email, normalized_phone, full_name, username, role, auth_role, is_verified, email_verified, phone_verified, is_active, wallet_balance_etb, locked_balance_etb)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, TRUE, 0, 0)`,
-          [id, cleanEmail, normalizedPhone, fullName.trim(), formattedUsername, 'USER', 'user', true, true, true]
+          `INSERT INTO users (id, email, normalized_phone, full_name, username, role, auth_role, is_verified, email_verified, phone_verified, is_active, wallet_balance_etb, locked_balance_etb, avatar_url)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, TRUE, 0, 0, $11)`,
+          [id, cleanEmail, normalizedPhone, fullName.trim(), formattedUsername, 'USER', 'user', true, true, true, '/logo.jpg']
         );
         await client.query(
           `INSERT INTO users_secrets (user_id, password_hash) VALUES ($1, $2)`,
