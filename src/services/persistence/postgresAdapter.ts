@@ -147,7 +147,7 @@ export class PostgresPersistenceAdapter implements IPersistenceAdapter {
       } finally {
         client.release();
       }
-    })();
+    };
 
     this.trackWrite(collectionName, writeBatch);
   }
