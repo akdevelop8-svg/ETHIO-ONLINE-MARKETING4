@@ -16,6 +16,7 @@ import { User } from '../types/index.js';
 import { requireAuth, requireAdmin, AuthRequest } from '../middleware/authMiddleware.js';
 import { PAYMENT_METHODS_DATA } from '../constants/index.js';
 import { getConfiguredPaymentMethods } from '../services/payments/paymentMethodSettings.js';
+import { getProfileAvatarUrl } from '../services/profile/profileImageService.js';
 
 export const adminRouter = Router();
 
@@ -50,7 +51,7 @@ adminRouter.get('/users', requireAuth, requireAdmin, async (req: AuthRequest, re
       return res.json(result.rows.map((row) => ({
         id: row.id, email: row.email, phone: row.normalized_phone, fullName: row.full_name, username: row.username,
         role: row.role, authRole: row.auth_role, isVerified: Boolean(row.is_verified), emailVerified: Boolean(row.email_verified),
-        phoneVerified: Boolean(row.phone_verified), isActive: Boolean(row.is_active), avatarUrl: row.avatar_url || undefined,
+        phoneVerified: Boolean(row.phone_verified), isActive: Boolean(row.is_active), avatarUrl: getProfileAvatarUrl(row.id, row.avatar_url || undefined),
         walletBalanceETB: Number(row.wallet_balance_etb || 0), lockedBalanceETB: Number(row.locked_balance_etb || 0),
         createdAt: new Date(row.created_at).toISOString(), updatedAt: new Date(row.updated_at).toISOString()
       })));
