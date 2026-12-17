@@ -22,6 +22,15 @@ import { listingRepository, ListingRepository } from '../persistence/index.js';
 
 const STORAGE_LISTINGS_KEY = 'eom_listings_vault_v2';
 
+/** Seed/demo rows are never customer inventory and must not be moderated or published. */
+function isSeedOrDemoListing(item: Listing): boolean {
+  return item.isSeedData === true ||
+    item.isDemo === true ||
+    item.id.startsWith('demo-') ||
+    item.id.startsWith('list-seed') ||
+    item.id.startsWith('list-mod');
+}
+
 class ListingService {
   private repo: ListingRepository;
   private listings: Listing[] = [];
@@ -94,8 +103,7 @@ class ListingService {
       // Keep approved listings visible with a clear lifecycle badge:
       // ACTIVE -> ON_PROGRESS -> SOLD. Only ACTIVE listings are buyable.
       const isMarketplaceStatus = ['ACTIVE', 'ON_PROGRESS', 'SOLD'].includes(item.status);
-      const isDemo = item.isSeedData === true || item.isDemo === true || item.id.startsWith('demo-') || item.id.startsWith('list-seed') || item.id.startsWith('list-mod');
-      return isApproved && isMarketplaceStatus && !isDemo && String(item.platform) !== 'x';
+      return isApproved && isMarketplaceStatus && !isSeedOrDemoListing(item) && String(item.platform) !== 'x';
     });
 
     if (!filters) return results;
@@ -160,7 +168,7 @@ class ListingService {
     }
 
     this.refreshFromPersistence();
-    let results = [...this.listings];
+    let results = this.listings.filter((item) => !isSeedOrDemoListing(item));
 
     if (filter) {
       if (filter.moderationStatus && filter.moderationStatus !== 'ALL') {
@@ -191,7 +199,7 @@ class ListingService {
    */
   public getListingsBySeller(sellerId: string): Listing[] {
     this.refreshFromPersistence();
-    return this.listings.filter((l) => l.sellerId === sellerId && String(l.platform) !== 'x');
+    return this.listings.filter((l) => l.sellerId === sellerId && !isSeedOrDemoListing(l) && String(l.platform) !== 'x');
   }
 
   /**
@@ -719,6 +727,9 @@ class ListingService {
     if (!listing) {
       throw new Error(`Listing with ID "${listingId}" not found.`);
     }
+    if (isSeedOrDemoListing(listing)) {
+      throw new Error('Demo/sample listings are not customer submissions and cannot be approved or published.');
+    }
 
     const timestamp = new Date().toISOString();
     const normalizedAdminUsername = adminUser.username?.replace(/^@/, '').toLowerCase();
@@ -861,6 +872,7 @@ class ListingService {
     this.refreshFromPersistence();
     const listing = this.listings.find((item) => item.id === listingId);
     if (!listing) throw new Error('Listing not found.');
+    if (isSeedOrDemoListing(listing)) throw new Error('Demo/sample listings cannot be published or changed.');
     if (listing.moderationStatus !== 'APPROVED') {
       throw new Error('Only approved listings can be suspended or restored.');
     }
@@ -907,6 +919,9 @@ class ListingService {
     this.refreshFromPersistence();
     const index = this.listings.findIndex((l) => l.id === listingId);
     if (index === -1) return false;
+    if (isSeedOrDemoListing(this.listings[index])) {
+      throw new Error('Demo/sample listings cannot be deleted as customer inventory.');
+    }
 
     const removed = this.listings.splice(index, 1)[0];
     this.persist();
