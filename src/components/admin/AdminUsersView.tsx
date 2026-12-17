@@ -92,8 +92,8 @@ export const AdminUsersView: React.FC<AdminUsersViewProps> = ({
             >
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-slate-800 flex items-center justify-center text-amber-400 font-bold text-xs">
-                    {u.fullName?.charAt(0) || u.email.charAt(0)}
+                  <div className="w-8 h-8 rounded-xl border border-slate-700 bg-slate-800 overflow-hidden shrink-0">
+                    <img src={u.avatarUrl || '/logo.jpg'} alt="Ethio Online Market profile" className="h-full w-full object-cover" />
                   </div>
                   <div>
                     <h5 className="text-xs font-bold text-slate-100 flex items-center gap-1.5">
