@@ -6,6 +6,8 @@ export class PostgresPersistenceAdapter implements IPersistenceAdapter {
   private isLoaded = false;
   private pendingWrites = new Set<Promise<void>>();
   private writeErrors: string[] = [];
+  // Serialize writes so a small serverless pool is not exhausted by one request's batch saves.
+  private writeQueue: Promise<void> = Promise.resolve();
 
   public async loadAllFromDatabase(): Promise<void> {
     if (!pool) {
@@ -46,8 +48,11 @@ export class PostgresPersistenceAdapter implements IPersistenceAdapter {
     }
   }
 
-  private trackWrite(collectionName: string, queryPromise: Promise<unknown>): void {
-    const pending = queryPromise
+  private trackWrite(collectionName: string, queryFactory: () => Promise<unknown>): void {
+    // Queue writes instead of acquiring several pool connections at once. This
+    // is important on Vercel, where the application pool is intentionally small.
+    const pending = this.writeQueue
+      .then(() => queryFactory())
       .then(() => undefined)
       .catch((err: any) => {
         // Never log customer records or password hashes.
@@ -55,6 +60,7 @@ export class PostgresPersistenceAdapter implements IPersistenceAdapter {
         console.error('PostgreSQL persistence write failed for collection "' + collectionName + '":', err?.message || err);
       });
 
+    this.writeQueue = pending;
     this.pendingWrites.add(pending);
     void pending.finally(() => this.pendingWrites.delete(pending));
   }
@@ -97,7 +103,7 @@ export class PostgresPersistenceAdapter implements IPersistenceAdapter {
         'ON CONFLICT (collection, id)',
         'DO UPDATE SET data = EXCLUDED.data, updated_at = NOW()'
       ].join(' ');
-      this.trackWrite(collectionName, pool.query(query, [collectionName, item.id, item]));
+      this.trackWrite(collectionName, () => pool!.query(query, [collectionName, item.id, item]));
     }
   }
 
@@ -115,7 +121,7 @@ export class PostgresPersistenceAdapter implements IPersistenceAdapter {
       .filter((entry) => Boolean(entry.id)) as Array<{ id: string; item: any }>;
     const persistedIds = identifiedItems.map((entry) => entry.id);
 
-    const writeBatch = (async () => {
+    const writeBatch = async () => {
       const client = await pool!.connect();
       try {
         await client.query('BEGIN');
@@ -151,7 +157,7 @@ export class PostgresPersistenceAdapter implements IPersistenceAdapter {
     this.cache.set(collectionName, all.filter((item) => item.id !== id));
 
     if (pool) {
-      this.trackWrite(collectionName, pool.query(
+      this.trackWrite(collectionName, () => pool!.query(
         'DELETE FROM backend_storage WHERE collection = $1 AND id = $2',
         [collectionName, id]
       ));
@@ -162,7 +168,7 @@ export class PostgresPersistenceAdapter implements IPersistenceAdapter {
     this.cache.delete(collectionName);
 
     if (pool) {
-      this.trackWrite(collectionName, pool.query(
+      this.trackWrite(collectionName, () => pool!.query(
         'DELETE FROM backend_storage WHERE collection = $1',
         [collectionName]
       ));
