@@ -92,9 +92,12 @@ export const AccountView: React.FC<AccountViewProps> = ({ onOpenAdminSupport, on
           <ArrowLeft className="h-4 w-4" /> Back to Account
         </button>
         <form onSubmit={handleSaveProfile} className="rounded-3xl border border-slate-800 bg-[#101827] p-5 space-y-4">
-          <div>
-            <h3 className="text-base font-bold text-slate-100">User Profile</h3>
-            <p className="mt-1 text-xs text-slate-500">Update the contact information linked to your EOM account.</p>
+          <div className="flex items-center gap-3">
+            <img src={user.avatarUrl || '/logo.jpg'} alt="Ethio Online Market profile" className="h-14 w-14 rounded-2xl border border-slate-700 object-cover" />
+            <div>
+              <h3 className="text-base font-bold text-slate-100">User Profile</h3>
+              <p className="mt-1 text-xs text-slate-500">Update the contact information linked to your EOM account.</p>
+            </div>
           </div>
           <Input label="Full Name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
           <Input label="Email address" value={user.email} disabled />
@@ -154,9 +157,14 @@ export const AccountView: React.FC<AccountViewProps> = ({ onOpenAdminSupport, on
   return (
     <div className="mx-auto max-w-xl space-y-3 pb-24 text-left">
       <div className="rounded-3xl border border-slate-800 bg-gradient-to-br from-[#13243a] to-[#0b111d] p-5">
-        <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-teal-300">Account</div>
-        <h2 className="mt-1 text-lg font-black text-white">{user.fullName || user.username || 'EOM User'}</h2>
-        <p className="text-xs text-slate-400">{user.email}</p>
+        <div className="flex items-center gap-3">
+          <img src={user.avatarUrl || '/logo.jpg'} alt="Ethio Online Market profile" className="h-14 w-14 rounded-2xl border border-slate-700 object-cover" />
+          <div className="min-w-0">
+            <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-teal-300">Account</div>
+            <h2 className="mt-1 truncate text-lg font-black text-white">{user.fullName || user.username || 'EOM User'}</h2>
+            <p className="truncate text-xs text-slate-400">{user.email}</p>
+          </div>
+        </div>
       </div>
       <div className="space-y-2">
         {actions.map((item) => (
