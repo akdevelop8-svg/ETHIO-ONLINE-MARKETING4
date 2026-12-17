@@ -64,6 +64,17 @@ class ListingService {
     this.isInitialized = true;
   }
 
+  /**
+   * Refresh this warm serverless instance from the persistence adapter before
+   * every public operation. PostgreSQL is reloaded under the request lock, but
+   * a long-lived service singleton would otherwise keep its first in-memory
+   * snapshot and hide approvals made by another Vercel function instance.
+   */
+  private refreshFromPersistence() {
+    this.isInitialized = false;
+    this.init();
+  }
+
   private persist() {
     try {
       this.repo.saveAll(this.listings);
@@ -77,7 +88,7 @@ class ListingService {
    * NEVER returns pending, under review, rejected, suspended, or seed/demo listings.
    */
   public getPublicApprovedListings(filters?: MarketplaceFilters): Listing[] {
-    this.init();
+    this.refreshFromPersistence();
     let results = this.listings.filter((item) => {
       const isApproved = item.moderationStatus === 'APPROVED';
       // Keep approved listings visible with a clear lifecycle badge:
@@ -124,7 +135,7 @@ class ListingService {
   }
 
   public getCategories(): string[] {
-    this.init();
+    this.refreshFromPersistence();
     const categoriesSet = new Set<string>();
     this.listings.forEach((l) => {
       if (l.category) categoriesSet.add(l.category);
@@ -148,7 +159,7 @@ class ListingService {
       throw new Error(authCheck.reason || 'Unauthorized: Admin privileges required.');
     }
 
-    this.init();
+    this.refreshFromPersistence();
     let results = [...this.listings];
 
     if (filter) {
@@ -179,7 +190,7 @@ class ListingService {
    * Get listings created by a specific seller
    */
   public getListingsBySeller(sellerId: string): Listing[] {
-    this.init();
+    this.refreshFromPersistence();
     return this.listings.filter((l) => l.sellerId === sellerId && String(l.platform) !== 'x');
   }
 
@@ -187,7 +198,7 @@ class ListingService {
    * Get single listing by ID
    */
   public getListingById(id: string, requestingUser?: User | null): Listing | null {
-    this.init();
+    this.refreshFromPersistence();
     const item = this.listings.find((l) => l.id === id);
     if (!item) return null;
 
@@ -214,7 +225,7 @@ class ListingService {
    * Internal authoritative listing lookup by ID
    */
   public getRawListingById(id: string): Listing | null {
-    this.init();
+    this.refreshFromPersistence();
     return this.listings.find((l) => l.id === id) || null;
   }
 
@@ -224,7 +235,7 @@ class ListingService {
    * by another buyer.
    */
   public markListingInProgress(listingId: string): Listing | null {
-    this.init();
+    this.refreshFromPersistence();
     const listing = this.listings.find((l) => l.id === listingId);
     if (!listing) return null;
     if (listing.status === 'SOLD') return listing;
@@ -238,7 +249,7 @@ class ListingService {
    * Return a cancelled/rejected purchase listing to the marketplace.
    */
   public restoreListingToActive(listingId: string): Listing | null {
-    this.init();
+    this.refreshFromPersistence();
     const listing = this.listings.find((l) => l.id === listingId);
     if (!listing) return null;
     if (listing.moderationStatus === 'APPROVED' && listing.status !== 'SOLD') {
@@ -253,7 +264,7 @@ class ListingService {
    * Mark a listing as SOLD upon order completion
    */
   public markListingSold(listingId: string): Listing | null {
-    this.init();
+    this.refreshFromPersistence();
     const listing = this.listings.find((l) => l.id === listingId);
     if (!listing) return null;
 
@@ -303,7 +314,7 @@ class ListingService {
       throw new Error('Authentication required to save drafts.');
     }
     if (!PLATFORMS_DATA.some((platform) => platform.id === data.platform)) throw new Error('This social platform is not supported for new listings.');
-    this.init();
+    this.refreshFromPersistence();
     const timestamp = new Date().toISOString();
 
     if (data.id) {
@@ -408,7 +419,7 @@ class ListingService {
     if (!seller || !seller.id) {
       throw new Error('Authentication required.');
     }
-    this.init();
+    this.refreshFromPersistence();
     const listing = this.listings.find((l) => l.id === listingId);
     if (!listing) {
       throw new Error(`Listing "${listingId}" not found.`);
@@ -473,7 +484,7 @@ class ListingService {
     if (!seller || !seller.id) {
       throw new Error('Authentication required.');
     }
-    this.init();
+    this.refreshFromPersistence();
     const listing = this.listings.find((l) => l.id === listingId);
     if (!listing) {
       throw new Error(`Listing "${listingId}" not found.`);
@@ -535,7 +546,7 @@ class ListingService {
     if (!seller || !seller.id) {
       throw new Error('Authentication required.');
     }
-    this.init();
+    this.refreshFromPersistence();
     const index = this.listings.findIndex((l) => l.id === listingId);
     if (index === -1) return false;
 
@@ -590,7 +601,7 @@ class ListingService {
       sellerSecondaryPhone?: string;
     }
   ): Listing {
-    this.init();
+    this.refreshFromPersistence();
     
     if (!PLATFORMS_DATA.some((platform) => platform.id === data.platform)) throw new Error('This social platform is not supported for new listings.');
     if (!data.analyticsScreenshotUrl) throw new Error('A channel analytics screenshot is required for review.');
@@ -703,7 +714,7 @@ class ListingService {
       throw new Error(authCheck.reason || 'Unauthorized: Admin privileges required.');
     }
 
-    this.init();
+    this.refreshFromPersistence();
     const listing = this.listings.find((l) => l.id === listingId);
     if (!listing) {
       throw new Error(`Listing with ID "${listingId}" not found.`);
@@ -847,7 +858,7 @@ class ListingService {
     }
     if (typeof enabled !== 'boolean') throw new Error('Availability must be true or false.');
 
-    this.init();
+    this.refreshFromPersistence();
     const listing = this.listings.find((item) => item.id === listingId);
     if (!listing) throw new Error('Listing not found.');
     if (listing.moderationStatus !== 'APPROVED') {
@@ -893,7 +904,7 @@ class ListingService {
     if (!authCheck.granted || !adminUser) {
       throw new Error(authCheck.reason || 'Unauthorized: Admin privileges required.');
     }
-    this.init();
+    this.refreshFromPersistence();
     const index = this.listings.findIndex((l) => l.id === listingId);
     if (index === -1) return false;
 
