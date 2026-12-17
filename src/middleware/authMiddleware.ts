@@ -4,6 +4,7 @@ import { defaultStorageAdapter } from '../services/persistence/index.js';
 import { authService } from '../services/auth/authService.js';
 import { User, UserRole } from '../types/index.js';
 import { pool } from '../db/pg.js';
+import { getProfileAvatarUrl } from '../services/profile/profileImageService.js';
 
 export const getJwtSecret = () => {
   if (process.env.NODE_ENV === 'production') {
@@ -122,8 +123,8 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
       return res.status(403).json({ error: 'Forbidden: Account suspended or deactivated' });
     }
 
-    // Give every customer and administrator a consistent EOM default profile image.
-    user.avatarUrl = user.avatarUrl || '/logo.jpg';
+    // Load the saved profile photo so account, seller, and admin screens agree.
+    user.avatarUrl = getProfileAvatarUrl(user.id, user.avatarUrl);
 
     req.user = user;
     next();
