@@ -173,7 +173,7 @@ class OrderService {
   /** Reload the order snapshot after the request middleware refreshes PostgreSQL. */
   private refreshFromPersistence() {
     this.isInitialized = false;
-    this.refreshFromPersistence();
+    this.init();
   }
 
   private persist() {
