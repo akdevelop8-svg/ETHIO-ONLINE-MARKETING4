@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Heart, LayoutDashboard, LogOut, MessageCircle, Trash2, User, UserRound } from 'lucide-react';
+import { ArrowLeft, Heart, ImagePlus, LayoutDashboard, LogOut, MessageCircle, Trash2, User, UserRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/common/Button';
 import { Input } from '../components/common/Input';
@@ -14,6 +14,51 @@ export interface AccountViewProps {
 
 type AccountPanel = 'menu' | 'profile' | 'favorites';
 
+function compressProfileImage(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
+    const image = new Image();
+
+    image.onload = () => {
+      try {
+        const canvas = document.createElement('canvas');
+        const size = 128;
+        const crop = Math.min(image.naturalWidth, image.naturalHeight);
+        const sourceX = Math.floor((image.naturalWidth - crop) / 2);
+        const sourceY = Math.floor((image.naturalHeight - crop) / 2);
+        canvas.width = size;
+        canvas.height = size;
+
+        const context = canvas.getContext('2d');
+        if (!context) throw new Error('Could not prepare the profile image.');
+        context.drawImage(image, sourceX, sourceY, crop, crop, 0, 0, size, size);
+
+        let quality = 0.82;
+        let dataUrl = canvas.toDataURL('image/jpeg', quality);
+        while (dataUrl.length > 110_000 && quality > 0.45) {
+          quality -= 0.08;
+          dataUrl = canvas.toDataURL('image/jpeg', quality);
+        }
+        URL.revokeObjectURL(objectUrl);
+        if (dataUrl.length > 120_000) {
+          reject(new Error('This image is too detailed. Please choose another picture.'));
+          return;
+        }
+        resolve(dataUrl);
+      } catch (error) {
+        URL.revokeObjectURL(objectUrl);
+        reject(error);
+      }
+    };
+
+    image.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error('This picture could not be opened. Please choose another image.'));
+    };
+    image.src = objectUrl;
+  });
+}
+
 export const AccountView: React.FC<AccountViewProps> = ({ onOpenAdminSupport, onNavigateToTab }) => {
   const { user, logout, updateProfile, openAuthModal } = useAuth();
   const { showToast } = useToast();
@@ -21,6 +66,7 @@ export const AccountView: React.FC<AccountViewProps> = ({ onOpenAdminSupport, on
   const [fullName, setFullName] = useState(user?.fullName || '');
   const [username, setUsername] = useState(user?.username || '');
   const [phone, setPhone] = useState(user?.phone || '');
+  const [avatarUrl, setAvatarUrl] = useState(user?.avatarUrl || '/logo.jpg');
   const [isSaving, setIsSaving] = useState(false);
   const [favorites, setFavorites] = useState<Listing[]>([]);
   const [isLoadingFavorites, setIsLoadingFavorites] = useState(false);
@@ -29,7 +75,8 @@ export const AccountView: React.FC<AccountViewProps> = ({ onOpenAdminSupport, on
     setFullName(user?.fullName || '');
     setUsername(user?.username || '');
     setPhone(user?.phone || '');
-  }, [user?.id, user?.fullName, user?.username, user?.phone]);
+    setAvatarUrl(user?.avatarUrl || '/logo.jpg');
+  }, [user?.id, user?.fullName, user?.username, user?.phone, user?.avatarUrl]);
 
   const loadFavorites = async () => {
     if (!user) return;
@@ -56,13 +103,33 @@ export const AccountView: React.FC<AccountViewProps> = ({ onOpenAdminSupport, on
     event.preventDefault();
     setIsSaving(true);
     try {
-      await updateProfile({ fullName: fullName.trim(), phone: phone.trim(), username: username.trim() });
+      await updateProfile({ fullName: fullName.trim(), phone: phone.trim(), username: username.trim(), avatarUrl });
       showToast('Profile updated successfully.', 'success');
       setPanel('menu');
     } catch (err: any) {
       showToast(err.message || 'Profile could not be saved.', 'error');
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleProfileImageChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      showToast('Please choose an image file.', 'error');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      showToast('Please choose an image smaller than 5 MB.', 'error');
+      return;
+    }
+    try {
+      setAvatarUrl(await compressProfileImage(file));
+      showToast('Profile picture preview updated. Save Profile to publish it.', 'info');
+    } catch (error: any) {
+      showToast(error.message || 'Profile picture could not be prepared.', 'error');
     }
   };
 
@@ -93,10 +160,15 @@ export const AccountView: React.FC<AccountViewProps> = ({ onOpenAdminSupport, on
         </button>
         <form onSubmit={handleSaveProfile} className="rounded-3xl border border-slate-800 bg-[#101827] p-5 space-y-4">
           <div className="flex items-center gap-3">
-            <img src={user.avatarUrl || '/logo.jpg'} alt="Ethio Online Market profile" className="h-14 w-14 rounded-2xl border border-slate-700 object-cover" />
-            <div>
+            <img src={avatarUrl || '/logo.jpg'} alt="Your EOM profile preview" className="h-16 w-16 rounded-xl border border-slate-700 object-cover" />
+            <div className="min-w-0">
               <h3 className="text-base font-bold text-slate-100">User Profile</h3>
-              <p className="mt-1 text-xs text-slate-500">Update the contact information linked to your EOM account.</p>
+              <p className="mt-1 text-xs text-slate-500">Choose the picture shown beside your listings in the Marketplace.</p>
+              <label className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1.5 text-[11px] font-bold text-indigo-200 hover:bg-indigo-500/20">
+                <ImagePlus className="h-3.5 w-3.5" />
+                Change Profile Photo
+                <input type="file" accept="image/*" className="sr-only" onChange={handleProfileImageChange} />
+              </label>
             </div>
           </div>
           <Input label="Full Name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
