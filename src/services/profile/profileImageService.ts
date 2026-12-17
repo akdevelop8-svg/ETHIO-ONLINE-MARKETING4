@@ -9,13 +9,29 @@ interface StoredProfileAvatar {
   updatedAt: string;
 }
 
-/** Returns the user's persisted profile image, falling back to the EOM logo. */
-export function getProfileAvatarUrl(userId: string, fallback?: string): string {
+/** Returns the stored image data for the public avatar image endpoint. */
+export function getProfileAvatarDataUrl(userId: string): string | null {
   try {
     const saved = defaultStorageAdapter
       .getAll<StoredProfileAvatar>(PROFILE_MEDIA_COLLECTION)
       .find((item) => item.id === userId);
-    return saved?.avatarUrl || fallback || '/logo.jpg';
+    return saved?.avatarUrl || null;
+  } catch {
+    return null;
+  }
+}
+
+/** Returns a cache-safe URL for the profile picture, or the EOM logo. */
+export function getProfileAvatarUrl(userId: string, fallback?: string): string {
+  const dataUrl = getProfileAvatarDataUrl(userId);
+  if (!dataUrl) return fallback || '/logo.jpg';
+
+  try {
+    const saved = defaultStorageAdapter
+      .getAll<StoredProfileAvatar>(PROFILE_MEDIA_COLLECTION)
+      .find((item) => item.id === userId);
+    const version = encodeURIComponent(saved?.updatedAt || '1');
+    return '/api/profile/avatar/' + encodeURIComponent(userId) + '?v=' + version;
   } catch {
     return fallback || '/logo.jpg';
   }
@@ -53,7 +69,10 @@ export function getProfileAvatarUrls(userIds: string[]): Map<string, string> {
   const avatars = new Map<string, string>();
   try {
     for (const item of defaultStorageAdapter.getAll<StoredProfileAvatar>(PROFILE_MEDIA_COLLECTION)) {
-      if (requested.has(item.id) && item.avatarUrl) avatars.set(item.id, item.avatarUrl);
+      if (requested.has(item.id) && item.avatarUrl) {
+        const version = encodeURIComponent(item.updatedAt || '1');
+        avatars.set(item.id, '/api/profile/avatar/' + encodeURIComponent(item.id) + '?v=' + version);
+      }
     }
   } catch {
     // Public listings still render with the safe EOM logo fallback.
