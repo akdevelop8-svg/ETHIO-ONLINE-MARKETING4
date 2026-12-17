@@ -2,13 +2,19 @@ import { Router, Response } from 'express';
 import { listingService } from '../services/marketplace/listingService.js';
 import { requireAuth, AuthRequest } from '../middleware/authMiddleware.js';
 import { User } from '../types/index.js';
+import { getProfileAvatarUrls } from '../services/profile/profileImageService.js';
 
 export const listingsRouter = Router();
 
 listingsRouter.get('/', (_req, res: Response) => {
   try {
     const all = listingService.getPublicApprovedListings();
-    res.json(all);
+    const avatars = getProfileAvatarUrls(all.map((listing) => listing.sellerId));
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(all.map((listing) => ({
+      ...listing,
+      sellerAvatarUrl: avatars.get(listing.sellerId) || '/logo.jpg'
+    })));
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }
@@ -18,7 +24,12 @@ listingsRouter.get('/seller', requireAuth, (req: AuthRequest, res: Response) => 
   try {
     const user = req.user as User;
     const sellerListings = listingService.getListingsBySeller(user.id);
-    res.json(sellerListings);
+    const avatars = getProfileAvatarUrls(sellerListings.map((listing) => listing.sellerId));
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(sellerListings.map((listing) => ({
+      ...listing,
+      sellerAvatarUrl: avatars.get(listing.sellerId) || user.avatarUrl || '/logo.jpg'
+    })));
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }
