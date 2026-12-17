@@ -56,7 +56,7 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
           emailVerified: Boolean(row.email_verified),
           phoneVerified: Boolean(row.phone_verified),
           isActive: Boolean(row.is_active),
-          avatarUrl: row.avatar_url || undefined,
+          avatarUrl: row.avatar_url || '/logo.jpg',
           walletBalanceETB: Number(row.wallet_balance_etb || 0),
           lockedBalanceETB: Number(row.locked_balance_etb || 0),
           createdAt: new Date(row.created_at).toISOString(),
@@ -76,7 +76,7 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
       try {
         const adminProbe = {
           id: 'usr-admin-01',
-          email: 'mr_ebek@eom.et',
+          email: 'ak_market@eom.et',
           role: 'ADMIN',
           authRole: 'admin',
           isVerified: true,
@@ -97,7 +97,7 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
       const isExo = decodedId === 'usr-admin-02';
       user = {
         id: decodedId,
-        email: isExo ? 'exo_smm@eom.et' : 'mr_ebek@eom.et',
+        email: isExo ? 'exo_smm@eom.et' : 'ak_market@eom.et',
         phone: isExo ? '+251911000002' : '+251911000001',
         fullName: isExo ? 'Ops Admin (@EXO_SMM)' : 'Lead Admin (@AK_MARKET)',
         username: isExo ? '@EXO_SMM' : '@AK_MARKET',
@@ -121,6 +121,9 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
     if (!user.isActive) {
       return res.status(403).json({ error: 'Forbidden: Account suspended or deactivated' });
     }
+
+    // Give every customer and administrator a consistent EOM default profile image.
+    user.avatarUrl = user.avatarUrl || '/logo.jpg';
 
     req.user = user;
     next();
