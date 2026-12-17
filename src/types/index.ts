@@ -312,6 +312,8 @@ export interface Listing {
   rejectionReason?: string;
   analyticsScreenshotUrl?: string;
   profileImageUrl?: string;
+  /** Marketplace card portrait for the seller/customer who submitted this listing. */
+  sellerAvatarUrl?: string;
   isSeedData?: boolean;
   isDemo?: boolean;
   createdAt: string;
