@@ -67,6 +67,7 @@ export const AccountView: React.FC<AccountViewProps> = ({ onOpenAdminSupport, on
   const [username, setUsername] = useState(user?.username || '');
   const [phone, setPhone] = useState(user?.phone || '');
   const [avatarUrl, setAvatarUrl] = useState(user?.avatarUrl || '/logo.jpg');
+  const [profileImageUpload, setProfileImageUpload] = useState<string | undefined>(undefined);
   const [isSaving, setIsSaving] = useState(false);
   const [favorites, setFavorites] = useState<Listing[]>([]);
   const [isLoadingFavorites, setIsLoadingFavorites] = useState(false);
@@ -76,6 +77,7 @@ export const AccountView: React.FC<AccountViewProps> = ({ onOpenAdminSupport, on
     setUsername(user?.username || '');
     setPhone(user?.phone || '');
     setAvatarUrl(user?.avatarUrl || '/logo.jpg');
+    setProfileImageUpload(undefined);
   }, [user?.id, user?.fullName, user?.username, user?.phone, user?.avatarUrl]);
 
   const loadFavorites = async () => {
@@ -103,7 +105,8 @@ export const AccountView: React.FC<AccountViewProps> = ({ onOpenAdminSupport, on
     event.preventDefault();
     setIsSaving(true);
     try {
-      await updateProfile({ fullName: fullName.trim(), phone: phone.trim(), username: username.trim(), avatarUrl });
+      await updateProfile({ fullName: fullName.trim(), phone: phone.trim(), username: username.trim(), ...(profileImageUpload ? { avatarUrl: profileImageUpload } : {}) });
+      setProfileImageUpload(undefined);
       showToast('Profile updated successfully.', 'success');
       setPanel('menu');
     } catch (err: any) {
@@ -126,7 +129,9 @@ export const AccountView: React.FC<AccountViewProps> = ({ onOpenAdminSupport, on
       return;
     }
     try {
-      setAvatarUrl(await compressProfileImage(file));
+      const compressedImage = await compressProfileImage(file);
+      setAvatarUrl(compressedImage);
+      setProfileImageUpload(compressedImage);
       showToast('Profile picture preview updated. Save Profile to publish it.', 'info');
     } catch (error: any) {
       showToast(error.message || 'Profile picture could not be prepared.', 'error');
