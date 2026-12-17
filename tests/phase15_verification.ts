@@ -173,6 +173,14 @@ async function runPhase15FinalQASuite() {
   assert(order.sellerPayoutETB === 15000, 'Seller payout must be strictly 75% (15,000 ETB)');
   assert(order.status === 'PROCESSING', 'Order initialized in PROCESSING state');
 
+  // A retry after an uncertain HTTP response must return the existing order,
+  // not fail because the listing is now ON_PROGRESS or create a duplicate.
+  const retriedOrder = orderService.createOrder(buyer, approvedListing.id, 'TELEBIRR');
+  assert(retriedOrder.id === order.id, 'Retry returns the original active escrow order');
+  const matchingActiveOrders = orderService.getOrdersForUser(buyer.id)
+    .filter((item) => item.listingId === approvedListing.id && item.status === 'PROCESSING');
+  assert(matchingActiveOrders.length === 1, 'Retry must not create a duplicate active escrow order');
+
   const tx = transactionService.getTransactionByOrderId(order.id) || transactionService.createTransactionForOrder(buyer, order, 'TELEBIRR');
   assert(tx.amountETB === 20000, 'Transaction amount matches 20,000 ETB');
   assert(tx.platformFeeETB === 5000, 'Transaction platform fee is 25% (5,000 ETB)');
