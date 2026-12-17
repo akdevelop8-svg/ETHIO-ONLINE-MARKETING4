@@ -55,6 +55,9 @@ class ListingService {
             item.id.startsWith('list-mod');
           return isSeed ? { ...item, isSeedData: true, isDemo: true } : item;
         });
+      } else if (process.env.VERCEL || process.env.NODE_ENV === 'production') {
+        // Never seed fake marketplace inventory into a persistent production DB.
+        this.listings = [];
       } else {
         this.listings = SAMPLE_INITIAL_LISTINGS.map((item) => ({
           ...item,
@@ -64,11 +67,14 @@ class ListingService {
         this.persist();
       }
     } catch {
-      this.listings = SAMPLE_INITIAL_LISTINGS.map((item) => ({
-        ...item,
-        isSeedData: true,
-        isDemo: true
-      }));
+      // Production failures must not be disguised with demo inventory.
+      this.listings = process.env.VERCEL || process.env.NODE_ENV === 'production'
+        ? []
+        : SAMPLE_INITIAL_LISTINGS.map((item) => ({
+            ...item,
+            isSeedData: true,
+            isDemo: true
+          }));
     }
     this.isInitialized = true;
   }
