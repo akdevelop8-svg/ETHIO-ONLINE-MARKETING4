@@ -124,26 +124,34 @@ router.post('/chat', async (req, res) => {
     safeHistory.shift();
   }
 
-  const configuredModel = process.env.GEMINI_MODEL?.trim() || 'gemini-3.8-flash';
+  const defaultModel = 'gemini-3.8-flash';
+  const configuredModel = process.env.GEMINI_MODEL?.trim() || defaultModel;
+  const modelCandidates = Array.from(new Set([configuredModel, defaultModel]));
   const ai = new GoogleGenAI({
     apiKey,
     httpOptions: {
-      headers: { 'User-Agent': 'eom-ai-assistant' }
+      headers: { 'User-Agent': 'eom-ai-assistant' },
+      // Keep customer-facing support responsive when the provider is slow.
+      timeout: 12000
     }
   });
 
   let responseText = '';
   let providerError: any = null;
+  let activeModel = configuredModel;
 
-  // Retry only transient provider errors. Invalid credentials/model errors fail fast.
-  for (let attempt = 0; attempt < 3; attempt++) {
+  // Try the configured model first, then the currently supported Flash model
+  // if the configured model name has been retired or is unavailable.
+  for (const model of modelCandidates) {
+    activeModel = model;
     try {
       const chat = ai.chats.create({
-        model: configuredModel,
+        model,
         history: safeHistory,
         config: {
           systemInstruction: SYSTEM_INSTRUCTION,
-          temperature: 0.4
+          temperature: 0.3,
+          maxOutputTokens: 512
         }
       });
       const result = await chat.sendMessage({ message });
@@ -154,9 +162,12 @@ router.post('/chat', async (req, res) => {
     } catch (error: any) {
       providerError = error;
       const status = getProviderStatus(error);
-      const retryable = status === 429 || status === 500 || status === 502 || status === 503 || status === 504;
-      if (!retryable || attempt === 2) break;
-      await new Promise((resolve) => setTimeout(resolve, 750 * (attempt + 1)));
+      // A bad configured model should not disable the assistant if the stable
+      // default model is available. Transient failures return a quick fallback.
+      if ((status === 400 || status === 404) && model !== defaultModel) {
+        continue;
+      }
+      break;
     }
   }
 
@@ -164,7 +175,7 @@ router.post('/chat', async (req, res) => {
     const status = getProviderStatus(providerError);
     // Log provider diagnostics server-side, without returning secrets to the browser.
     console.error('[EOM AI] Request failed:', {
-      model: configuredModel,
+      model: activeModel,
       status,
       message: String(providerError?.message || 'Unknown provider error').slice(0, 500)
     });
