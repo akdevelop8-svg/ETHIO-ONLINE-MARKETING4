@@ -161,7 +161,8 @@ async function createEomApp(): Promise<Express> {
     { communityRouter },
     { notificationsRouter },
     { sellerRouter },
-    { favoritesRouter }
+    { favoritesRouter },
+    { profileRouter }
   ] = await Promise.all([
     import('../api/auth.js'),
     import('../api/admin.js'),
@@ -174,7 +175,8 @@ async function createEomApp(): Promise<Express> {
     import('../api/community.js'),
     import('../api/notifications.js'),
     import('../api/seller.js'),
-    import('../api/favorites.js')
+    import('../api/favorites.js'),
+    import('../api/profile.js')
   ]);
 
   const app = express();
@@ -292,6 +294,7 @@ async function createEomApp(): Promise<Express> {
   app.use('/api/notifications', notificationsRouter);
   app.use('/api/seller', sellerRouter);
   app.use('/api/favorites', favoritesRouter);
+  app.use('/api/profile', profileRouter);
 
   // Unknown API paths always return JSON instead of the SPA HTML document.
   app.use('/api', (_req, res) => {
