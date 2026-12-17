@@ -51,7 +51,14 @@ export const ListingCard: React.FC<ListingCardProps> = ({
             {listing.isNew && <NewBadge />}
           </div>
 
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <img
+              src={listing.sellerAvatarUrl || '/logo.jpg'}
+              alt={listing.sellerName ? listing.sellerName + ' profile' : 'Seller profile'}
+              title={listing.sellerName ? listing.sellerName + ' profile' : 'Seller profile'}
+              className="h-6 w-6 rounded-md border border-slate-700/80 object-cover shrink-0 bg-slate-900"
+              loading="lazy"
+            />
             {onToggleFavorite && (
               <button
                 type="button"
