@@ -141,11 +141,12 @@ async function createEomApp(): Promise<Express> {
 
   const adapter = new PostgresPersistenceAdapter();
   currentAdapter = adapter;
-  // Vercel reloads from PostgreSQL under a request lock, instead of taking a
-  // one-time snapshot that would become stale across serverless instances.
-  if (!isVercelRuntime) {
-    await adapter.loadAllFromDatabase();
-  }
+  // Load the real database snapshot before importing domain services. Some
+  // service singletons initialize during import and seed demo data when their
+  // repository is empty; doing that before this first load could overwrite
+  // real listings in a cold Vercel function. Requests still refresh under the
+  // advisory lock below, so this boot snapshot is not used as request truth.
+  await adapter.loadAllFromDatabase();
   setStorageAdapter(adapter);
 
   // Domain routers are imported after the persistence adapter is registered.
