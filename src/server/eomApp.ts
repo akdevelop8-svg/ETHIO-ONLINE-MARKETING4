@@ -60,6 +60,14 @@ function installServerlessPersistenceMiddleware(app: Express, adapter: PostgresP
         void (async () => {
           let persistenceFailed = false;
           try {
+            // Deliver queued browser notifications before the function returns.
+            // Failures remain in the durable outbox and are retried by the hourly cron.
+            const { pushNotificationService } = await import('../services/notifications/pushNotificationService.js');
+            await pushNotificationService.flushQueued(12);
+          } catch (error: any) {
+            console.warn('[EOM] Push delivery will be retried:', error?.message || error);
+          }
+          try {
             await adapter.flushPendingWrites();
           } catch (error: any) {
             persistenceFailed = true;
@@ -263,6 +271,23 @@ async function createEomApp(): Promise<Express> {
     const settings = defaultStorageAdapter.getAll<any>('site_settings').find((item) => item.id === 'site');
     res.setHeader('Cache-Control', 'no-store');
     res.json({ maintenanceMode: Boolean(settings?.maintenanceMode) });
+  });
+
+  // Protected Vercel Cron endpoint. Preview environments can invoke it manually
+  // with CRON_SECRET; Vercel schedules it hourly on production deployments.
+  app.get('/api/cron/notification-reminders', async (req, res) => {
+    const secret = process.env.CRON_SECRET?.trim();
+    if (!secret || req.header('authorization') !== 'Bearer ' + secret) {
+      return res.status(401).json({ error: 'Unauthorized.' });
+    }
+    try {
+      const { notificationService } = await import('../services/notifications/notificationService.js');
+      const summary = notificationService.sendHourlyReminders();
+      return res.json({ success: true, ...summary });
+    } catch (error: any) {
+      console.error('[EOM] Hourly notification reminder failed:', error?.message || error);
+      return res.status(500).json({ error: 'Notification reminders could not be processed.' });
+    }
   });
 
   // Pause customer-facing API activity during maintenance while keeping admin
