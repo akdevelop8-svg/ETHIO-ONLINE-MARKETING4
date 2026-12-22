@@ -515,6 +515,7 @@ export interface AppNotification {
   isRead: boolean;
   referenceId?: string;
   referenceType?: 'listing' | 'order' | 'transaction' | 'dispute' | 'user' | 'system';
+  lastReminderAt?: string;
   createdAt: string;
 }
 
