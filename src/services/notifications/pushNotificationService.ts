@@ -95,11 +95,14 @@ class PushNotificationService {
     return { success: true, configured: true };
   }
 
-  public removeSubscriptions(userId: string): number {
-    const remaining = this.getSubscriptions().filter((item) => item.userId !== userId);
-    const removed = this.getSubscriptions().length - remaining.length;
-    defaultStorageAdapter.batchSave(SUBSCRIPTION_COLLECTION, remaining);
-    return removed;
+  public removeSubscription(userId: string, endpointInput: unknown): number {
+    const endpoint = asText(endpointInput, 2048);
+    if (!endpoint) throw new Error('The device push endpoint is required.');
+    const id = createHash('sha256').update(endpoint).digest('hex');
+    const record = this.getSubscriptions().find((item) => item.id === id && item.userId === userId);
+    if (!record) return 0;
+    defaultStorageAdapter.delete(SUBSCRIPTION_COLLECTION, id);
+    return 1;
   }
 
   private matchingSubscriptions(recipientId: string): PushSubscriptionRecord[] {
