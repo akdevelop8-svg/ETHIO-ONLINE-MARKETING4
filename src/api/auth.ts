@@ -44,10 +44,13 @@ authRouter.post('/login', authRateLimiter, async (req, res) => {
     const loginPhoneCheck = validateEthiopianPhone(identifier);
     const normalizedLoginPhone = loginPhoneCheck.isValid ? loginPhoneCheck.normalized : identifier.trim();
 
-    // Admin sign-in accepts the reserved handles and the configured admin email.
+    // EOM is the primary admin login handle. Keep the previous handle as a temporary legacy alias.
     const configuredAdminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+    const configuredAdminUsername = (process.env.ADMIN_USERNAME || 'EOM').trim().toLowerCase().replace(/^@/, '');
     const isConfiguredAdminEmail = Boolean(configuredAdminEmail) && cleanIdent === configuredAdminEmail;
     const isAdminIdent =
+      bareIdent === configuredAdminUsername ||
+      bareIdent === 'eom' ||
       bareIdent === 'ak_market' ||
       cleanIdent === 'ak_market@eom.et' ||
       bareIdent === 'exo_smm' ||
@@ -82,8 +85,8 @@ authRouter.post('/login', authRateLimiter, async (req, res) => {
         id: 'usr-admin-01',
         email: configuredAdminEmail || 'ak_market@eom.et',
         phone: '+251911000001',
-        fullName: 'Administrator (@AK_MARKET)',
-        username: '@AK_MARKET',
+        fullName: 'Administrator (@EOM)',
+        username: '@EOM',
         role: 'ADMIN',
         authRole: 'admin',
         isVerified: true,
