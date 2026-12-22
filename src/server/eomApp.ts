@@ -12,6 +12,7 @@ import {
   errorHandlerMiddleware
 } from '../middleware/securityMiddleware.js';
 import { generalApiRateLimiter } from '../middleware/rateLimiter.js';
+import { waitUntil } from '@vercel/functions';
 
 const isVercelRuntime = process.env.VERCEL === '1' || Boolean(process.env.VERCEL_ENV);
 const REQUEST_LOCK_ID = '8726642118';
@@ -31,6 +32,41 @@ function shouldSkipServerlessStorageLock(originalUrl: string): boolean {
  * refreshed before each request. This prevents separate serverless instances
  * from silently operating on stale copies of backend_storage.
  */
+
+/**
+ * Drain push deliveries after a persisted API response. Run in a fresh
+ * transaction under the same advisory lock as regular API writes so a warm
+ * serverless instance cannot flush a stale collection snapshot.
+ */
+async function flushPushQueueInBackground(adapter: PostgresPersistenceAdapter): Promise<void> {
+  if (!requestLockPool) return;
+
+  const client = await requestLockPool.connect();
+  let transactionOpen = false;
+  try {
+    await client.query('BEGIN');
+    transactionOpen = true;
+    await client.query('SELECT pg_advisory_xact_lock($1::bigint)', [REQUEST_LOCK_ID]);
+
+    await adapter.flushPendingWrites();
+    await adapter.loadAllFromDatabase();
+
+    const { pushNotificationService } = await import('../services/notifications/pushNotificationService.js');
+    await pushNotificationService.flushAllQueued(40);
+    await adapter.flushPendingWrites();
+
+    await client.query('COMMIT');
+    transactionOpen = false;
+  } catch (error) {
+    if (transactionOpen) {
+      await client.query('ROLLBACK').catch(() => undefined);
+    }
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
 function installServerlessPersistenceMiddleware(app: Express, adapter: PostgresPersistenceAdapter): void {
   app.use('/api', async (req: Request, res: Response, next: NextFunction) => {
     if (shouldSkipServerlessStorageLock(req.originalUrl)) return next();
@@ -66,18 +102,6 @@ function installServerlessPersistenceMiddleware(app: Express, adapter: PostgresP
             console.error('[EOM] Could not confirm persistence before response:', error?.message || error);
           }
 
-          if (!persistenceFailed) {
-            try {
-              // The event and push outbox are now present in the transaction snapshot.
-              // Deliver before response; then persist the outbox acknowledgement.
-              const { pushNotificationService } = await import('../services/notifications/pushNotificationService.js');
-              await pushNotificationService.flushQueued(12);
-              await adapter.flushPendingWrites();
-            } catch (error: any) {
-              console.warn('[EOM] Push delivery will be retried:', error?.message || error);
-            }
-          }
-
           try {
             await lockClient!.query(persistenceFailed ? 'ROLLBACK' : 'COMMIT');
           } catch (error: any) {
@@ -86,6 +110,16 @@ function installServerlessPersistenceMiddleware(app: Express, adapter: PostgresP
             await lockClient!.query('ROLLBACK').catch(() => undefined);
           } finally {
             lockClient!.release();
+          }
+
+          // Save the database work before scheduling push delivery. User-facing
+          // API responses no longer wait for an external browser push provider.
+          if (!persistenceFailed && req.method !== 'GET' && req.method !== 'HEAD') {
+            waitUntil(
+              flushPushQueueInBackground(adapter).catch((error: any) => {
+                console.warn('[EOM] Background push delivery will be retried:', error?.message || error);
+              })
+            );
           }
 
           if (persistenceFailed && !res.headersSent) {
@@ -288,7 +322,7 @@ async function createEomApp(): Promise<Express> {
       const { notificationService } = await import('../services/notifications/notificationService.js');
       const { pushNotificationService } = await import('../services/notifications/pushNotificationService.js');
       const summary = notificationService.sendHourlyReminders();
-      const pushDelivery = await pushNotificationService.flushQueued(240);
+      const pushDelivery = await pushNotificationService.flushAllQueued(40);
       return res.json({ success: true, ...summary, pushDelivery });
     } catch (error: any) {
       console.error('[EOM] Hourly notification reminder failed:', error?.message || error);
