@@ -56,7 +56,7 @@ async function runPhase16NotificationSuite(): Promise<void> {
   );
   assert(
     !notifications.getNotificationsForUser(stranger).some((item) => item.id === privateMessage.id),
-    'An unrelated account cannot see another user's private notification.'
+    "An unrelated account cannot see another user's private notification."
   );
   assert(
     !notifications.getNotificationsForUser(adminOne).some((item) => item.id === privateMessage.id),
