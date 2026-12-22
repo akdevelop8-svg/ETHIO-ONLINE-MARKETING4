@@ -28,10 +28,43 @@ const MainApp: React.FC = () => {
   const [activePaymentTx, setActivePaymentTx] = useState<Transaction | null>(null);
   const [maintenanceMode, setMaintenanceMode] = useState(false);
   const [showStartupSplash, setShowStartupSplash] = useState(true);
+  const [isSplashExiting, setIsSplashExiting] = useState(false);
 
   useEffect(() => {
-    const splashTimer = window.setTimeout(() => setShowStartupSplash(false), 5000);
-    return () => window.clearTimeout(splashTimer);
+    const exitTimer = window.setTimeout(() => setIsSplashExiting(true), 4500);
+    const hideTimer = window.setTimeout(() => setShowStartupSplash(false), 5000);
+    return () => {
+      window.clearTimeout(exitTimer);
+      window.clearTimeout(hideTimer);
+    };
+  }, []);
+
+  useEffect(() => {
+    let flashTimer = 0;
+    const handleButtonPress = (event: Event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const control = target.closest('button, a, [role="button"], input[type="submit"], input[type="button"]');
+      if (!control || (control instanceof HTMLButtonElement && control.disabled)) return;
+
+      const pointer = event instanceof PointerEvent ? event : null;
+      if (pointer) {
+        document.body.style.setProperty('--eom-tap-x', pointer.clientX + 'px');
+        document.body.style.setProperty('--eom-tap-y', pointer.clientY + 'px');
+      }
+      document.body.classList.remove('eom-tap-flash');
+      void document.body.offsetWidth;
+      document.body.classList.add('eom-tap-flash');
+      window.clearTimeout(flashTimer);
+      flashTimer = window.setTimeout(() => document.body.classList.remove('eom-tap-flash'), 420);
+    };
+
+    document.addEventListener('pointerdown', handleButtonPress, true);
+    return () => {
+      document.removeEventListener('pointerdown', handleButtonPress, true);
+      window.clearTimeout(flashTimer);
+      document.body.classList.remove('eom-tap-flash');
+    };
   }, []);
 
   useEffect(() => {
@@ -116,7 +149,7 @@ const MainApp: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#05070A] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-950/40 via-[#05070A] to-[#05070A] text-slate-100 flex flex-col font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+    <div className={`eom-app-frame min-h-screen bg-[#05070A] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-950/40 via-[#05070A] to-[#05070A] text-slate-100 flex flex-col font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200 ${showStartupSplash ? '' : 'eom-app-enter'}`}>
       {/* Top Header */}
       <Header
         activeTab={currentTab}
@@ -147,8 +180,8 @@ const MainApp: React.FC = () => {
       <AiAssistant />
 
       {showStartupSplash && (
-        <div className="fixed inset-0 z-[100] flex min-h-screen items-center justify-center bg-[#05070A] px-6" role="status" aria-live="polite" aria-label="Loading Ethio Online Market">
-          <div className="flex flex-col items-center gap-5 text-center">
+        <div className={`eom-startup-splash fixed inset-0 z-[100] flex min-h-screen items-center justify-center bg-[#05070A] px-6 ${isSplashExiting ? 'eom-startup-exiting' : ''}`} role="status" aria-live="polite" aria-label="Loading Ethio Online Market">
+          <div className="eom-startup-content flex flex-col items-center gap-5 text-center">
             <div className="relative flex h-28 w-28 items-center justify-center">
               <span className="absolute inset-0 rounded-full border-[3px] border-indigo-400/20 border-t-amber-400 animate-spin" />
               <span className="absolute inset-[7px] rounded-full border border-sky-400/30" />
