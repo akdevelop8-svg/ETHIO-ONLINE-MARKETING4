@@ -739,8 +739,8 @@ class ListingService {
 
     const timestamp = new Date().toISOString();
     const normalizedAdminUsername = adminUser.username?.replace(/^@/, '').toLowerCase();
-    const adminHandle = normalizedAdminUsername === 'ak_market'
-      ? '@AK_MARKET'
+    const adminHandle = normalizedAdminUsername === 'mr_ebek'
+      ? '@MR_EBEK'
       : normalizedAdminUsername === 'exo_smm'
         ? '@EXO_SMM'
         : adminUser.username || `@${adminUser.fullName?.replace(/\s+/g, '_').toLowerCase()}` || 'Admin';
