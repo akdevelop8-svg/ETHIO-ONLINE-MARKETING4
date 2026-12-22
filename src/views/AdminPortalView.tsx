@@ -19,6 +19,7 @@ import { AdminUsersView } from '../components/admin/AdminUsersView';
 import { AdminAuditLogView } from '../components/admin/AdminAuditLogView';
 import { AdminDisputesView } from '../components/admin/AdminDisputesView';
 import { AdminPayoutsView } from '../components/admin/AdminPayoutsView';
+import { AdminBroadcastView } from '../components/admin/AdminBroadcastView';
 import { Tabs } from '../components/common/Tabs';
 import { Button } from '../components/common/Button';
 import { PAYMENT_METHODS_DATA } from '../constants';
@@ -35,7 +36,7 @@ interface AdminPaymentMethod {
 
 export const AdminPortalView: React.FC = () => {
   const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState<'payments' | 'listings' | 'orders' | 'disputes' | 'users' | 'audit' | 'site' | 'payouts'>('payments');
+  const [activeTab, setActiveTab] = useState<'payments' | 'listings' | 'orders' | 'disputes' | 'users' | 'audit' | 'site' | 'payouts' | 'broadcast'>('payments');
   const [transactions, setTransactions] = useState<any[]>([]);
   const [orders, setOrders] = useState<any[]>([]);
   const [listings, setListings] = useState<any[]>([]);
@@ -125,7 +126,8 @@ export const AdminPortalView: React.FC = () => {
     { id: 'orders', label: `Orders (${orders.filter((o) => o.status === 'PROCESSING').length})` },
     { id: 'users', label: `Users (${users.length})` },
     { id: 'audit', label: 'Audit Trail' },
-    { id: 'site', label: 'Site & Payment Settings' }
+    { id: 'site', label: 'Site & Payment Settings' },
+    { id: 'broadcast', label: 'Broadcast' }
   ];
 
   return (
@@ -182,6 +184,8 @@ export const AdminPortalView: React.FC = () => {
       {activeTab === 'audit' && (
         <AdminAuditLogView currentUser={user} />
       )}
+
+      {activeTab === 'broadcast' && <AdminBroadcastView />}
 
       {activeTab === 'site' && (
         <>
