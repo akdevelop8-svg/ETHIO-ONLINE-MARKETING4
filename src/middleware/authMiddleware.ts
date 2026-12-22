@@ -100,8 +100,8 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
         id: decodedId,
         email: isExo ? 'exo_smm@eom.et' : 'ak_market@eom.et',
         phone: isExo ? '+251911000002' : '+251911000001',
-        fullName: 'Administrator (' + (isExo ? '@EXO_SMM' : '@AK_MARKET') + ')',
-        username: isExo ? '@EXO_SMM' : '@AK_MARKET',
+        fullName: 'Administrator (' + (isExo ? '@EXO_SMM' : '@EOM') + ')',
+        username: isExo ? '@EXO_SMM' : '@EOM',
         role: 'ADMIN',
         authRole: 'admin',
         isVerified: true,
@@ -121,6 +121,13 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
 
     if (!user.isActive) {
       return res.status(403).json({ error: 'Forbidden: Account suspended or deactivated' });
+    }
+
+    // Keep the primary administrator's visible login identity consistent after loading
+    // the persisted database row (which may still contain the former handle).
+    if (user.id === 'usr-admin-01') {
+      user.username = '@EOM';
+      user.fullName = 'Administrator (@EOM)';
     }
 
     // Load the saved profile photo so account, seller, and admin screens agree.
