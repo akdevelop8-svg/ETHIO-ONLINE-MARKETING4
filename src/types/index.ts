@@ -318,6 +318,8 @@ export interface Listing {
   isDemo?: boolean;
   createdAt: string;
   updatedAt: string;
+  /** Hide a listing publicly while retaining its order and audit history. */
+  isHiddenFromMarketplace?: boolean;
 }
 
 export interface Order {
