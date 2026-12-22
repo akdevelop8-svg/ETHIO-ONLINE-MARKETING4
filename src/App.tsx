@@ -27,6 +27,13 @@ const MainApp: React.FC = () => {
   const [activePaymentOrder, setActivePaymentOrder] = useState<Order | null>(null);
   const [activePaymentTx, setActivePaymentTx] = useState<Transaction | null>(null);
   const [maintenanceMode, setMaintenanceMode] = useState(false);
+  const [showStartupSplash, setShowStartupSplash] = useState(true);
+
+  // Display the logo loader once per full page visit, not on tab changes or scroll.
+  useEffect(() => {
+    const timer = window.setTimeout(() => setShowStartupSplash(false), 8000);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -163,6 +170,31 @@ const MainApp: React.FC = () => {
             setActivePaymentTx(null);
           }}
         />
+      )}
+
+      {showStartupSplash && (
+        <div
+          className="fixed inset-0 z-[100] flex min-h-[100dvh] items-center justify-center bg-[#05070A] px-6"
+          role="status"
+          aria-live="polite"
+          aria-label="Loading Ethio Online Market"
+        >
+          <div className="flex flex-col items-center gap-5 text-center">
+            <div className="relative flex h-28 w-28 items-center justify-center">
+              <span className="absolute inset-0 rounded-full border-[3px] border-indigo-400/20 border-t-amber-400 animate-spin" />
+              <span className="absolute inset-[7px] rounded-full border border-sky-400/30" />
+              <img
+                src="/logo.jpg"
+                alt="Ethio Online Market"
+                className="h-20 w-20 rounded-2xl object-cover shadow-xl shadow-indigo-500/20"
+              />
+            </div>
+            <div>
+              <p className="text-lg font-black tracking-wide text-white">ኢትዮ ONLINE MARKET</p>
+              <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.28em] text-indigo-300">Loading Marketplace</p>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
