@@ -10,67 +10,66 @@
     100% { transform: perspective(1000px) rotateY(360deg); }
   }
 }
- 
-/* Gentle app entrance after the five-second logo loader. */
-.eom-startup-splash {
-  opacity: 1;
-  transform: translateZ(0);
-  will-change: opacity, transform;
-}
-.eom-startup-exiting {
-  pointer-events: none;
-  animation: eom-startup-fade-out 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-.eom-startup-content {
-  animation: eom-startup-breathe 2.8s ease-in-out infinite;
-}
-.eom-app-enter {
-  animation: eom-app-flow-in 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@keyframes eom-startup-fade-out {
-  from { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
-  to { opacity: 0; transform: translateY(-8px) scale(1.015); filter: blur(3px); }
-}
-@keyframes eom-startup-breathe {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-3px) scale(1.012); }
-}
-@keyframes eom-app-flow-in {
-  from { opacity: .72; transform: translateY(12px); filter: blur(2px); }
-  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+
+/* Mobile-first layout and stable viewport navigation. */
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
 }
 
-/* Short, low-opacity colour glow on a tap; the site's black background stays intact. */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 2147483000;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(
-    circle at var(--eom-tap-x, 50%) var(--eom-tap-y, 48%),
-    rgba(99, 102, 241, .17) 0%,
-    rgba(14, 165, 233, .075) 24%,
-    transparent 58%
-  );
-}
-body.eom-tap-flash::after {
-  animation: eom-tap-glow 420ms ease-out both;
-}
-@keyframes eom-tap-glow {
-  0% { opacity: 0; }
-  28% { opacity: 1; }
-  100% { opacity: 0; }
+html {
+  min-width: 320px;
+  overflow-x: clip;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .eom-startup-content,
-  .eom-startup-exiting,
-  .eom-app-enter,
-  body.eom-tap-flash::after {
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
+body {
+  margin: 0;
+  min-width: 320px;
+  overflow-x: clip;
+  background: #05070A;
+}
+
+#root {
+  min-height: 100dvh;
+}
+
+.eom-app-frame {
+  position: relative;
+  width: 100%;
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
+/* Keep page content clear of the fixed five-button navigation. */
+.eom-main-content {
+  box-sizing: border-box;
+  padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
+}
+
+/* Fixed directly to the viewport, never to a scrolling/transformed parent. */
+.eom-bottom-nav {
+  position: fixed !important;
+  inset-inline: 0;
+  bottom: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding-top: 0.375rem;
+  padding-bottom: calc(0.375rem + env(safe-area-inset-bottom));
+  transform: none !important;
+  z-index: 60;
+}
+
+.eom-bottom-nav > div {
+  width: 100%;
+  max-width: 36rem;
+  margin-inline: auto;
+}
+
+@supports not (height: 100dvh) {
+  #root,
+  .eom-app-frame {
+    min-height: 100vh;
   }
 }
-
