@@ -115,11 +115,17 @@ function installServerlessPersistenceMiddleware(app: Express, adapter: PostgresP
           // Save the database work before scheduling push delivery. User-facing
           // API responses no longer wait for an external browser push provider.
           if (!persistenceFailed && req.method !== 'GET' && req.method !== 'HEAD') {
-            waitUntil(
-              flushPushQueueInBackground(adapter).catch((error: any) => {
-                console.warn('[EOM] Background push delivery will be retried:', error?.message || error);
-              })
-            );
+            try {
+              waitUntil(
+                flushPushQueueInBackground(adapter).catch((error: any) => {
+                  console.warn('[EOM] Background push delivery will be retried:', error?.message || error);
+                })
+              );
+            } catch (error: any) {
+              // A scheduling-context issue must never turn a saved customer
+              // action into a failed API response. Cron will retry the outbox.
+              console.warn('[EOM] Could not schedule background push delivery:', error?.message || error);
+            }
           }
 
           if (persistenceFailed && !res.headersSent) {
