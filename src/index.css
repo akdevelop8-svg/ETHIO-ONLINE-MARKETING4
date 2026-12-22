@@ -10,3 +10,67 @@
     100% { transform: perspective(1000px) rotateY(360deg); }
   }
 }
+ 
+/* Gentle app entrance after the five-second logo loader. */
+.eom-startup-splash {
+  opacity: 1;
+  transform: translateZ(0);
+  will-change: opacity, transform;
+}
+.eom-startup-exiting {
+  pointer-events: none;
+  animation: eom-startup-fade-out 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.eom-startup-content {
+  animation: eom-startup-breathe 2.8s ease-in-out infinite;
+}
+.eom-app-enter {
+  animation: eom-app-flow-in 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes eom-startup-fade-out {
+  from { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+  to { opacity: 0; transform: translateY(-8px) scale(1.015); filter: blur(3px); }
+}
+@keyframes eom-startup-breathe {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-3px) scale(1.012); }
+}
+@keyframes eom-app-flow-in {
+  from { opacity: .72; transform: translateY(12px); filter: blur(2px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+/* Short, low-opacity colour glow on a tap; the site's black background stays intact. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle at var(--eom-tap-x, 50%) var(--eom-tap-y, 48%),
+    rgba(99, 102, 241, .17) 0%,
+    rgba(14, 165, 233, .075) 24%,
+    transparent 58%
+  );
+}
+body.eom-tap-flash::after {
+  animation: eom-tap-glow 420ms ease-out both;
+}
+@keyframes eom-tap-glow {
+  0% { opacity: 0; }
+  28% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eom-startup-content,
+  .eom-startup-exiting,
+  .eom-app-enter,
+  body.eom-tap-flash::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
