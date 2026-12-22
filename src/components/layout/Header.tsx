@@ -50,7 +50,7 @@ export const Header: React.FC<HeaderProps> = ({
                 ኢትዮ ONLINE MARKET
               </h1>
               <span className="text-[9px] text-indigo-400 font-bold uppercase tracking-[0.2em]">
-                Verified Escrow Node
+                Trade with Confidence · Grow with Opportunity
               </span>
             </div>
           </button>
