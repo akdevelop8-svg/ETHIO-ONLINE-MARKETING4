@@ -111,7 +111,7 @@ export const AdminPortalView: React.FC = () => {
         </div>
         <h3 className="text-base font-bold text-slate-100">Admin Authorization Required</h3>
         <p className="text-xs text-slate-400">
-          This portal is restricted to authorized ኢትዮ Online Market administrators. @AK_MARKET is the Leader Admin, and @EXO_SMM manages Operations & Moderation, including payment verification, dispute settlement, and escrow release.
+          This portal is available to every authorized EOM administrator. All administrators have equal access to payment verification, receiving-account settings, moderation, disputes, payouts, and website controls.
         </p>
       </div>
     );
@@ -125,7 +125,7 @@ export const AdminPortalView: React.FC = () => {
     { id: 'orders', label: `Orders (${orders.filter((o) => o.status === 'PROCESSING').length})` },
     { id: 'users', label: `Users (${users.length})` },
     { id: 'audit', label: 'Audit Trail' },
-    { id: 'site', label: 'Site Controls' }
+    { id: 'site', label: 'Site & Payment Settings' }
   ];
 
   return (
@@ -205,15 +205,15 @@ export const AdminPortalView: React.FC = () => {
         </div>
         <div className="rounded-2xl border border-slate-800 bg-[#121824] p-5 space-y-4">
           <div>
-            <h3 className="text-sm font-bold text-slate-100">Customer Deposit Methods</h3>
-            <p className="mt-1 text-xs text-slate-400">Customers can deposit only through Telebirr, CBE or M-Pesa. Enable CBE after entering its current receiving account.</p>
+            <h3 className="text-sm font-bold text-slate-100">Payment Methods & Receiving Accounts</h3>
+            <p className="mt-1 text-xs text-slate-400">Every administrator can enable or disable a method and update its receiving phone/account number, account holder, display name, and instructions. Changes apply to new payment instructions; existing transactions keep their original selected method.</p>
           </div>
           <div className="space-y-3">
             {paymentMethods.map((method) => (
               <div key={method.id} className="rounded-xl border border-slate-800 bg-black/20 p-3 space-y-3">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-2">
-                    <PaymentMethodIcon method={method.id} className="h-7 w-7 shrink-0" />
+                    <PaymentMethodIcon method={method.id} className="h-10 w-14 shrink-0" />
                     <div className="min-w-0">
                       <div className="text-xs font-bold text-slate-100">{method.name}</div>
                       <div className="text-[10px] text-slate-500">{method.description}</div>
@@ -247,7 +247,7 @@ export const AdminPortalView: React.FC = () => {
           <div className="flex justify-end">
             <Button variant="primary" size="md" isLoading={isSavingPayments} onClick={savePaymentMethods}>Save Payment Methods</Button>
           </div>
-          <p className="text-[10px] text-slate-500">Changes are saved in the EOM settings store and recorded in the admin audit log. Do not enable an account until its details have been checked.</p>
+          <p className="text-[10px] text-slate-500">All administrators can manage these settings equally. Changes are saved in the EOM settings store and recorded in the admin audit log. Verify the receiving account independently before enabling a method.</p>
         </div>
         </>
       )}
