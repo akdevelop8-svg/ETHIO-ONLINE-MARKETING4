@@ -4,7 +4,6 @@ import {
   ShieldCheck, 
   Copy, 
   Check, 
-  Send, 
   Building2, 
   AlertCircle, 
   Info,
