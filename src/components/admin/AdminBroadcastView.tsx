@@ -71,7 +71,7 @@ export const AdminBroadcastView: React.FC = () => {
           />
           <span className="mt-1 block text-right text-[10px] text-slate-500">{message.length}/2000</span>
         </label>
-        <Button type="submit" variant="primary" size="md" fullWidth isLoading={isSending} disabled={title.trim().length < 3 || message.trim().length < 3}>
+        <Button type="submit" variant="primary" size="md" fullWidth disabled={isSending || title.trim().length < 3 || message.trim().length < 3}>
           <Send className="mr-2 inline h-4 w-4" /> Send to all active customers
         </Button>
         {lastResult !== null && (
