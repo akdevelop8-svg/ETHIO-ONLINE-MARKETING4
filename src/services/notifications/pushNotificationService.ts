@@ -150,9 +150,9 @@ class PushNotificationService {
     });
   }
 
-  public async flushQueued(maxItems = 30): Promise<{ attempted: number; delivered: number; expired: number }> {
+  public async flushQueued(maxItems = 30): Promise<{ attempted: number; delivered: number; expired: number; processed: number }> {
     const config = this.getPublicConfig();
-    if (!config.configured) return { attempted: 0, delivered: 0, expired: 0 };
+    if (!config.configured) return { attempted: 0, delivered: 0, expired: 0, processed: 0 };
 
     const subject = process.env.VAPID_SUBJECT!.trim();
     const privateKey = process.env.VAPID_PRIVATE_KEY!.trim();
@@ -166,6 +166,7 @@ class PushNotificationService {
     let attempted = 0;
     let delivered = 0;
     let expired = 0;
+    let processed = 0;
     let cursor = 0;
 
     // Bound concurrency to keep each serverless flush responsive without
@@ -218,6 +219,7 @@ class PushNotificationService {
         }
         if (hadTransientFailure) item.attempts += 1;
 
+        processed += 1;
         const currentSubscriptions = this.matchingSubscriptions(item.recipientId);
         const allDelivered = currentSubscriptions.every((subscription) => sent.has(subscription.id));
         const tooOld = now - Date.parse(item.createdAt) > 7 * 24 * 60 * 60 * 1000;
@@ -232,7 +234,35 @@ class PushNotificationService {
     };
 
     await Promise.all(Array.from({ length: workerCount }, () => worker()));
-    return { attempted, delivered, expired };
+    return { attempted, delivered, expired, processed };
+  }
+
+  /**
+   * Drain multiple bounded outbox batches. Intended for Vercel background
+   * work and the scheduled retry endpoint, never for a customer-facing wait.
+   */
+  public async flushAllQueued(maxBatches = 40): Promise<{
+    attempted: number;
+    delivered: number;
+    expired: number;
+    processed: number;
+    batches: number;
+  }> {
+    const totals = { attempted: 0, delivered: 0, expired: 0, processed: 0, batches: 0 };
+    const batchLimit = Math.max(1, Math.min(40, Math.floor(maxBatches)));
+
+    for (let batchIndex = 0; batchIndex < batchLimit; batchIndex += 1) {
+      const result = await this.flushQueued(240);
+      totals.attempted += result.attempted;
+      totals.delivered += result.delivered;
+      totals.expired += result.expired;
+      totals.processed += result.processed;
+      totals.batches += 1;
+
+      if (result.processed < 240) break;
+    }
+
+    return totals;
   }
 }
 
