@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "Ethio Online Market",
+  "short_name": "EOM",
+  "description": "Ethio Online Market notifications and marketplace.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#05070A",
+  "theme_color": "#05070A",
+  "icons": [
+    {
+      "src": "/logo.jpg",
+      "sizes": "any",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
