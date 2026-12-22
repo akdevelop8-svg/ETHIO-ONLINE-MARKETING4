@@ -98,8 +98,9 @@ notificationsRouter.post('/broadcast', requireAuth, requireAdmin, async (req: Au
       referenceType: 'system'
     });
 
-    const pushDelivery = await pushNotificationService.flushQueued(240);
-    res.json({ success: true, recipients: recipientIds.length, pushDelivery });
+    // Notifications are persisted in each private inbox immediately.
+    // The Vercel request finalizer drains the push outbox after the response.
+    res.json({ success: true, recipients: recipientIds.length, pushQueued: true });
   } catch (err: any) {
     res.status(400).json({ error: err.message || 'The customer broadcast could not be sent.' });
   }
