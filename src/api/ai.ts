@@ -85,6 +85,109 @@ const getProviderStatus = (error: any): number | undefined => {
   return Number.isFinite(status) && status > 0 ? status : undefined;
 };
 
+router.post('/chat-stream', async (req, res) => {
+  const message = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
+  if (!message) return res.status(400).json({ error: 'Please enter a message.' });
+  if (message.length > 4000) return res.status(413).json({ error: 'Please shorten your message to 4,000 characters or fewer.' });
+
+  const sendEvent = (payload: unknown) => res.write('data: ' + JSON.stringify(payload) + '\n\n');
+  const finishWithFallback = (reason: string) => {
+    sendEvent({ text: offlineWebsiteAnswer(message), fallback: true, reason });
+    sendEvent({ done: true });
+    return res.end();
+  };
+
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) {
+    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('Connection', 'keep-alive');
+    res.setHeader('X-Accel-Buffering', 'no');
+    return finishWithFallback('AI_NOT_CONFIGURED');
+  }
+
+  const suppliedHistory = Array.isArray(req.body?.history) ? req.body.history : [];
+  let safeHistory = suppliedHistory
+    .filter((entry: any) =>
+      (entry?.role === 'user' || entry?.role === 'model') &&
+      Array.isArray(entry?.parts) &&
+      entry.parts.some((part: any) => typeof part?.text === 'string')
+    )
+    .map((entry: any) => ({
+      role: entry.role,
+      parts: entry.parts
+        .filter((part: any) => typeof part?.text === 'string')
+        .map((part: any) => ({ text: String(part.text).slice(0, 2500) }))
+    }))
+    .slice(-10);
+
+  while (safeHistory.length > 0 && safeHistory[0].role !== 'user') safeHistory.shift();
+
+  const defaultModel = 'gemini-3.8-flash';
+  const configuredModel = process.env.GEMINI_MODEL?.trim() || defaultModel;
+  const models = Array.from(new Set([configuredModel, defaultModel]));
+  const ai = new GoogleGenAI({
+    apiKey,
+    httpOptions: {
+      headers: { 'User-Agent': 'eom-ai-assistant' },
+      timeout: 10000
+    }
+  });
+
+  res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
+  res.setHeader('Connection', 'keep-alive');
+  res.setHeader('X-Accel-Buffering', 'no');
+  res.flushHeaders?.();
+
+  let providerError: any = null;
+  for (const model of models) {
+    try {
+      const chat = ai.chats.create({
+        model,
+        history: safeHistory,
+        config: {
+          systemInstruction: SYSTEM_INSTRUCTION,
+          temperature: 0.25,
+          maxOutputTokens: 384,
+          automaticContinuation: false
+        }
+      });
+      const stream = await chat.sendMessageStream({ message });
+      let sentAnyText = false;
+      for await (const chunk of stream) {
+        if (req.destroyed || res.destroyed) return;
+        const text = chunk.text?.toString() || '';
+        if (text) {
+          sendEvent({ text });
+          sentAnyText = true;
+        }
+      }
+      if (!sentAnyText) throw new Error('AI provider returned an empty response.');
+      sendEvent({ done: true });
+      return res.end();
+    } catch (error: any) {
+      providerError = error;
+      const status = getProviderStatus(error);
+      if ((status === 400 || status === 404) && model !== defaultModel) continue;
+      break;
+    }
+  }
+
+  const status = getProviderStatus(providerError);
+  console.error('[EOM AI] Streaming request failed:', {
+    status,
+    message: String(providerError?.message || 'Unknown provider error').slice(0, 400)
+  });
+  return finishWithFallback(
+    status === 401 || status === 403
+      ? 'AI_PROVIDER_CONFIGURATION'
+      : status === 404
+        ? 'AI_MODEL_UNAVAILABLE'
+        : 'AI_TEMPORARILY_UNAVAILABLE'
+  );
+});
+
 router.post('/chat', async (req, res) => {
   const message = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
 
@@ -132,7 +235,7 @@ router.post('/chat', async (req, res) => {
     httpOptions: {
       headers: { 'User-Agent': 'eom-ai-assistant' },
       // Keep customer-facing support responsive when the provider is slow.
-      timeout: 12000
+      timeout: 10000
     }
   });
 
@@ -151,7 +254,7 @@ router.post('/chat', async (req, res) => {
         config: {
           systemInstruction: SYSTEM_INSTRUCTION,
           temperature: 0.3,
-          maxOutputTokens: 512
+          maxOutputTokens: 384
         }
       });
       const result = await chat.sendMessage({ message });
