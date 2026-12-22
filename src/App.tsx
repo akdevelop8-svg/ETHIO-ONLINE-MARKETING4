@@ -27,45 +27,6 @@ const MainApp: React.FC = () => {
   const [activePaymentOrder, setActivePaymentOrder] = useState<Order | null>(null);
   const [activePaymentTx, setActivePaymentTx] = useState<Transaction | null>(null);
   const [maintenanceMode, setMaintenanceMode] = useState(false);
-  const [showStartupSplash, setShowStartupSplash] = useState(true);
-  const [isSplashExiting, setIsSplashExiting] = useState(false);
-
-  useEffect(() => {
-    const exitTimer = window.setTimeout(() => setIsSplashExiting(true), 4500);
-    const hideTimer = window.setTimeout(() => setShowStartupSplash(false), 5000);
-    return () => {
-      window.clearTimeout(exitTimer);
-      window.clearTimeout(hideTimer);
-    };
-  }, []);
-
-  useEffect(() => {
-    let flashTimer = 0;
-    const handleButtonPress = (event: Event) => {
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-      const control = target.closest('button, a, [role="button"], input[type="submit"], input[type="button"]');
-      if (!control || (control instanceof HTMLButtonElement && control.disabled)) return;
-
-      const pointer = event instanceof PointerEvent ? event : null;
-      if (pointer) {
-        document.body.style.setProperty('--eom-tap-x', pointer.clientX + 'px');
-        document.body.style.setProperty('--eom-tap-y', pointer.clientY + 'px');
-      }
-      document.body.classList.remove('eom-tap-flash');
-      void document.body.offsetWidth;
-      document.body.classList.add('eom-tap-flash');
-      window.clearTimeout(flashTimer);
-      flashTimer = window.setTimeout(() => document.body.classList.remove('eom-tap-flash'), 420);
-    };
-
-    document.addEventListener('pointerdown', handleButtonPress, true);
-    return () => {
-      document.removeEventListener('pointerdown', handleButtonPress, true);
-      window.clearTimeout(flashTimer);
-      document.body.classList.remove('eom-tap-flash');
-    };
-  }, []);
 
   useEffect(() => {
     let active = true;
@@ -149,7 +110,7 @@ const MainApp: React.FC = () => {
   };
 
   return (
-    <div className={`eom-app-frame min-h-screen bg-[#05070A] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-950/40 via-[#05070A] to-[#05070A] text-slate-100 flex flex-col font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200 ${showStartupSplash ? '' : 'eom-app-enter'}`}>
+    <div className="eom-app-frame min-h-[100dvh] min-h-screen w-full min-w-0 overflow-x-hidden bg-[#05070A] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-950/40 via-[#05070A] to-[#05070A] text-slate-100 flex flex-col font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
       {/* Top Header */}
       <Header
         activeTab={currentTab}
@@ -157,7 +118,7 @@ const MainApp: React.FC = () => {
       />
 
       {/* Main Viewport Container */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+      <main className="eom-main-content flex-1 w-full min-w-0 max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
         {maintenanceMode && user?.role !== 'ADMIN' && user?.authRole !== 'admin' ? (
           <div className="mx-auto max-w-xl rounded-3xl border border-amber-500/25 bg-[#101827] p-8 text-center space-y-4">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-300"><ShieldAlert className="h-7 w-7" /></div>
@@ -178,22 +139,6 @@ const MainApp: React.FC = () => {
       />
 
       <AiAssistant />
-
-      {showStartupSplash && (
-        <div className={`eom-startup-splash fixed inset-0 z-[100] flex min-h-screen items-center justify-center bg-[#05070A] px-6 ${isSplashExiting ? 'eom-startup-exiting' : ''}`} role="status" aria-live="polite" aria-label="Loading Ethio Online Market">
-          <div className="eom-startup-content flex flex-col items-center gap-5 text-center">
-            <div className="relative flex h-28 w-28 items-center justify-center">
-              <span className="absolute inset-0 rounded-full border-[3px] border-indigo-400/20 border-t-amber-400 animate-spin" />
-              <span className="absolute inset-[7px] rounded-full border border-sky-400/30" />
-              <img src="/logo.jpg" alt="Ethio Online Market" className="h-20 w-20 rounded-2xl object-cover shadow-xl shadow-indigo-500/20" />
-            </div>
-            <div>
-              <p className="text-lg font-black tracking-wide text-white">ኢትዮ ONLINE MARKET</p>
-              <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.28em] text-indigo-300">Loading Marketplace</p>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Global Auth Modal */}
       <AuthModal />
