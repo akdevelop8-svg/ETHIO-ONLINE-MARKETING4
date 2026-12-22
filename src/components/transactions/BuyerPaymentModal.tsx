@@ -71,7 +71,6 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
     setError(null);
   }, [transaction?.id, transaction?.paymentMethod, transaction?.paymentReference, transaction?.senderName, transaction?.paymentProofNotes, transaction?.paymentProofUrl, user?.fullName]);
   const [copiedAccount, setCopiedAccount] = useState(false);
-  const [copiedAdmin, setCopiedAdmin] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -123,12 +122,6 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
     setTimeout(() => setCopiedAccount(false), 2500);
   };
 
-  const handleCopyAdmin = (username: string) => {
-    navigator.clipboard.writeText(username);
-    setCopiedAdmin(true);
-    showToast(`Admin username ${username} copied!`, 'info');
-    setTimeout(() => setCopiedAdmin(false), 2500);
-  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -324,36 +317,6 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
               </button>
             </div>
 
-            {/* Action Buttons */}
-            <div className="pt-2 flex flex-col sm:flex-row items-center justify-end gap-2.5">
-              <button
-                type="button"
-                onClick={() => handleCopyAdmin('@AK_MARKET')}
-                className="w-full sm:w-auto px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition-colors flex items-center justify-center gap-1.5"
-              >
-                {copiedAdmin ? (
-                  <>
-                    <Check className="w-4 h-4 text-emerald-400" />
-                    <span className="text-emerald-400">Copied @AK_MARKET</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-4 h-4" />
-                    <span>Copy Admin Username</span>
-                  </>
-                )}
-              </button>
-
-              <a
-                href="https://t.me/AK_MARKET"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full sm:w-auto px-5 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2"
-              >
-                <Send className="w-4 h-4" />
-                <span>Contact Admin on Telegram</span>
-              </a>
-            </div>
           </div>
         ) : (
           /* PAYMENT SUBMISSION FORM VIEW */
@@ -429,7 +392,7 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
                             : 'bg-[#141B26] border-slate-800/80 text-slate-300 hover:border-slate-700 hover:bg-[#182232] cursor-pointer'
                       }`}
                     >
-                      <PaymentMethodIcon method={method.id} className="w-8 h-8 shrink-0 rounded-lg shadow-sm" />
+                      <PaymentMethodIcon method={method.id} className="w-14 h-10 shrink-0 shadow-sm" />
                       <div className="min-w-0 flex-1">
                         <div className="text-xs font-bold truncate text-slate-100">
                           {method.name}
