@@ -163,28 +163,44 @@ class PushNotificationService {
     for (const item of pending) {
       const allSubscriptions = this.matchingSubscriptions(item.recipientId);
       const sent = new Set(item.deliveredSubscriptionIds || []);
-      for (const subscription of allSubscriptions) {
-        if (sent.has(subscription.id)) continue;
-        attempted += 1;
+      let hadTransientFailure = false;
+      const targets = allSubscriptions.filter((subscription) => !sent.has(subscription.id));
+
+      const results = await Promise.all(targets.map(async (subscription) => {
         try {
           await webPush.sendNotification(
             subscription.subscription,
             JSON.stringify(item.payload),
             { TTL: 3600, urgency: 'high' }
           );
-          sent.add(subscription.id);
-          delivered += 1;
+          return { id: subscription.id, delivered: true as const };
         } catch (error: any) {
           const statusCode = Number(error?.statusCode || error?.status);
           if (statusCode === 404 || statusCode === 410) {
             defaultStorageAdapter.delete(SUBSCRIPTION_COLLECTION, subscription.id);
-            expired += 1;
-          } else {
-            item.attempts += 1;
-            item.lastError = String(error?.message || 'Push provider request failed').slice(0, 240);
+            return { id: subscription.id, expired: true as const };
           }
+          return {
+            id: subscription.id,
+            failed: true as const,
+            message: String(error?.message || 'Push provider request failed').slice(0, 240)
+          };
+        }
+      }));
+
+      attempted += targets.length;
+      for (const result of results) {
+        if ('delivered' in result) {
+          sent.add(result.id);
+          delivered += 1;
+        } else if ('expired' in result) {
+          expired += 1;
+        } else {
+          hadTransientFailure = true;
+          item.lastError = result.message;
         }
       }
+      if (hadTransientFailure) item.attempts += 1;
 
       const currentSubscriptions = this.matchingSubscriptions(item.recipientId);
       const allDelivered = currentSubscriptions.every((subscription) => sent.has(subscription.id));
@@ -193,11 +209,10 @@ class PushNotificationService {
         defaultStorageAdapter.delete(OUTBOX_COLLECTION, item.id);
       } else {
         item.deliveredSubscriptionIds = Array.from(sent);
-        item.nextAttemptAt = new Date(now + Math.min(30, 2 ** item.attempts) * 60 * 1000).toISOString();
+        item.nextAttemptAt = new Date(now + Math.min(60, 2 ** item.attempts) * 60 * 1000).toISOString();
         defaultStorageAdapter.save(OUTBOX_COLLECTION, item);
       }
     }
-
     return { attempted, delivered, expired };
   }
 }
