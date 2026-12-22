@@ -51,13 +51,15 @@ export const AdminPortalView: React.FC = () => {
   const loadAdminData = async () => {
     if (!user) return;
     try {
-      const allTx = await apiClient.get<any[]>('/admin/transactions');
-      const allOrders = await apiClient.get<any[]>('/admin/orders');
-      const allListings = await apiClient.get<any[]>('/admin/listings');
-      const allUsers = await apiClient.get<any[]>('/admin/users');
-      const allDisputes = await apiClient.get<any[]>('/admin/disputes');
-      const siteSettings = await apiClient.get<{ maintenanceMode: boolean }>('/admin/site-settings');
-      const paymentSettings = await apiClient.get<AdminPaymentMethod[]>('/admin/payment-methods');
+      const [allTx, allOrders, allListings, allUsers, allDisputes, siteSettings, paymentSettings] = await Promise.all([
+        apiClient.get<any[]>('/admin/transactions'),
+        apiClient.get<any[]>('/admin/orders'),
+        apiClient.get<any[]>('/admin/listings'),
+        apiClient.get<any[]>('/admin/users'),
+        apiClient.get<any[]>('/admin/disputes'),
+        apiClient.get<{ maintenanceMode: boolean }>('/admin/site-settings'),
+        apiClient.get<AdminPaymentMethod[]>('/admin/payment-methods')
+      ]);
       setMaintenanceMode(Boolean(siteSettings.maintenanceMode));
       if (Array.isArray(paymentSettings)) setPaymentMethods(paymentSettings);
 
