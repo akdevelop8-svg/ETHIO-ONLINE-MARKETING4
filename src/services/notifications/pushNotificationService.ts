@@ -187,7 +187,7 @@ class PushNotificationService {
             await webPush.sendNotification(
               subscription.subscription,
               JSON.stringify(item.payload),
-              { TTL: 3600, urgency: 'high' }
+              { TTL: 604800, urgency: 'high' }
             );
             return { id: subscription.id, delivered: true as const };
           } catch (error: any) {
