@@ -157,7 +157,7 @@ router.post('/chat-stream', async (req, res) => {
         history: safeHistory,
         config: {
           systemInstruction: SYSTEM_INSTRUCTION,
-          thinkingConfig: { thinkingLevel: 'LOW' },
+          thinkingConfig: { thinkingLevel: 'low' },
           maxOutputTokens: 768
         }
       });
