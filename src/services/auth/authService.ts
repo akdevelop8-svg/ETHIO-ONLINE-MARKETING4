@@ -111,7 +111,7 @@ class AuthService {
           id: 'usr-admin-01',
           email: 'ak_market@eom.et',
           phone: '+251911000001',
-          fullName: 'Leader Admin (@AK_MARKET)',
+          fullName: 'Administrator (@AK_MARKET)',
           username: '@AK_MARKET',
           role: 'ADMIN',
           authRole: 'admin',
@@ -135,7 +135,7 @@ class AuthService {
           id: 'usr-admin-02',
           email: 'exo_smm@eom.et',
           phone: '+251911000002',
-          fullName: 'Ops Admin (@EXO_SMM)',
+          fullName: 'Administrator (@EXO_SMM)',
           username: '@EXO_SMM',
           role: 'ADMIN',
           authRole: 'admin',
@@ -419,7 +419,7 @@ class AuthService {
           id: 'usr-admin-02',
           email: 'exo_smm@eom.et',
           phone: '+251911000002',
-          fullName: 'Ops Admin (@EXO_SMM)',
+          fullName: 'Administrator (@EXO_SMM)',
           username: '@EXO_SMM',
           role: 'ADMIN',
           authRole: 'admin',
@@ -435,7 +435,7 @@ class AuthService {
           id: 'usr-admin-01',
           email: 'ak_market@eom.et',
           phone: '+251911000001',
-          fullName: 'Leader Admin (@AK_MARKET)',
+          fullName: 'Administrator (@AK_MARKET)',
           username: '@AK_MARKET',
           role: 'ADMIN',
           authRole: 'admin',
@@ -836,10 +836,10 @@ class AuthService {
   }
 
   /**
-   * 7. ADMIN AUTHORIZATION GATEKEEPER
-   * Strictly restricts administrative control to the TWO authorized EOM administrators:
-   * - Admin 1: @AK_MARKET
-   * - Admin 2: @EXO_SMM
+   * ADMIN AUTHORIZATION GATEKEEPER
+   * Every active account explicitly assigned the ADMIN role has the same
+   * administrative permissions. Identity names and usernames do not create
+   * different permission tiers.
    */
   public checkAdminAccess(user: User | null): { isAuthorized: boolean; granted: boolean; reason?: 'GUEST_DENIED' | 'FORBIDDEN' | 'INACTIVE' } {
     if (!user) {
@@ -849,24 +849,8 @@ class AuthService {
       return { isAuthorized: false, granted: false, reason: 'INACTIVE' };
     }
 
-    const rawUsername = (user.username || '').toLowerCase().replace(/^@/, '');
-    const rawEmail = (user.email || '').toLowerCase();
-    const isAuthorizedAdminIdentity = 
-      rawUsername === 'ak_market' || 
-      rawUsername === 'exo_smm' || 
-      rawEmail === 'ak_market@eom.et' || 
-      rawEmail === 'exo_smm@eom.et' || 
-      rawEmail === 'ak_market@ethioonline.market' || 
-      rawEmail === 'exo_smm@ethioonline.market' || 
-      user.id === 'usr-admin-01' || 
-      user.id === 'usr-admin-02' || 
-      user.id === 'admin-ak-id' || 
-      user.id === 'admin-exo-id' || 
-      user.id === 'admin-system-bot';
-
     const hasAdminRole = user.authRole === 'admin' || user.role === 'ADMIN';
-
-    if (!hasAdminRole || !isAuthorizedAdminIdentity) {
+    if (!hasAdminRole) {
       return { isAuthorized: false, granted: false, reason: 'FORBIDDEN' };
     }
 
