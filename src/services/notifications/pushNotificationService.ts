@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto';
-import webPush from 'web-push';
+import { createRequire } from 'node:module';
+
+const webPush = createRequire(import.meta.url)('web-push') as typeof import('web-push');
 import { User, AppNotification } from '../../types/index.js';
 import { defaultStorageAdapter } from '../persistence/index.js';
 
