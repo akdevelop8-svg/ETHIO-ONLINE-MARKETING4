@@ -286,8 +286,10 @@ async function createEomApp(): Promise<Express> {
     }
     try {
       const { notificationService } = await import('../services/notifications/notificationService.js');
+      const { pushNotificationService } = await import('../services/notifications/pushNotificationService.js');
       const summary = notificationService.sendHourlyReminders();
-      return res.json({ success: true, ...summary });
+      const pushDelivery = await pushNotificationService.flushQueued(240);
+      return res.json({ success: true, ...summary, pushDelivery });
     } catch (error: any) {
       console.error('[EOM] Hourly notification reminder failed:', error?.message || error);
       return res.status(500).json({ error: 'Notification reminders could not be processed.' });
