@@ -1,151 +1,143 @@
 /**
- * EOM Notification Service & Event Hooks
- * Phase 2 - 8: Platform Operations & Alerts
- * Dispatches internal notifications and provides hook interfaces
- * designed for integration with @Ethio_Online_Marketing_Bot and real-time operational alerts.
+ * EOM Notification Service
+ * Persists private user/admin inbox notifications and queues browser push events.
  */
 
 import { AppNotification, NotificationEventType, User } from '../../types/index.js';
 import { OFFICIAL_BOT_USERNAME } from '../../constants/index.js';
 import { notificationRepository, NotificationRepository } from '../persistence/index.js';
-
-const INITIAL_NOTIFICATIONS: AppNotification[] = [
-  {
-    id: 'notif-001',
-    userId: 'ADMIN',
-    type: 'LISTING_SUBMITTED',
-    title: 'New Channel Pending Review',
-    message: 'Seller Kidus Entertainment submitted Telegram channel "@aradamemes" (62K) for moderation.',
-    isRead: false,
-    referenceId: 'list-mod-001',
-    referenceType: 'listing',
-    createdAt: '2026-08-30T18:30:00Z'
-  },
-  {
-    id: 'notif-002',
-    userId: 'ADMIN',
-    type: 'LISTING_SUBMITTED',
-    title: 'New Channel Pending Review',
-    message: 'Seller Beti Beauty Tips submitted Instagram account "@addis_glamour" (35K) for moderation.',
-    isRead: false,
-    referenceId: 'list-mod-002',
-    referenceType: 'listing',
-    createdAt: '2026-08-30T20:10:00Z'
-  }
-];
+import { pushNotificationService } from './pushNotificationService.js';
 
 class NotificationService {
   private repo: NotificationRepository;
-  private notifications: AppNotification[] = [];
-  private isInitialized = false;
 
   constructor(repo: NotificationRepository = notificationRepository) {
     this.repo = repo;
-    this.init();
   }
 
-  private init() {
-    if (this.isInitialized) return;
-    try {
-      const stored = this.repo.findAll();
-      if (stored && stored.length > 0) {
-        this.notifications = stored;
-      } else {
-        this.notifications = [...INITIAL_NOTIFICATIONS];
-        this.persist();
-      }
-    } catch {
-      this.notifications = [...INITIAL_NOTIFICATIONS];
-    }
-    this.isInitialized = true;
+  private all(): AppNotification[] {
+    return this.repo.findAll().sort((a, b) =>
+      Date.parse(b.createdAt) - Date.parse(a.createdAt)
+    );
   }
 
-  private persist() {
-    try {
-      this.repo.saveAll(this.notifications);
-    } catch {
-      // Storage safety
-    }
-  }
-
-  /**
-   * Dispatch a notification event hook
-   */
   public dispatch(event: {
-    targetUserId: string; // user ID or 'ADMIN'
+    targetUserId: string;
     type: NotificationEventType;
     title: string;
     message: string;
     referenceId?: string;
     referenceType?: 'listing' | 'order' | 'transaction' | 'dispute' | 'user' | 'system';
   }): AppNotification {
-    this.init();
-
     const notif: AppNotification = {
-      id: `notif-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+      id: `notif-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
       userId: event.targetUserId,
       type: event.type,
-      title: event.title,
-      message: event.message,
+      title: event.title.trim().slice(0, 255),
+      message: event.message.trim().slice(0, 4000),
       isRead: false,
       referenceId: event.referenceId,
       referenceType: event.referenceType,
       createdAt: new Date().toISOString()
     };
 
-    this.notifications.unshift(notif);
-    this.persist();
-
-    // Hook entry point for @Ethio_Online_Marketing_Bot webhook dispatch
+    this.repo.save(notif);
+    pushNotificationService.queueNotification(notif);
     this.triggerBotWebhook(notif);
-
     return notif;
   }
 
-  /**
-   * Telegram Bot integration hook
-   */
-  private triggerBotWebhook(notif: AppNotification) {
+  private triggerBotWebhook(notif: AppNotification): void {
     if (typeof window !== 'undefined' && (window as unknown as { __EOM_DEBUG_NOTIF?: boolean }).__EOM_DEBUG_NOTIF) {
       console.log(`[${OFFICIAL_BOT_USERNAME} Hook] Event ${notif.type}:`, notif.message);
     }
   }
 
-  /**
-   * Get notifications for a user or admin
-   */
   public getNotificationsForUser(user: User | null): AppNotification[] {
-    this.init();
     if (!user) return [];
-    if (user.authRole === 'admin' || user.role === 'ADMIN') {
-      return this.notifications.filter((n) => n.userId === 'ADMIN' || n.userId === user.id);
-    }
-    return this.notifications.filter((n) => n.userId === user.id);
+    const isAdmin = user.authRole === 'admin' || user.role === 'ADMIN';
+    return this.all()
+      .filter((item) => item.userId === user.id || (isAdmin && item.userId === 'ADMIN'))
+      .slice(0, 100);
   }
 
-  /**
-   * Mark a notification as read
-   */
+  public queueRecentUnreadPushes(user: User): number {
+    const recentCutoff = Date.now() - 24 * 60 * 60 * 1000;
+    const unread = this.getNotificationsForUser(user)
+      .filter((item) => !item.isRead && Date.parse(item.createdAt) >= recentCutoff)
+      .slice(0, 5)
+      .reverse();
+
+    for (const item of unread) {
+      pushNotificationService.queueNotification(item);
+    }
+    return unread.length;
+  }
+
   public markAsRead(notificationId: string): void {
-    this.init();
-    const item = this.notifications.find((n) => n.id === notificationId);
-    if (item) {
+    const item = this.repo.findById(notificationId);
+    if (!item || item.isRead) return;
+    item.isRead = true;
+    this.repo.save(item);
+  }
+
+  public markAllAsRead(userId: string, isAdmin = false): void {
+    const updated = this.all().filter((item) =>
+      !item.isRead && (item.userId === userId || (isAdmin && item.userId === 'ADMIN'))
+    );
+    for (const item of updated) {
       item.isRead = true;
-      this.persist();
+      this.repo.save(item);
     }
   }
 
   /**
-   * Mark all as read
+   * Called hourly by a protected scheduler. Each user receives at most one
+   * reminder per unread notification per hour, and a single summary push.
    */
-  public markAllAsRead(userId: string, isAdmin = false): void {
-    this.init();
-    this.notifications.forEach((n) => {
-      if (n.userId === userId || (isAdmin && n.userId === 'ADMIN')) {
-        n.isRead = true;
+  public sendHourlyReminders(): { usersReminded: number; unreadItems: number } {
+    const now = Date.now();
+    const timestamp = new Date(now).toISOString();
+    const hourKey = timestamp.slice(0, 13);
+    const grouped = new Map<string, AppNotification[]>();
+
+    for (const item of this.all()) {
+      if (item.isRead) continue;
+      const bucket = grouped.get(item.userId) || [];
+      bucket.push(item);
+      grouped.set(item.userId, bucket);
+    }
+
+    let usersReminded = 0;
+    let unreadItems = 0;
+    for (const [userId, unread] of grouped.entries()) {
+      const due = unread.filter((item) => {
+        const lastReminder = item.lastReminderAt || item.createdAt;
+        const lastTime = Date.parse(lastReminder);
+        return Number.isFinite(lastTime) && now - lastTime >= 60 * 60 * 1000;
+      });
+      if (!due.length) continue;
+
+      for (const item of due) {
+        item.lastReminderAt = timestamp;
+        this.repo.save(item);
       }
-    });
-    this.persist();
+      unreadItems += unread.length;
+      usersReminded += 1;
+
+      pushNotificationService.queueCustom(
+        userId,
+        {
+          title: 'You have unread EOM messages',
+          body: `You have ${unread.length} unread notification(s). Tap to open Ethio Online Market and review them.`,
+          url: '/?eom-open-notifications=1',
+          tag: 'eom-hourly-reminder-' + hourKey
+        },
+        'hourly-reminder:' + userId + ':' + hourKey
+      );
+    }
+
+    return { usersReminded, unreadItems };
   }
 }
 
