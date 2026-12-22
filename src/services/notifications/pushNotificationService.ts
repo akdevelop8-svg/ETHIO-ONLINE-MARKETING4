@@ -120,7 +120,7 @@ class PushNotificationService {
     this.queueCustom(notification.userId, {
       title: notification.title,
       body: notification.message,
-      url: '/?eom-open-notifications=1',
+      url: '/?eom-open-notifications=1&notificationId=' + encodeURIComponent(notification.id),
       tag: notification.id,
       notificationId: notification.id
     }, 'notification:' + notification.id + ':' + notification.userId);
