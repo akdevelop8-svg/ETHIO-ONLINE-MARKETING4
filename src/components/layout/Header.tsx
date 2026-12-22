@@ -1,6 +1,7 @@
 import React from 'react';
-import { Send, Bell, Wallet, Shield, LogIn, LayoutDashboard, Users } from 'lucide-react';
+import { Send, Wallet, Shield, LogIn, LayoutDashboard, Users } from 'lucide-react';
 import { AppTab } from '../../types';
+import { NotificationCenter } from '../common/NotificationCenter';
 import { APP_SHORT_NAME } from '../../constants';
 import { useAuth } from '../../context/AuthContext';
 
@@ -97,16 +98,7 @@ export const Header: React.FC<HeaderProps> = ({
               )}
 
               {/* Notifications */}
-              <button
-                onClick={() => onSelectTab('account')}
-                className="w-8 h-8 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 text-slate-300 flex items-center justify-center transition-colors cursor-pointer relative"
-                title="Account & Notifications"
-              >
-                <Bell className="w-4 h-4" />
-                {!user?.isVerified && (
-                  <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-400 animate-ping" />
-                )}
-              </button>
+              <NotificationCenter onSelectTab={onSelectTab} />
 
               {/* Dashboard Quick Switch */}
               <button
