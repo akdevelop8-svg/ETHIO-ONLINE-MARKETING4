@@ -9,7 +9,7 @@ export interface AdminAuditLogViewProps {
 }
 
 const normalizeAdminLabel = (value: string) => value
-  .replace(/Leader Admin\\s*\\(@AK_MARKET\\)/gi, 'Administrator (@MR_EBEK)')
+  .replace(/Leader Admin\s*\(@AK_MARKET\)/gi, 'Administrator (@MR_EBEK)')
   .replace(/@AK_MARKET/gi, '@MR_EBEK');
 
 export const AdminAuditLogView: React.FC<AdminAuditLogViewProps> = ({ currentUser }) => {
