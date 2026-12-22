@@ -179,21 +179,21 @@ export interface OfficialContact {
 export const OFFICIAL_EOM_CONTACTS: OfficialContact[] = [
   {
     id: 'admin_1',
-    name: 'Leader Admin',
+    name: 'EOM Administrator',
     username: '@AK_MARKET',
-    role: 'Lead Administrator & Escrow Officer',
+    role: 'Administrator',
     url: 'https://t.me/AK_MARKET',
-    badge: 'LEAD ADMIN',
-    description: 'Direct transaction disputes, identity verification & bank release approvals.'
+    badge: 'ADMIN',
+    description: 'Authorized EOM administrator with equal website management, payment, moderation, dispute and escrow permissions.'
   },
   {
     id: 'admin_2',
-    name: 'Admin 2',
+    name: 'EOM Administrator',
     username: '@EXO_SMM',
-    role: 'Operations & Moderation Admin',
+    role: 'Administrator',
     url: 'https://t.me/EXO_SMM',
-    badge: 'OPERATIONS',
-    description: 'Channel listing review, analytics verification & seller onboarding.'
+    badge: 'ADMIN',
+    description: 'Authorized EOM administrator with equal website management, payment, moderation, dispute and escrow permissions.'
   },
   {
     id: 'bot_official',
@@ -417,16 +417,16 @@ export const SAMPLE_INITIAL_LISTINGS: Listing[] = [
 
 export const ESCROW_ADMINS = [
   {
-    name: 'Leader Admin (@AK_MARKET)',
+    name: 'EOM Administrator (@AK_MARKET)',
     telegram: '@AK_MARKET',
-    role: 'Lead Administrator & Escrow Officer',
-    description: 'Direct transaction disputes, identity verification & bank release approvals.'
+    role: 'Administrator',
+    description: 'Equal authority to manage EOM payments, listings, orders, disputes and escrow operations.'
   },
   {
-    name: 'Admin 2 (Operations & Moderation)',
+    name: 'EOM Administrator (@EXO_SMM)',
     telegram: '@EXO_SMM',
-    role: 'Operations & Moderation Admin',
-    description: 'Channel listing review, analytics verification & seller onboarding.'
+    role: 'Administrator',
+    description: 'Equal authority to manage EOM payments, listings, orders, disputes and escrow operations.'
   }
 ];
 
