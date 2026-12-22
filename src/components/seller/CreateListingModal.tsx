@@ -19,6 +19,46 @@ export interface CreateListingModalProps {
 
 const STEPS = ['Channel Info', 'Contact', 'Pricing'];
 
+function compressChannelProfileImage(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      try {
+        const crop = Math.min(image.naturalWidth, image.naturalHeight);
+        const sourceX = Math.floor((image.naturalWidth - crop) / 2);
+        const sourceY = Math.floor((image.naturalHeight - crop) / 2);
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 256;
+        const context = canvas.getContext('2d');
+        if (!context) throw new Error('Could not prepare the channel profile image.');
+        context.drawImage(image, sourceX, sourceY, crop, crop, 0, 0, 256, 256);
+        let quality = 0.84;
+        let dataUrl = canvas.toDataURL('image/jpeg', quality);
+        while (dataUrl.length > 140_000 && quality > 0.48) {
+          quality -= 0.08;
+          dataUrl = canvas.toDataURL('image/jpeg', quality);
+        }
+        URL.revokeObjectURL(objectUrl);
+        if (dataUrl.length > 160_000) {
+          reject(new Error('Channel profile picture is too large after compression. Please choose another image.'));
+          return;
+        }
+        resolve(dataUrl);
+      } catch (error) {
+        URL.revokeObjectURL(objectUrl);
+        reject(error);
+      }
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error('The channel profile picture could not be opened.'));
+    };
+    image.src = objectUrl;
+  });
+}
+
 export const CreateListingModal: React.FC<CreateListingModalProps> = ({ isOpen, onClose, onListingCreated }) => {
   const { user } = useAuth();
   const { showToast } = useToast();
@@ -33,6 +73,8 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({ isOpen, 
   const [isMonetized, setIsMonetized] = useState(false);
   const [proofUrl, setProofUrl] = useState('');
   const [proofName, setProofName] = useState('');
+  const [channelProfileUrl, setChannelProfileUrl] = useState('');
+  const [channelProfileName, setChannelProfileName] = useState('');
   const [sellerPhone, setSellerPhone] = useState(user?.phone || '');
   const [secondaryPhone, setSecondaryPhone] = useState('');
   const [priceETB, setPriceETB] = useState('');
@@ -59,10 +101,34 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({ isOpen, 
     reader.readAsDataURL(file);
   };
 
+
+  const uploadChannelProfile = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setError('Please select an image file for the channel profile picture.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setError('Channel profile picture must be 5MB or smaller.');
+      return;
+    }
+    try {
+      const compressed = await compressChannelProfileImage(file);
+      setChannelProfileUrl(compressed);
+      setChannelProfileName(file.name);
+      setError(null);
+    } catch (uploadError: any) {
+      setError(uploadError.message || 'Channel profile picture could not be prepared.');
+    }
+  };
+
   const nextStep = () => {
     setError(null);
     if (step === 0) {
       if (!title.trim() || !channelUrl.trim() || !followers.trim()) return setError('Complete the channel name, public link, and audience count first.');
+      if (!channelProfileUrl) return setError('Upload the channel profile picture so it can appear on the Marketplace card.');
       if (!proofUrl) return setError('Upload a clear channel analytics screenshot before continuing.');
       if (!/^https?:\/\//i.test(channelUrl.trim())) return setError('Enter the full public channel URL starting with https://');
     }
@@ -97,6 +163,7 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({ isOpen, 
         isMonetized: platform === 'youtube' && isMonetized,
         description: description.trim(),
         analyticsScreenshotUrl: proofUrl,
+        profileImageUrl: channelProfileUrl,
         sellerTelegram: user.username || undefined,
         sellerPhone: sellerPhone.trim(),
         sellerSecondaryPhone: secondaryPhone.trim() || undefined
@@ -173,18 +240,41 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({ isOpen, 
                 </div>
               )}
             </div>
-            <div className="rounded-2xl border border-slate-800 bg-[#0B111D] p-4 space-y-3">
-              <div className="flex items-center gap-2"><ImagePlus className="h-5 w-5 text-rose-300" /><div><h4 className="text-xs font-bold text-slate-100">Screenshot requirements *</h4><p className="text-[10px] text-slate-500">Upload a recent screenshot from the channel's own analytics page.</p></div></div>
-              <div className="grid grid-cols-2 gap-2 text-[10px]">
-                <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-2 text-emerald-200"><CheckCircle2 className="mb-1 h-4 w-4" />Clear, uncropped proof with channel identity and audience metrics.</div>
-                <div className="rounded-xl border border-rose-500/25 bg-rose-500/5 p-2 text-rose-200"><span className="mb-1 block text-sm font-black">×</span>Blurred, edited, unrelated, or incomplete screenshots.</div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="rounded-2xl border border-indigo-500/25 bg-[#0B111D] p-4 space-y-3">
+                <div className="flex items-center gap-2">
+                  <ImagePlus className="h-5 w-5 text-indigo-300" />
+                  <div>
+                    <h4 className="text-xs font-bold text-slate-100">Channel Profile Photo *</h4>
+                    <p className="text-[10px] text-slate-500">This image appears in the small circle beside the channel name on Marketplace.</p>
+                  </div>
+                </div>
+                <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-indigo-400/40 bg-indigo-500/5 p-4 text-xs font-bold text-indigo-200">
+                  <UploadCloud className="h-5 w-5" />{channelProfileName || 'Upload channel profile photo'}
+                  <input type="file" accept="image/*" className="hidden" onChange={uploadChannelProfile} />
+                </label>
+                {channelProfileUrl && (
+                  <div className="flex items-center gap-3 rounded-xl border border-slate-800 bg-[#070B14] p-2.5">
+                    <img src={channelProfileUrl} alt="Channel profile preview" className="h-14 w-14 rounded-full border border-indigo-400/30 object-cover" />
+                    <span className="min-w-0 truncate text-[10px] text-slate-400">Marketplace channel icon preview</span>
+                  </div>
+                )}
+                <p className="text-[10px] text-slate-500">Square profile photo works best. Maximum original file size: 5MB.</p>
               </div>
-              <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-rose-500/40 bg-rose-500/5 p-4 text-xs font-bold text-rose-200">
-                <UploadCloud className="h-5 w-5" />{proofName || 'Upload analytics screenshot'}
-                <input type="file" accept="image/*" className="hidden" onChange={uploadProof} />
-              </label>
-              {proofUrl && <img src={proofUrl} alt="Analytics proof preview" className="max-h-40 w-full rounded-xl border border-slate-800 object-contain" />}
-              <p className="text-[10px] text-slate-500">Upload only proof you are authorized to share. Maximum file size: 2MB.</p>
+
+              <div className="rounded-2xl border border-slate-800 bg-[#0B111D] p-4 space-y-3">
+                <div className="flex items-center gap-2"><ImagePlus className="h-5 w-5 text-rose-300" /><div><h4 className="text-xs font-bold text-slate-100">Account Dashboard / Analytics *</h4><p className="text-[10px] text-slate-500">Upload a recent screenshot from the channel's own analytics page.</p></div></div>
+                <div className="grid grid-cols-2 gap-2 text-[10px]">
+                  <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-2 text-emerald-200"><CheckCircle2 className="mb-1 h-4 w-4" />Clear, uncropped proof with channel identity and audience metrics.</div>
+                  <div className="rounded-xl border border-rose-500/25 bg-rose-500/5 p-2 text-rose-200"><span className="mb-1 block text-sm font-black">×</span>Blurred, edited, unrelated, or incomplete screenshots.</div>
+                </div>
+                <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-rose-500/40 bg-rose-500/5 p-4 text-xs font-bold text-rose-200">
+                  <UploadCloud className="h-5 w-5" />{proofName || 'Upload analytics screenshot'}
+                  <input type="file" accept="image/*" className="hidden" onChange={uploadProof} />
+                </label>
+                {proofUrl && <img src={proofUrl} alt="Analytics proof preview" className="max-h-40 w-full rounded-xl border border-slate-800 object-contain" />}
+                <p className="text-[10px] text-slate-500">Upload only proof you are authorized to share. Maximum file size: 2MB.</p>
+              </div>
             </div>
           </div>
         )}
@@ -193,19 +283,6 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({ isOpen, 
           <div className="rounded-2xl border border-slate-800 bg-[#0B111D] p-4 space-y-4">
             <h4 className="text-sm font-bold text-slate-100">Contact Information</h4>
             <p className="text-[11px] text-slate-400">Add contact numbers so EOM can reach you about verification and listing status.</p>
-            <div className="flex items-center gap-3 rounded-xl border border-indigo-500/20 bg-indigo-500/5 p-3">
-              <img
-                src={user?.avatarUrl || '/logo.jpg'}
-                alt={user?.fullName ? user.fullName + ' profile' : 'Your seller profile'}
-                className="h-12 w-12 shrink-0 rounded-full border-2 border-indigo-400/30 object-cover bg-slate-900"
-              />
-              <div className="min-w-0">
-                <span className="block text-xs font-bold text-slate-100">Marketplace seller profile</span>
-                <p className="mt-1 text-[10px] leading-relaxed text-slate-400">
-                  This is the profile photo buyers will see beside your seller details. You can change it from Account → User Profile.
-                </p>
-              </div>
-            </div>
             <Input label="Primary phone number *" placeholder="+251..." value={sellerPhone} onChange={(e) => setSellerPhone(e.target.value)} required />
             <Input label="Secondary phone number (optional)" placeholder="+251..." value={secondaryPhone} onChange={(e) => setSecondaryPhone(e.target.value)} />
             <div className="rounded-xl bg-slate-900/70 p-3 text-[10px] text-slate-400">Your contact details are used for listing verification and order coordination. They are not shown publicly in the marketplace.</div>
