@@ -38,12 +38,12 @@ export const Footer: React.FC<FooterProps> = ({
               </div>
             </div>
             <p className="text-xs text-slate-400 leading-relaxed max-w-xs">
-              Ethiopia&apos;s authoritative escrow gateway for high-value social media accounts. Experience absolute security with our blue-chip verification architecture.
+              Ethiopia&apos;s digital marketplace to discover, buy and sell eligible social-media channels, with clear listing reviews and order updates.
             </p>
             <div className="flex flex-col gap-2">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-[10px] font-bold w-fit">
                 <ShieldCheck className="w-3 h-3" />
-                <span>Telebirr & CBE Protected</span>
+                <span>Local Payment Options</span>
               </div>
               <a 
                 href="https://t.me/AK_DEVELOP2" 
@@ -94,15 +94,15 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Buyer Ownership Guarantee</span>
+                <span>Order Handover Tracking</span>
               </li>
               <li className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Instant Seller Payouts</span>
+                <span>Seller Payout Tracking</span>
               </li>
               <li className="flex items-center gap-1.5">
                 <Lock className="w-3.5 h-3.5 text-amber-400" />
-                <span>Zero Chargeback Risk</span>
+                <span>Transaction Review Support</span>
               </li>
             </ul>
           </div>
