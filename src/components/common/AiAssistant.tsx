@@ -91,19 +91,19 @@ export const AiAssistant: React.FC = () => {
               isDone = true;
               break;
             }
+            let payload: any;
             try {
-              const payload = JSON.parse(payloadText);
-              if (typeof payload.text === 'string' && payload.text) {
-                receivedText += payload.text;
-                updateAssistantMessage(payload.text, true);
-              }
-              if (payload.error) throw new Error(String(payload.error));
-              if (payload.done === true) isDone = true;
-            } catch (parseError) {
-              if (parseError instanceof Error && parseError.message !== 'Unexpected end of JSON input') {
-                throw parseError;
-              }
+              payload = JSON.parse(payloadText);
+            } catch {
+              boundary = buffer.indexOf('\n\n');
+              continue;
             }
+            if (typeof payload.text === 'string' && payload.text) {
+              receivedText += payload.text;
+              updateAssistantMessage(payload.text, true);
+            }
+            if (payload.error) throw new Error(String(payload.error));
+            if (payload.done === true) isDone = true;
           }
           boundary = buffer.indexOf('\n\n');
         }
