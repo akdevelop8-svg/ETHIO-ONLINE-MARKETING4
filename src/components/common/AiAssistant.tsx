@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Send, Bot, User, Loader2, MinusCircle } from 'lucide-react';
-import { apiClient } from '../../api/client';
+import { X, Send, Bot, User, MinusCircle } from 'lucide-react';
+import { buildApiUrl, getAuthHeaders } from '../../api/client';
 
 interface Message {
   role: 'user' | 'model';
@@ -32,38 +32,96 @@ export const AiAssistant: React.FC = () => {
     if (!message || isLoading) return;
 
     const userMessage: Message = { role: 'user', parts: [{ text: message }] };
-    setMessages((prev) => [...prev, userMessage]);
+    setMessages((prev) => [...prev, userMessage, { role: 'model', parts: [{ text: '' }] }]);
     setInput('');
     setIsLoading(true);
 
+    const updateAssistantMessage = (text: string, append = false) => {
+      setMessages((previous) => {
+        if (!previous.length || previous[previous.length - 1].role !== 'model') return previous;
+        const next = [...previous];
+        const last = next[next.length - 1];
+        next[next.length - 1] = {
+          ...last,
+          parts: [{ text: append ? last.parts[0].text + text : text }]
+        };
+        return next;
+      });
+    };
+
     try {
-      const data = await apiClient.post<{ response?: string; error?: string }>('/ai/chat', {
-        message,
-        history: messages.slice(-10)
+      const response = await fetch(buildApiUrl('/ai/chat-stream'), {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ message, history: messages.slice(-10) })
       });
 
-      if (!data?.response?.trim()) {
-        throw new Error(data?.error || 'The AI service returned an empty response.');
+      if (!response.ok) {
+        let detail = 'The AI assistant could not answer right now.';
+        try {
+          const data = await response.json();
+          if (typeof data?.error === 'string') detail = data.error;
+        } catch {
+          // Keep the safe generic message for non-JSON failures.
+        }
+        throw new Error(detail);
       }
-      setMessages((prev) => [...prev, { role: 'model', parts: [{ text: data.response as string }] }]);
+
+      if (!response.body) throw new Error('Streaming is not available in this browser. Please try again.');
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let receivedText = '';
+      let isDone = false;
+
+      while (!isDone) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        let boundary = buffer.indexOf('\n\n');
+        while (boundary >= 0) {
+          const event = buffer.slice(0, boundary);
+          buffer = buffer.slice(boundary + 2);
+          const dataLine = event.split('\n').find((line) => line.startsWith('data: '));
+          if (dataLine) {
+            const payloadText = dataLine.slice(6);
+            if (payloadText === '[DONE]') {
+              isDone = true;
+              break;
+            }
+            try {
+              const payload = JSON.parse(payloadText);
+              if (typeof payload.text === 'string' && payload.text) {
+                receivedText += payload.text;
+                updateAssistantMessage(payload.text, true);
+              }
+              if (payload.error) throw new Error(String(payload.error));
+              if (payload.done === true) isDone = true;
+            } catch (parseError) {
+              if (parseError instanceof Error && parseError.message !== 'Unexpected end of JSON input') {
+                throw parseError;
+              }
+            }
+          }
+          boundary = buffer.indexOf('\n\n');
+        }
+      }
+
+      if (!receivedText.trim()) {
+        throw new Error('The AI service returned an empty response. Please try again.');
+      }
     } catch (error: unknown) {
       console.error('AI Assistant request failed:', error);
       const messageText = error instanceof Error ? error.message : '';
-      let userMessageText = 'ይቅርታ፣ ለዚህ ጥያቄ መልስ ማመንጨት አልተሳካም። እባክዎ እንደገና ይሞክሩ።';
+      let userMessageText = 'ይቅርታ፣ ለዚህ ጥያቄ መልስ ማግኘት አልተሳካም። እባክዎ እንደገና ይሞክሩ።';
 
-      if (/API endpoint not found|API route not found|404/i.test(messageText)) {
-        userMessageText = 'የAI API መንገድ በዚህ Vercel deployment ላይ አልተገኘም። የመጨረሻው deployment ከትክክለኛው GitHub repository መሆኑን እና api/[...path].ts መካተቱን ያረጋግጡ።';
-      } else if (/DATABASE_URL|JWT_SECRET|ADMIN_PASSWORD|Supabase|API is not ready|API startup|schema/i.test(messageText)) {
-        userMessageText = 'የbackend API ማስነሳት አልተሳካም። Vercel Environment Variables ውስጥ DATABASE_URL፣ JWT_SECRET፣ ADMIN_PASSWORD እና Supabase database connection መፈተሽ ያስፈልጋል።';
-      } else if (/GEMINI_API_KEY|AI assistant is not configured/i.test(messageText)) {
-        userMessageText = 'የAI አገልግሎቱ ገና አልተዘጋጀም። አስተዳዳሪው GEMINI_API_KEY በbackend server ላይ ማስገባት አለበት።';
-      } else if (/GEMINI_MODEL|model is unavailable|configured AI model/i.test(messageText)) {
-        userMessageText = 'የAI ሞዴሉ በሰርቨሩ ላይ አልተገኘም። አስተዳዳሪው GEMINI_MODEL ቅንብርን እና የGoogle AI ሰርቨር ሁኔታን ማረጋገጥ አለበት።';
-      } else if (/temporarily|busy|rate limit/i.test(messageText)) {
-        userMessageText = 'የAI አገልግሎቱ ለአጭር ጊዜ ተጨናንቋል። እባክዎ በትንሽ ጊዜ በኋላ እንደገና ይሞክሩ።';
+      if (/temporarily|busy|rate limit/i.test(messageText)) {
+        userMessageText = 'የAI አገልግሎቱ ለአጭር ጊዜ ተጨናንቋል። እባክዎ በትንሽ ጊዜ በኋላ ይሞክሩ።';
       }
 
-      setMessages((prev) => [...prev, { role: 'model', parts: [{ text: userMessageText }] }]);
+      updateAssistantMessage(userMessageText + (messageText && messageText.length < 150 ? '\n' + messageText : ''), false);
     } finally {
       setIsLoading(false);
     }
@@ -161,8 +219,8 @@ export const AiAssistant: React.FC = () => {
                   {isLoading && (
                     <div className="flex justify-start">
                       <div className="flex gap-2 items-center text-slate-500 bg-slate-900/50 px-4 py-2 rounded-2xl border border-slate-800">
-                        <Loader2 className="w-4 h-4 animate-spin text-indigo-500" />
-                        <span className="text-[11px] font-bold uppercase tracking-widest">AK AI is thinking...</span>
+                        <span className="flex gap-1" aria-hidden="true"><span className="h-1.5 w-1.5 rounded-full bg-indigo-400 animate-pulse" /><span className="h-1.5 w-1.5 rounded-full bg-indigo-400 animate-pulse [animation-delay:120ms]" /><span className="h-1.5 w-1.5 rounded-full bg-indigo-400 animate-pulse [animation-delay:240ms]" /></span>
+                        <span className="text-[11px] font-bold uppercase tracking-widest">AK AI is writing...</span>
                       </div>
                     </div>
                   )}
