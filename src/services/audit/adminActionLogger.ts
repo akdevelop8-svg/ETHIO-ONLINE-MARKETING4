@@ -10,7 +10,7 @@
  * - Customer account status updates
  * 
  * Guarantees:
- * - Records timestamp, admin identifier (@AK_MARKET / @EXO_SMM), action type, and target entity
+ * - Records timestamp, admin identifier (@MR_EBEK / @EXO_SMM), action type, and target entity
  * - Strips and redacts any sensitive credentials, passwords, tokens, or private secrets
  * - Provides audit trails for compliance, dispute arbitration, and platform transparency
  */
@@ -21,7 +21,7 @@ import { auditRepository, AuditRepository } from '../persistence/index.js';
 export interface AdminActionRecord {
   id: string;
   timestamp: string;
-  adminIdentifier: string; // e.g. '@AK_MARKET' or '@EXO_SMM'
+  adminIdentifier: string; // e.g. '@MR_EBEK' or '@EXO_SMM'
   adminId: string;
   adminRole: 'ADMIN' | 'admin';
   actionType: 
@@ -144,22 +144,22 @@ export class AdminActionLogger {
   }
 
   /**
-   * Derive canonical admin identifier (e.g. '@AK_MARKET' or '@EXO_SMM')
+   * Derive canonical admin identifier (e.g. '@MR_EBEK' or '@EXO_SMM')
    */
   public getCanonicalAdminIdentifier(admin: User | { id: string; username?: string; email?: string; fullName?: string }): string {
     if (admin.username) {
       const normalizedUsername = admin.username.replace(/^@/, '').toLowerCase();
-      if (normalizedUsername === 'ak_market') return '@AK_MARKET';
+      if (normalizedUsername === 'mr_ebek' || normalizedUsername === 'ak_market' || normalizedUsername === 'eom') return '@MR_EBEK';
       if (normalizedUsername === 'exo_smm') return '@EXO_SMM';
       return admin.username.startsWith('@') ? admin.username : `@${admin.username}`;
     }
     if (admin.email) {
-      if (admin.email.includes('ak_market')) return '@AK_MARKET';
+      if (admin.email.includes('ak_market')) return '@MR_EBEK';
       if (admin.email.includes('exo_smm')) return '@EXO_SMM';
       return admin.email;
     }
     if (admin.fullName) {
-      if (admin.fullName.toLowerCase().includes('ak_market')) return '@AK_MARKET';
+      if (admin.fullName.toLowerCase().includes('ak_market')) return '@MR_EBEK';
       if (admin.fullName.includes('@EXO_SMM')) return '@EXO_SMM';
       return admin.fullName;
     }
