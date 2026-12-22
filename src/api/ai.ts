@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 
 const router = Router();
 
@@ -157,7 +157,7 @@ router.post('/chat-stream', async (req, res) => {
         history: safeHistory,
         config: {
           systemInstruction: SYSTEM_INSTRUCTION,
-          thinkingConfig: { thinkingLevel: 'low' },
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
           maxOutputTokens: 768
         }
       });
