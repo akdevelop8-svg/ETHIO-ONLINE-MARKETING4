@@ -19,7 +19,17 @@ export const AiAssistant: React.FC = () => {
     }
   ]);
   const [isLoading, setIsLoading] = useState(false);
+  const [hideForPermissionPrompt, setHideForPermissionPrompt] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handlePermissionPrompt = (event: Event) => {
+      const active = (event as CustomEvent<{ active?: boolean }>).detail?.active === true;
+      setHideForPermissionPrompt(active);
+    };
+    window.addEventListener('eom:push-permission-prompt', handlePermissionPrompt);
+    return () => window.removeEventListener('eom:push-permission-prompt', handlePermissionPrompt);
+  }, []);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -126,6 +136,8 @@ export const AiAssistant: React.FC = () => {
       setIsLoading(false);
     }
   };
+
+  if (hideForPermissionPrompt) return null;
 
   return (
     <>
