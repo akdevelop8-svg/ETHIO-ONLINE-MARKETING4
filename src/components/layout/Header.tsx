@@ -2,7 +2,7 @@ import React from 'react';
 import { Send, Wallet, Shield, LogIn, LayoutDashboard, Users } from 'lucide-react';
 import { AppTab } from '../../types';
 import { NotificationCenter } from '../common/NotificationCenter';
-import { APP_SHORT_NAME } from '../../constants';
+import { APP_TAGLINE } from '../../constants';
 import { useAuth } from '../../context/AuthContext';
 
 export interface HeaderProps {
@@ -50,7 +50,7 @@ export const Header: React.FC<HeaderProps> = ({
                 ኢትዮ ONLINE MARKET
               </h1>
               <span className="text-[9px] text-indigo-400 font-bold uppercase tracking-[0.2em]">
-                Trade with Confidence · Grow with Opportunity
+                {APP_TAGLINE}
               </span>
             </div>
           </button>
