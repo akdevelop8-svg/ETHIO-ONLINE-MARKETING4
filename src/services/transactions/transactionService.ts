@@ -372,7 +372,7 @@ export class TransactionService {
         instructions: 'Use this ticket ID when contacting official EOM support to coordinate the next steps. Never send passwords, one-time verification codes, 2FA codes, recovery codes, or private login credentials to anyone. Any handover must follow the platform rules and an authorized process.',
         admins: [
           { name: 'EOM Administrator', telegram: '@MR_EBEK' },
-          { name: 'Operations & Moderation Admin', telegram: '@EXO_SMM' }
+          { name: 'EOM Administrator', telegram: '@EXO_SMM' }
         ],
         issuedAt: timestamp,
         status: 'ACTIVE'
