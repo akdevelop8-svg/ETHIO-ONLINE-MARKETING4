@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Bell, CheckCheck, ExternalLink, Loader2, MessageSquare, Send, Settings2, X } from 'lucide-react';
+import { Bell, CheckCheck, ExternalLink, MessageSquare, Send, Settings2, X } from 'lucide-react';
 import { apiClient } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { AppNotification, AppTab } from '../../types';
@@ -46,7 +46,6 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ onSelect
   const { user, isAuthenticated } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
   const [pushConfigured, setPushConfigured] = useState(false);
   const [pushEnabled, setPushEnabled] = useState(false);
   const [isUpdatingPush, setIsUpdatingPush] = useState(false);
@@ -55,39 +54,55 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ onSelect
   const isAdmin = user?.authRole === 'admin' || user?.role === 'ADMIN';
   const unreadCount = useMemo(() => notifications.filter((item) => !item.isRead).length, [notifications]);
 
-  const loadNotifications = useCallback(async (showBusy = false) => {
+  const loadNotifications = useCallback(async () => {
     if (!isAuthenticated) {
       setNotifications([]);
       return;
     }
-    if (showBusy) setIsLoading(true);
     try {
-      const [items, config] = await Promise.all([
-        apiClient.get<AppNotification[]>('/notifications'),
-        apiClient.get<PushConfig>('/notifications/config')
-      ]);
+      const items = await apiClient.get<AppNotification[]>('/notifications');
       setNotifications(Array.isArray(items) ? items : []);
-      setPushConfigured(Boolean(config?.configured && config.publicKey));
-      if ('serviceWorker' in navigator && 'PushManager' in window) {
-        const registration = await navigator.serviceWorker.getRegistration('/');
-        const existing = await registration?.pushManager.getSubscription();
-        setPushEnabled(Boolean(existing));
-      }
     } catch (error) {
       console.warn('EOM notifications could not be refreshed:', error);
-    } finally {
-      if (showBusy) setIsLoading(false);
     }
   }, [isAuthenticated]);
 
   useEffect(() => {
-    void loadNotifications(true);
+    if (!isAuthenticated) {
+      setNotifications([]);
+      setPushConfigured(false);
+      setPushEnabled(false);
+      return;
+    }
+
+    // Fetch the public push configuration once per account session, not on every inbox poll.
+    let active = true;
+    void Promise.all([
+      apiClient.get<PushConfig>('/notifications/config'),
+      ('serviceWorker' in navigator && 'PushManager' in window)
+        ? navigator.serviceWorker.getRegistration('/').then((registration) => registration?.pushManager.getSubscription())
+        : Promise.resolve(null)
+    ]).then(async ([config, subscription]) => {
+      if (!active) return;
+      setPushConfigured(Boolean(config?.configured && config.publicKey));
+      setPushEnabled(Boolean(subscription));
+      if (subscription && config?.configured) {
+        // Re-associate an existing device subscription with the currently signed-in account.
+        await apiClient.post('/notifications/subscribe', { subscription: subscription.toJSON() });
+      }
+    }).catch((error) => console.warn('EOM push settings could not be loaded:', error));
+
+    return () => { active = false; };
+  }, [isAuthenticated, user?.id]);
+
+  useEffect(() => {
+    void loadNotifications();
     if (!isAuthenticated) return;
     const interval = window.setInterval(() => {
-      if (document.visibilityState === 'visible') void loadNotifications(false);
+      if (document.visibilityState === 'visible') void loadNotifications();
     }, 20000);
     const handleVisibility = () => {
-      if (document.visibilityState === 'visible') void loadNotifications(false);
+      if (document.visibilityState === 'visible') void loadNotifications();
     };
     document.addEventListener('visibilitychange', handleVisibility);
     return () => {
@@ -100,23 +115,9 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ onSelect
     const params = new URLSearchParams(window.location.search);
     if (params.get('eom-open-notifications') === '1' && isAuthenticated) {
       setIsOpen(true);
-      void loadNotifications(true);
+      void loadNotifications();
     }
   }, [isAuthenticated, loadNotifications]);
-
-  useEffect(() => {
-    if (!isAuthenticated || !user?.id || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
-    let active = true;
-    void navigator.serviceWorker.getRegistration('/')
-      .then((registration) => registration?.pushManager.getSubscription())
-      .then(async (subscription) => {
-        if (!active || !subscription) return;
-        // Re-associate this device's existing subscription with the currently signed-in account.
-        await apiClient.post('/notifications/subscribe', { subscription: subscription.toJSON() });
-      })
-      .catch((error) => console.warn('Could not refresh this device push subscription:', error));
-    return () => { active = false; };
-  }, [isAuthenticated, user?.id]);
 
   const markAsRead = async (id: string) => {
     const item = notifications.find((entry) => entry.id === id);
@@ -213,7 +214,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ onSelect
     <div className="relative">
       <button
         type="button"
-        onClick={() => { setIsOpen((current) => !current); if (!isOpen) void loadNotifications(true); }}
+        onClick={() => { setIsOpen((current) => !current); if (!isOpen) void loadNotifications(); }}
         className="w-9 h-9 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 text-slate-300 flex items-center justify-center transition-colors cursor-pointer relative"
         title="Notifications"
         aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'}
@@ -249,9 +250,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ onSelect
             </div>
 
             <div className="max-h-[min(60vh,480px)] overflow-y-auto">
-              {isLoading && notifications.length === 0 ? (
-                <p className="p-6 text-center text-xs text-slate-400">Loading notifications…</p>
-              ) : notifications.length === 0 ? (
+              {notifications.length === 0 ? (
                 <div className="px-5 py-10 text-center">
                   <MessageSquare className="mx-auto h-8 w-8 text-slate-600" />
                   <p className="mt-3 text-xs font-bold text-slate-300">You're all caught up</p>
