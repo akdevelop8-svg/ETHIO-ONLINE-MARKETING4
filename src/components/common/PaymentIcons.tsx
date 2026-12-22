@@ -7,13 +7,12 @@ import { CreditCard, Building2, Smartphone } from 'lucide-react';
  */
 
 export const TelebirrLogo: React.FC<{ className?: string }> = ({ className = "w-5 h-5" }) => (
-  <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" className={className} aria-label="Telebirr">
-    <rect width="48" height="48" rx="10" fill="#00A5DF" />
-    <path d="M14 16C14 14.8954 14.8954 14 16 14H32C33.1046 14 34 14.8954 34 16V22C34 29.732 27.732 36 20 36H14V16Z" fill="#FEE300" opacity="0.9" />
-    <path d="M22 14H32C33.1046 14 34 14.8954 34 16V22C34 28.6274 28.6274 34 22 34V14Z" fill="#75C043" />
-    <circle cx="21" cy="23" r="4" fill="#005B94" />
-    <path d="M19 19L27 27" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
-  </svg>
+  <img
+    src="/payment-methods/telebirr-logo.jpg"
+    alt="Telebirr"
+    loading="lazy"
+    className={`rounded-md bg-white object-contain ${className}`}
+  />
 );
 
 export const MpesaLogo: React.FC<{ className?: string }> = ({ className = "w-5 h-5" }) => (
@@ -24,15 +23,12 @@ export const MpesaLogo: React.FC<{ className?: string }> = ({ className = "w-5 h
 );
 
 export const CbeLogo: React.FC<{ className?: string }> = ({ className = "w-5 h-5" }) => (
-  <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" className={className} aria-label="Commercial Bank of Ethiopia">
-    <rect width="48" height="48" rx="10" fill="#581F6D" />
-    <circle cx="24" cy="24" r="14" stroke="#FDB913" strokeWidth="2.5" />
-    <path d="M24 14V34" stroke="#FDB913" strokeWidth="2.5" strokeLinecap="round" />
-    <path d="M16 20H32" stroke="#FDB913" strokeWidth="2" strokeLinecap="round" />
-    <path d="M18 20L15 27H21L18 20Z" fill="#FDB913" />
-    <path d="M30 20L27 27H33L30 20Z" fill="#FDB913" />
-    <circle cx="24" cy="24" r="2.5" fill="#FFFFFF" />
-  </svg>
+  <img
+    src="/payment-methods/cbe-logo.jpg"
+    alt="Commercial Bank of Ethiopia"
+    loading="lazy"
+    className={`rounded-md object-contain ${className}`}
+  />
 );
 
 export const DashenLogo: React.FC<{ className?: string }> = ({ className = "w-5 h-5" }) => (
