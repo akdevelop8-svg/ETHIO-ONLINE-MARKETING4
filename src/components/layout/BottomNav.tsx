@@ -38,7 +38,10 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   };
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-40 bg-[#0E1420]/95 backdrop-blur-lg border-t border-slate-800/90 py-1.5 px-3">
+    <nav
+      aria-label="Main navigation"
+      className="eom-bottom-nav fixed inset-x-0 bottom-0 z-[60] w-full bg-[#0E1420]/95 backdrop-blur-lg border-t border-slate-800/90 px-3 py-1.5"
+    >
       <div className="max-w-xl mx-auto flex items-center justify-between">
         {/* Dashboard */}
         <button
@@ -102,6 +105,6 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           <span className="text-[10px] tracking-tight">Account</span>
         </button>
       </div>
-    </div>
+    </nav>
   );
 };
