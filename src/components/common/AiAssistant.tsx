@@ -53,7 +53,7 @@ export const AiAssistant: React.FC = () => {
       const response = await fetch(buildApiUrl('/ai/chat-stream'), {
         method: 'POST',
         headers: getAuthHeaders(),
-        body: JSON.stringify({ message, history: messages.slice(-10) })
+        body: JSON.stringify({ message, history: messages.slice(-6) })
       });
 
       if (!response.ok) {
