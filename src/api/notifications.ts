@@ -41,7 +41,11 @@ notificationsRouter.post('/subscribe', requireAuth, (req: AuthRequest, res: Resp
 notificationsRouter.post('/unsubscribe', requireAuth, (req: AuthRequest, res: Response) => {
   try {
     const user = req.user as User;
-    const removed = pushNotificationService.removeSubscriptions(user.id);
+    const endpoint = req.body?.endpoint;
+    if (typeof endpoint !== 'string' || !endpoint.trim()) {
+      return res.status(400).json({ error: 'The device push endpoint is required.' });
+    }
+    const removed = pushNotificationService.removeSubscription(user.id, endpoint);
     res.json({ success: true, removed });
   } catch (err: any) {
     res.status(400).json({ error: err.message || 'Could not disable browser notifications.' });
