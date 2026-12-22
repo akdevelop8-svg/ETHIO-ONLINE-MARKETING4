@@ -224,6 +224,7 @@ class ListingService {
       ['ACTIVE', 'ON_PROGRESS', 'SOLD'].includes(item.status) && 
       item.isSeedData !== true && 
       item.isDemo !== true &&
+      item.isHiddenFromMarketplace !== true &&
       !item.id.startsWith('demo-') && 
       !item.id.startsWith('list-seed') &&
       String(item.platform) !== 'x';
