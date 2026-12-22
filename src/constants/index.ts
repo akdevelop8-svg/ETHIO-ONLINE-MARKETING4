@@ -401,7 +401,7 @@ export const INITIAL_PENDING_LISTINGS: Listing[] = [
       {
         id: 'mod-hist-04',
         adminId: 'admin_1',
-        adminUsername: '@AK_MARKET',
+        adminUsername: '@MR_EBEK',
         action: 'REJECTED',
         reason: 'Detected artificial bot followers violating EOM authentic channel policies. Ownership verification rejected.',
         timestamp: '2026-08-28T09:15:00Z'
@@ -419,8 +419,8 @@ export const SAMPLE_INITIAL_LISTINGS: Listing[] = [
 
 export const ESCROW_ADMINS = [
   {
-    name: 'EOM Administrator (@AK_MARKET)',
-    telegram: '@AK_MARKET',
+    name: 'EOM Administrator (@MR_EBEK)',
+    telegram: '@MR_EBEK',
     role: 'Administrator',
     description: 'Equal authority to manage EOM payments, listings, orders, disputes and escrow operations.'
   },
