@@ -148,15 +148,7 @@ export const ListingDetailModal: React.FC<ListingDetailModalProps> = ({
 
           <div className="flex items-center justify-between gap-3 pt-2 border-t border-slate-800/80">
             <span className="text-slate-400">Verified Seller:</span>
-            <div className="flex min-w-0 items-center gap-2">
-              <img
-                src={listing.sellerAvatarUrl || '/logo.jpg'}
-                alt={listing.sellerName ? listing.sellerName + ' profile' : 'Seller profile'}
-                className="h-9 w-9 shrink-0 rounded-full border border-indigo-400/30 object-cover bg-slate-900"
-                loading="lazy"
-              />
-              <span className="truncate font-semibold text-slate-200">{listing.sellerName || 'EOM Seller'}</span>
-            </div>
+            <span className="truncate font-semibold text-slate-200">{listing.sellerName || 'EOM Seller'}</span>
           </div>
         </div>
 
