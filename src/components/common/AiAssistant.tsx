@@ -216,14 +216,7 @@ export const AiAssistant: React.FC = () => {
                       </div>
                     </div>
                   ))}
-                  {isLoading && (
-                    <div className="flex justify-start">
-                      <div className="flex gap-2 items-center text-slate-500 bg-slate-900/50 px-4 py-2 rounded-2xl border border-slate-800">
-                        <span className="flex gap-1" aria-hidden="true"><span className="h-1.5 w-1.5 rounded-full bg-indigo-400 animate-pulse" /><span className="h-1.5 w-1.5 rounded-full bg-indigo-400 animate-pulse [animation-delay:120ms]" /><span className="h-1.5 w-1.5 rounded-full bg-indigo-400 animate-pulse [animation-delay:240ms]" /></span>
-                        <span className="text-[11px] font-bold uppercase tracking-widest">AK AI is writing...</span>
-                      </div>
-                    </div>
-                  )}
+
                 </div>
 
                 <div className="p-4 bg-slate-950/50 border-t border-slate-800">
