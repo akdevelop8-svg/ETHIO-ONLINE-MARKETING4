@@ -245,9 +245,10 @@ authRouter.post('/register', authRateLimiter, async (req, res) => {
 
     // Check reserved administrative handles
     if (
-      rawUsername === 'ak_market' || 
-      rawUsername === 'exo_smm' || 
-      cleanEmail.includes('ak_market') || 
+      rawUsername === 'eom' ||
+      rawUsername === 'ak_market' ||
+      rawUsername === 'exo_smm' ||
+      cleanEmail.includes('ak_market') ||
       cleanEmail.includes('exo_smm')
     ) {
       return res.status(400).json({ error: 'This username or email address is reserved by EOM system administration.' });
@@ -434,7 +435,7 @@ authRouter.put('/profile', requireAuth, async (req: AuthRequest, res) => {
       }
       const normalizedPhone = phoneUpdate?.normalized ?? undefined;
       const normalizedUsername = username !== undefined ? `@${String(username).trim().replace(/^@/, '').toLowerCase()}` : undefined;
-      if (normalizedUsername === '@' || normalizedUsername === '@ak_market' || normalizedUsername === '@ak_market' || normalizedUsername === '@exo_smm') {
+      if (normalizedUsername === '@' || normalizedUsername === '@eom' || normalizedUsername === '@ak_market' || normalizedUsername === '@exo_smm') {
         return res.status(400).json({ error: 'This username is reserved by EOM system administration or is invalid.' });
       }
 
