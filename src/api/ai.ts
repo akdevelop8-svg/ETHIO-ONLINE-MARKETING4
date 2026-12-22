@@ -119,7 +119,7 @@ router.post('/chat-stream', async (req, res) => {
         .filter((part: any) => typeof part?.text === 'string')
         .map((part: any) => ({ text: String(part.text).slice(0, 2500) }))
     }))
-    .slice(-10);
+    .slice(-6);
 
   while (safeHistory.length > 0 && safeHistory[0].role !== 'user') safeHistory.shift();
 
@@ -149,7 +149,7 @@ router.post('/chat-stream', async (req, res) => {
         config: {
           systemInstruction: SYSTEM_INSTRUCTION,
           temperature: 0.25,
-          maxOutputTokens: 384,
+          maxOutputTokens: 320,
           automaticContinuation: false
         }
       });
