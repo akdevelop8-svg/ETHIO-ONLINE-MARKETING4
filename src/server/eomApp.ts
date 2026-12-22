@@ -60,18 +60,22 @@ function installServerlessPersistenceMiddleware(app: Express, adapter: PostgresP
         void (async () => {
           let persistenceFailed = false;
           try {
-            // Deliver queued browser notifications before the function returns.
-            // Failures remain in the durable outbox and are retried by the hourly cron.
-            const { pushNotificationService } = await import('../services/notifications/pushNotificationService.js');
-            await pushNotificationService.flushQueued(12);
-          } catch (error: any) {
-            console.warn('[EOM] Push delivery will be retried:', error?.message || error);
-          }
-          try {
             await adapter.flushPendingWrites();
           } catch (error: any) {
             persistenceFailed = true;
             console.error('[EOM] Could not confirm persistence before response:', error?.message || error);
+          }
+
+          if (!persistenceFailed) {
+            try {
+              // The event and push outbox are now present in the transaction snapshot.
+              // Deliver before response; then persist the outbox acknowledgement.
+              const { pushNotificationService } = await import('../services/notifications/pushNotificationService.js');
+              await pushNotificationService.flushQueued(12);
+              await adapter.flushPendingWrites();
+            } catch (error: any) {
+              console.warn('[EOM] Push delivery will be retried:', error?.message || error);
+            }
           }
 
           try {
