@@ -33,7 +33,7 @@ export const Footer: React.FC<FooterProps> = ({
                   ኢትዮ ONLINE MARKET
                 </span>
                 <span className="text-[9px] text-indigo-400 font-bold uppercase tracking-widest">
-                  Secure Escrow Node
+                  Trade with Confidence · Grow with Opportunity
                 </span>
               </div>
             </div>
@@ -112,14 +112,14 @@ export const Footer: React.FC<FooterProps> = ({
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300">Verified Support</h4>
             <div className="space-y-2 text-xs">
               <a
-                href="https://t.me/Ethio_Online_Marketing_Bot"
+                href="https://t.me/Ethio_online_market1_bot"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-between p-2 rounded-xl bg-slate-900/90 border border-sky-500/30 hover:border-sky-400 transition-all text-sky-300 group"
               >
                 <div className="flex items-center gap-2">
                   <Bot className="w-4 h-4 text-sky-400" />
-                  <span className="font-bold">@Ethio_Online_Marketing_Bot</span>
+                  <span className="font-bold">@Ethio_online_market1_bot</span>
                 </div>
                 <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-sky-300" />
               </a>
