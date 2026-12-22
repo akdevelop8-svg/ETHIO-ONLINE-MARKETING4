@@ -179,7 +179,7 @@ export const AiAssistant: React.FC = () => {
                 </div>
                 <div>
                   <h3 className="text-sm font-black text-white leading-none">Ethio Online AI</h3>
-                  <span className="text-[10px] text-indigo-400 font-bold uppercase tracking-wider">@AK_MARKET & EXO_SMM</span>
+                  <span className="text-[10px] text-indigo-400 font-bold uppercase tracking-wider">@MR_EBEK & EXO_SMM</span>
                 </div>
               </div>
               <div className="flex items-center gap-1">
@@ -252,7 +252,7 @@ export const AiAssistant: React.FC = () => {
                     </button>
                   </div>
                   <p className="text-[9px] text-center text-slate-600 mt-3 font-bold uppercase tracking-[0.2em]">
-                    Expert AI Support • @AK_MARKET & EXO_SMM
+                    Expert AI Support • @MR_EBEK & EXO_SMM
                   </p>
                 </div>
               </>
