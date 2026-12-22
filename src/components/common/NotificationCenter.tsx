@@ -23,6 +23,7 @@ function decodeVapidPublicKey(base64String: string): Uint8Array {
 }
 
 function notificationDestination(item: AppNotification, isAdmin: boolean): AppTab {
+  if (isAdmin && (item.userId === 'ADMIN' || item.referenceType === 'order' || item.referenceType === 'transaction' || item.referenceType === 'dispute')) return 'admin';
   if (item.referenceType === 'order' || item.referenceType === 'transaction') return 'order';
   if (item.referenceType === 'listing') return isAdmin ? 'admin' : 'sell';
   if (item.referenceType === 'dispute') return 'order';
@@ -102,6 +103,20 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ onSelect
       void loadNotifications(true);
     }
   }, [isAuthenticated, loadNotifications]);
+
+  useEffect(() => {
+    if (!isAuthenticated || !user?.id || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
+    let active = true;
+    void navigator.serviceWorker.getRegistration('/')
+      .then((registration) => registration?.pushManager.getSubscription())
+      .then(async (subscription) => {
+        if (!active || !subscription) return;
+        // Re-associate this device's existing subscription with the currently signed-in account.
+        await apiClient.post('/notifications/subscribe', { subscription: subscription.toJSON() });
+      })
+      .catch((error) => console.warn('Could not refresh this device push subscription:', error));
+    return () => { active = false; };
+  }, [isAuthenticated, user?.id]);
 
   const markAsRead = async (id: string) => {
     const item = notifications.find((entry) => entry.id === id);
