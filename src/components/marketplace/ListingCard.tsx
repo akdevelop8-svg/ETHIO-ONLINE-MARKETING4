@@ -52,13 +52,6 @@ export const ListingCard: React.FC<ListingCardProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            <img
-              src={listing.sellerAvatarUrl || '/logo.jpg'}
-              alt={listing.sellerName ? listing.sellerName + ' profile' : 'Seller profile'}
-              title={listing.sellerName ? listing.sellerName + ' profile' : 'Seller profile'}
-              className="h-6 w-6 rounded-md border border-slate-700/80 object-cover shrink-0 bg-slate-900"
-              loading="lazy"
-            />
             {onToggleFavorite && (
               <button
                 type="button"
@@ -128,6 +121,22 @@ export const ListingCard: React.FC<ListingCardProps> = ({
                 {avgViewsCount ? Number(avgViewsCount).toLocaleString() : 'Active'}
               </span>
             </div>
+          </div>
+        </div>
+        <div className="mb-4 flex items-center gap-2.5 rounded-xl border border-slate-800/70 bg-[#080D16]/80 px-3 py-2.5">
+          <div className="relative shrink-0">
+            <img
+              src={listing.sellerAvatarUrl || '/logo.jpg'}
+              alt={listing.sellerName ? listing.sellerName + ' profile' : 'Seller profile'}
+              title={listing.sellerName ? listing.sellerName + ' profile' : 'Seller profile'}
+              className="h-10 w-10 rounded-full border-2 border-indigo-400/30 object-cover bg-slate-900"
+              loading="lazy"
+            />
+            <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[#080D16] bg-emerald-400" />
+          </div>
+          <div className="min-w-0">
+            <span className="block text-[9px] font-black uppercase tracking-widest text-slate-500">Seller profile</span>
+            <span className="block truncate text-xs font-bold text-slate-200">{listing.sellerName || 'EOM Seller'}</span>
           </div>
         </div>
       </div>
