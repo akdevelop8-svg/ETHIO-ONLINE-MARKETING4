@@ -100,8 +100,8 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
         id: decodedId,
         email: isExo ? 'exo_smm@eom.et' : 'ak_market@eom.et',
         phone: isExo ? '+251911000002' : '+251911000001',
-        fullName: 'Administrator (' + (isExo ? '@EXO_SMM' : '@EOM') + ')',
-        username: isExo ? '@EXO_SMM' : '@EOM',
+        fullName: 'Administrator (' + (isExo ? '@EXO_SMM' : '@MR_EBEK') + ')',
+        username: isExo ? '@EXO_SMM' : '@MR_EBEK',
         role: 'ADMIN',
         authRole: 'admin',
         isVerified: true,
@@ -126,8 +126,8 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
     // Keep the primary administrator's visible login identity consistent after loading
     // the persisted database row (which may still contain the former handle).
     if (user.id === 'usr-admin-01') {
-      user.username = '@EOM';
-      user.fullName = 'Administrator (@EOM)';
+      user.username = '@MR_EBEK';
+      user.fullName = 'Administrator (@MR_EBEK)';
     }
 
     // Load the saved profile photo so account, seller, and admin screens agree.
