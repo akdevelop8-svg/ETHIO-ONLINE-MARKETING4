@@ -8,7 +8,7 @@ import { OFFICIAL_BOT_USERNAME } from '../../constants/index.js';
 import { notificationRepository, NotificationRepository } from '../persistence/index.js';
 import { pushNotificationService } from './pushNotificationService.js';
 
-class NotificationService {
+export class NotificationService {
   private repo: NotificationRepository;
 
   constructor(repo: NotificationRepository = notificationRepository) {
