@@ -9,6 +9,7 @@ export interface AdminAuditLogViewProps {
 }
 
 export const AdminAuditLogView: React.FC<AdminAuditLogViewProps> = ({ currentUser }) => {
+  const displayAdminText = (value: string) => value.replace(/@AK_MARKET/gi, '@MR_EBEK').replace(/Leader Admin/gi, 'Administrator').replace(/Lead Escrow Officer/gi, 'EOM Administrator');
   const [search, setSearch] = useState('');
   const [actionFilter, setActionFilter] = useState('ALL');
 
@@ -85,7 +86,7 @@ export const AdminAuditLogView: React.FC<AdminAuditLogViewProps> = ({ currentUse
                   <span className="px-2 py-0.5 rounded font-mono font-bold text-[10px] bg-amber-500/15 text-amber-300 border border-amber-500/30">
                     {log.action}
                   </span>
-                  <span className="font-bold text-slate-200">{log.actorName}</span>
+                  <span className="font-bold text-slate-200">{displayAdminText(log.actorName)}</span>
                   <span className="text-[10px] text-slate-400 font-mono">({log.actorRole})</span>
                 </div>
                 <span className="text-[10px] text-slate-500 font-mono">
@@ -93,7 +94,7 @@ export const AdminAuditLogView: React.FC<AdminAuditLogViewProps> = ({ currentUse
                 </span>
               </div>
 
-              <p className="text-xs text-slate-300 leading-relaxed">{log.details}</p>
+              <p className="text-xs text-slate-300 leading-relaxed">{displayAdminText(log.details)}</p>
 
               <div className="flex items-center justify-between text-[10px] text-slate-500 font-mono pt-1 border-t border-slate-800/60">
                 <span>Target: {log.entityType} #{log.entityId}</span>
