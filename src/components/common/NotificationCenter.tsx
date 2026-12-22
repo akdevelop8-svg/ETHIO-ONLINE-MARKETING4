@@ -47,9 +47,11 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ onSelect
   const [isOpen, setIsOpen] = useState(false);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [pushConfigured, setPushConfigured] = useState(false);
+  const [pushPublicKey, setPushPublicKey] = useState<string | null>(null);
   const [pushEnabled, setPushEnabled] = useState(false);
   const [isUpdatingPush, setIsUpdatingPush] = useState(false);
   const [notice, setNotice] = useState('');
+  const [showPushWelcome, setShowPushWelcome] = useState(false);
 
   const isAdmin = user?.authRole === 'admin' || user?.role === 'ADMIN';
   const unreadCount = useMemo(() => notifications.filter((item) => !item.isRead).length, [notifications]);
@@ -74,7 +76,9 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ onSelect
     if (!isAuthenticated) {
       setNotifications([]);
       setPushConfigured(false);
+      setPushPublicKey(null);
       setPushEnabled(false);
+      setShowPushWelcome(false);
       return;
     }
 
@@ -87,6 +91,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ onSelect
         : Promise.resolve(null)
     ]).then(async ([config, subscription]) => {
       if (!active) return;
+      setPushPublicKey(config?.publicKey || null);
       setPushConfigured(Boolean(config?.configured && config.publicKey));
       setPushEnabled(Boolean(subscription));
       if (subscription && config?.configured) {
@@ -97,6 +102,22 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ onSelect
 
     return () => { active = false; };
   }, [isAuthenticated, user?.id]);
+
+  useEffect(() => {
+    if (!isAuthenticated || !user || !pushConfigured || pushEnabled ||
+        !('Notification' in window) || Notification.permission !== 'default') {
+      setShowPushWelcome(false);
+      return;
+    }
+
+    const dismissedKey = 'eom-push-welcome-dismissed:' + user.id;
+    if (window.localStorage.getItem(dismissedKey) === '1') return;
+
+    // Show an in-app explanation after startup. The actual browser prompt is
+    // opened only from the explicit button tap below, as browser security requires.
+    const timer = window.setTimeout(() => setShowPushWelcome(true), 5600);
+    return () => window.clearTimeout(timer);
+  }, [isAuthenticated, user?.id, pushConfigured, pushEnabled]);
 
   useEffect(() => {
     void loadNotifications();
@@ -165,18 +186,32 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ onSelect
       setNotice('This browser does not support background notifications.');
       return;
     }
+    if (!pushConfigured || !pushPublicKey) {
+      setNotice('Background notifications are not configured on this deployment yet.');
+      return;
+    }
 
     setIsUpdatingPush(true);
     setNotice('');
+    setIsOpen(false);
+    setShowPushWelcome(false);
+    window.dispatchEvent(new CustomEvent('eom:push-permission-prompt', { detail: { active: true } }));
+
     try {
-      const config = await apiClient.get<PushConfig>('/notifications/config');
-      if (!config?.configured || !config.publicKey) {
-        throw new Error('Browser push notifications are not configured on this deployment yet.');
-      }
-      const permission = await Notification.requestPermission();
+      // IMPORTANT: request permission synchronously in the original click
+      // handler, before any fetch/await. Android Chrome may reject requests
+      // made after an asynchronous network call loses transient user activation.
+      const permissionRequest: Promise<NotificationPermission> =
+        Notification.permission === 'granted'
+          ? Promise.resolve('granted')
+          : Notification.permission === 'denied'
+            ? Promise.resolve('denied')
+            : Notification.requestPermission();
+
+      const permission = await permissionRequest;
       if (permission !== 'granted') {
         throw new Error(permission === 'denied'
-          ? 'Notifications are blocked in browser settings. Allow notifications for this site and try again.'
+          ? 'Notifications are blocked in browser settings. Open Site settings → Notifications and allow them, then return here.'
           : 'Please allow notifications to enable background alerts.');
       }
 
@@ -186,7 +221,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ onSelect
       if (!subscription) {
         subscription = await registration.pushManager.subscribe({
           userVisibleOnly: true,
-          applicationServerKey: decodeVapidPublicKey(config.publicKey)
+          applicationServerKey: decodeVapidPublicKey(pushPublicKey)
         });
       }
 
@@ -194,10 +229,12 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ onSelect
       setPushEnabled(true);
       setPushConfigured(true);
       setNotice('Background notifications are enabled for this account on this device.');
+      window.localStorage.removeItem('eom-push-welcome-dismissed:' + user.id);
     } catch (error: any) {
       setNotice(error?.message || 'Could not enable background notifications.');
     } finally {
       setIsUpdatingPush(false);
+      window.dispatchEvent(new CustomEvent('eom:push-permission-prompt', { detail: { active: false } }));
     }
   };
 
@@ -224,6 +261,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ onSelect
   if (!isAuthenticated || !user) return null;
 
   return (
+    <>
     <div className="relative">
       <button
         type="button"
@@ -313,5 +351,39 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ onSelect
         </>
       )}
     </div>
+
+    {showPushWelcome && !pushEnabled && (
+      <div className="fixed inset-x-4 bottom-28 z-[80] mx-auto max-w-sm rounded-2xl border border-indigo-400/30 bg-[#101827]/[.98] p-4 shadow-2xl shadow-black/60 backdrop-blur-xl">
+        <div className="flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-300">
+            <Bell className="h-5 w-5" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h3 className="text-sm font-black text-white">Stay updated with EOM</h3>
+            <p className="mt-1 text-xs leading-relaxed text-slate-400">
+              Receive private order, payment and account updates even when this website is not open.
+            </p>
+          </div>
+          <button type="button" aria-label="Dismiss notification setup" onClick={() => {
+            setShowPushWelcome(false);
+            window.localStorage.setItem('eom-push-welcome-dismissed:' + user.id, '1');
+          }} className="rounded-lg p-1 text-slate-500 hover:bg-slate-800 hover:text-white">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+        <div className="mt-3 flex items-center gap-2">
+          <button type="button" onClick={() => void enablePush()} disabled={isUpdatingPush} className="flex-1 rounded-xl bg-indigo-600 px-3 py-2.5 text-xs font-black text-white transition-colors hover:bg-indigo-500 disabled:opacity-50">
+            {isUpdatingPush ? 'Enabling…' : 'Enable notifications'}
+          </button>
+          <button type="button" onClick={() => {
+            setShowPushWelcome(false);
+            window.localStorage.setItem('eom-push-welcome-dismissed:' + user.id, '1');
+          }} className="rounded-xl border border-slate-700 px-3 py-2.5 text-xs font-bold text-slate-300 hover:bg-slate-800">
+            Not now
+          </button>
+        </div>
+      </div>
+    )}
+    </>
   );
 };
