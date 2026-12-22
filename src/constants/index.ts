@@ -6,7 +6,7 @@ import { Listing, ListingCategory, PlatformType, LanguageOption, PaymentMethodTy
 
 export const APP_NAME = "ኢትዮ Online Market";
 export const APP_SHORT_NAME = "ኢትዮ";
-export const APP_TAGLINE = "Authority Escrow for Ethiopian Social Media";
+export const APP_TAGLINE = "Trade with Confidence. Grow with Opportunity.";
 export const APP_VERSION = "v2.5.1";
 export const PLATFORM_FEE_PERCENTAGE = 25; // 25% platform marketplace fee
 
@@ -157,13 +157,15 @@ export const SUPPORTED_BANKS = [
 ];
 
 export const AUTHORIZED_ADMIN_USERNAMES = [
+  '@EOM',
+  'eom',
   '@AK_MARKET',
   'ak_market',
   '@EXO_SMM',
   'EXO_SMM'
 ] as const;
 
-export const OFFICIAL_BOT_USERNAME = '@Ethio_Online_Marketing_Bot';
+export const OFFICIAL_BOT_USERNAME = '@Ethio_online_market1_bot';
 
 export interface OfficialContact {
   id: string;
@@ -198,9 +200,9 @@ export const OFFICIAL_EOM_CONTACTS: OfficialContact[] = [
   {
     id: 'bot_official',
     name: 'Official EOM Bot',
-    username: '@Ethio_Online_Marketing_Bot',
-    role: 'Automated Escrow & Instant Alerts',
-    url: 'https://t.me/Ethio_Online_Marketing_Bot',
+    username: '@Ethio_online_market1_bot',
+    role: 'EOM Notifications & Customer Support',
+    url: 'https://t.me/Ethio_online_market1_bot',
     badge: 'OFFICIAL BOT',
     description: 'Instant notification service for escrow locking, transfer status & approvals.',
     isBot: true
