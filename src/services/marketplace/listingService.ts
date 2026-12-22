@@ -109,7 +109,7 @@ class ListingService {
       // Keep approved listings visible with a clear lifecycle badge:
       // ACTIVE -> ON_PROGRESS -> SOLD. Only ACTIVE listings are buyable.
       const isMarketplaceStatus = ['ACTIVE', 'ON_PROGRESS', 'SOLD'].includes(item.status);
-      return isApproved && isMarketplaceStatus && !isSeedOrDemoListing(item) && String(item.platform) !== 'x';
+      return isApproved && isMarketplaceStatus && !isSeedOrDemoListing(item) && item.isHiddenFromMarketplace !== true && String(item.platform) !== 'x';
     });
 
     if (!filters) return results;
@@ -739,8 +739,8 @@ class ListingService {
 
     const timestamp = new Date().toISOString();
     const normalizedAdminUsername = adminUser.username?.replace(/^@/, '').toLowerCase();
-    const adminHandle = normalizedAdminUsername === 'ak_market'
-      ? '@AK_MARKET'
+    const adminHandle = ['mr_ebek', 'ak_market', 'eom'].includes(normalizedAdminUsername || '')
+      ? '@MR_EBEK'
       : normalizedAdminUsername === 'exo_smm'
         ? '@EXO_SMM'
         : adminUser.username || `@${adminUser.fullName?.replace(/\s+/g, '_').toLowerCase()}` || 'Admin';
