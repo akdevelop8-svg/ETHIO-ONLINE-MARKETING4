@@ -6,7 +6,7 @@ import { Listing, ListingCategory, PlatformType, LanguageOption, PaymentMethodTy
 
 export const APP_NAME = "ኢትዮ Online Market";
 export const APP_SHORT_NAME = "ኢትዮ";
-export const APP_TAGLINE = "Trade with Confidence. Grow with Opportunity.";
+export const APP_TAGLINE = "Discover. Buy. Sell. Securely.";
 export const APP_VERSION = "v2.5.1";
 export const PLATFORM_FEE_PERCENTAGE = 25; // 25% platform marketplace fee
 
@@ -159,7 +159,7 @@ export const SUPPORTED_BANKS = [
 export const AUTHORIZED_ADMIN_USERNAMES = [
   '@EOM',
   'eom',
-  '@AK_MARKET',
+  '@MR_EBEK',
   'ak_market',
   '@EXO_SMM',
   'EXO_SMM'
@@ -182,9 +182,9 @@ export const OFFICIAL_EOM_CONTACTS: OfficialContact[] = [
   {
     id: 'admin_1',
     name: 'EOM Administrator',
-    username: '@AK_MARKET',
+    username: '@MR_EBEK',
     role: 'Administrator',
-    url: 'https://t.me/AK_MARKET',
+    url: 'https://t.me/MR_EBEK',
     badge: 'ADMIN',
     description: 'Authorized EOM administrator with equal website management, payment, moderation, dispute and escrow permissions.'
   },
@@ -401,7 +401,7 @@ export const INITIAL_PENDING_LISTINGS: Listing[] = [
       {
         id: 'mod-hist-04',
         adminId: 'admin_1',
-        adminUsername: '@AK_MARKET',
+        adminUsername: '@MR_EBEK',
         action: 'REJECTED',
         reason: 'Detected artificial bot followers violating EOM authentic channel policies. Ownership verification rejected.',
         timestamp: '2026-08-28T09:15:00Z'
@@ -419,8 +419,8 @@ export const SAMPLE_INITIAL_LISTINGS: Listing[] = [
 
 export const ESCROW_ADMINS = [
   {
-    name: 'EOM Administrator (@AK_MARKET)',
-    telegram: '@AK_MARKET',
+    name: 'EOM Administrator (@MR_EBEK)',
+    telegram: '@MR_EBEK',
     role: 'Administrator',
     description: 'Equal authority to manage EOM payments, listings, orders, disputes and escrow operations.'
   },
