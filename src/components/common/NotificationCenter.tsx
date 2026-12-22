@@ -197,8 +197,10 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ onSelect
     try {
       const registration = await navigator.serviceWorker.getRegistration('/');
       const subscription = await registration?.pushManager.getSubscription();
-      if (subscription) await subscription.unsubscribe();
-      await apiClient.post('/notifications/unsubscribe', {});
+      if (subscription?.endpoint) {
+        await apiClient.post('/notifications/unsubscribe', { endpoint: subscription.endpoint });
+        await subscription.unsubscribe();
+      }
       setPushEnabled(false);
       setNotice('Background notifications are disabled on this device.');
     } catch (error: any) {
