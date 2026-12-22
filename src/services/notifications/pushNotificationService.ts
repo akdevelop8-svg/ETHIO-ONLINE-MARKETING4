@@ -1,7 +1,9 @@
 import { createHash } from 'node:crypto';
-import { createRequire } from 'node:module';
+import * as webPushModule from 'web-push';
 
-const webPush = createRequire(import.meta.url)('web-push') as typeof import('web-push');
+// Static import lets Vercel's Node file tracer include the CommonJS package.
+// Handle both native CommonJS interop and ESM namespace export shapes.
+const webPush = (((webPushModule as any).default || webPushModule) as typeof import('web-push'));
 import { User, AppNotification } from '../../types/index.js';
 import { defaultStorageAdapter } from '../persistence/index.js';
 
