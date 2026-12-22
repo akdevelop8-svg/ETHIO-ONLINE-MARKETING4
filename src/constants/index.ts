@@ -6,7 +6,7 @@ import { Listing, ListingCategory, PlatformType, LanguageOption, PaymentMethodTy
 
 export const APP_NAME = "ኢትዮ Online Market";
 export const APP_SHORT_NAME = "ኢትዮ";
-export const APP_TAGLINE = "Trade with Confidence. Grow with Opportunity.";
+export const APP_TAGLINE = "Buy. Sell. Trade. Securely.";
 export const APP_VERSION = "v2.5.1";
 export const PLATFORM_FEE_PERCENTAGE = 25; // 25% platform marketplace fee
 
@@ -159,8 +159,8 @@ export const SUPPORTED_BANKS = [
 export const AUTHORIZED_ADMIN_USERNAMES = [
   '@EOM',
   'eom',
-  '@AK_MARKET',
-  'ak_market',
+  '@MR_EBEK',
+  'mr_ebek',
   '@EXO_SMM',
   'EXO_SMM'
 ] as const;
@@ -182,9 +182,9 @@ export const OFFICIAL_EOM_CONTACTS: OfficialContact[] = [
   {
     id: 'admin_1',
     name: 'EOM Administrator',
-    username: '@AK_MARKET',
+    username: '@MR_EBEK',
     role: 'Administrator',
-    url: 'https://t.me/AK_MARKET',
+    url: 'https://t.me/MR_EBEK',
     badge: 'ADMIN',
     description: 'Authorized EOM administrator with equal website management, payment, moderation, dispute and escrow permissions.'
   },
