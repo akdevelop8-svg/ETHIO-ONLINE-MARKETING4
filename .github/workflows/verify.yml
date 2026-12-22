@@ -37,3 +37,4 @@ jobs:
           npx tsx tests/phase13_verification.ts
           npx tsx tests/phase14_verification.ts
           npx tsx tests/phase15_verification.ts
+          npx tsx tests/phase16_notifications.ts
