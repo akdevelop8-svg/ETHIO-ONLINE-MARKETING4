@@ -98,7 +98,8 @@ notificationsRouter.post('/broadcast', requireAuth, requireAdmin, async (req: Au
       referenceType: 'system'
     });
 
-    res.json({ success: true, recipients: recipientIds.length });
+    const pushDelivery = await pushNotificationService.flushQueued(240);
+    res.json({ success: true, recipients: recipientIds.length, pushDelivery });
   } catch (err: any) {
     res.status(400).json({ error: err.message || 'The customer broadcast could not be sent.' });
   }
