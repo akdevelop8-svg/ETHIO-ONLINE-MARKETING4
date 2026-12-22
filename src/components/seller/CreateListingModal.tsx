@@ -193,6 +193,19 @@ export const CreateListingModal: React.FC<CreateListingModalProps> = ({ isOpen, 
           <div className="rounded-2xl border border-slate-800 bg-[#0B111D] p-4 space-y-4">
             <h4 className="text-sm font-bold text-slate-100">Contact Information</h4>
             <p className="text-[11px] text-slate-400">Add contact numbers so EOM can reach you about verification and listing status.</p>
+            <div className="flex items-center gap-3 rounded-xl border border-indigo-500/20 bg-indigo-500/5 p-3">
+              <img
+                src={user?.avatarUrl || '/logo.jpg'}
+                alt={user?.fullName ? user.fullName + ' profile' : 'Your seller profile'}
+                className="h-12 w-12 shrink-0 rounded-full border-2 border-indigo-400/30 object-cover bg-slate-900"
+              />
+              <div className="min-w-0">
+                <span className="block text-xs font-bold text-slate-100">Marketplace seller profile</span>
+                <p className="mt-1 text-[10px] leading-relaxed text-slate-400">
+                  This is the profile photo buyers will see beside your seller details. You can change it from Account → User Profile.
+                </p>
+              </div>
+            </div>
             <Input label="Primary phone number *" placeholder="+251..." value={sellerPhone} onChange={(e) => setSellerPhone(e.target.value)} required />
             <Input label="Secondary phone number (optional)" placeholder="+251..." value={secondaryPhone} onChange={(e) => setSecondaryPhone(e.target.value)} />
             <div className="rounded-xl bg-slate-900/70 p-3 text-[10px] text-slate-400">Your contact details are used for listing verification and order coordination. They are not shown publicly in the marketplace.</div>
