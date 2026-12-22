@@ -837,9 +837,9 @@ class AuthService {
 
   /**
    * ADMIN AUTHORIZATION GATEKEEPER
-   * Every active account explicitly assigned the ADMIN role has the same
-   * administrative permissions. Identity names and usernames do not create
-   * different permission tiers.
+   * Only explicitly authorized EOM administrator identities are admitted.
+   * Every authorized administrator receives the same permissions; the
+   * usernames are identity allowlist entries, not different privilege tiers.
    */
   public checkAdminAccess(user: User | null): { isAuthorized: boolean; granted: boolean; reason?: 'GUEST_DENIED' | 'FORBIDDEN' | 'INACTIVE' } {
     if (!user) {
@@ -849,8 +849,23 @@ class AuthService {
       return { isAuthorized: false, granted: false, reason: 'INACTIVE' };
     }
 
+    const rawUsername = (user.username || '').toLowerCase().replace(/^@/, '');
+    const rawEmail = (user.email || '').toLowerCase();
+    const isAuthorizedAdminIdentity =
+      rawUsername === 'ak_market' ||
+      rawUsername === 'exo_smm' ||
+      rawEmail === 'ak_market@eom.et' ||
+      rawEmail === 'exo_smm@eom.et' ||
+      rawEmail === 'ak_market@ethioonline.market' ||
+      rawEmail === 'exo_smm@ethioonline.market' ||
+      user.id === 'usr-admin-01' ||
+      user.id === 'usr-admin-02' ||
+      user.id === 'admin-ak-id' ||
+      user.id === 'admin-exo-id' ||
+      user.id === 'admin-system-bot';
+
     const hasAdminRole = user.authRole === 'admin' || user.role === 'ADMIN';
-    if (!hasAdminRole) {
+    if (!hasAdminRole || !isAuthorizedAdminIdentity) {
       return { isAuthorized: false, granted: false, reason: 'FORBIDDEN' };
     }
 
