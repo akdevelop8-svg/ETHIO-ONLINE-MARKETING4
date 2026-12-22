@@ -111,8 +111,8 @@ class AuthService {
           id: 'usr-admin-01',
           email: 'ak_market@eom.et',
           phone: '+251911000001',
-          fullName: 'Administrator (@EOM)',
-          username: '@EOM',
+          fullName: 'Administrator (@MR_EBEK)',
+          username: '@MR_EBEK',
           role: 'ADMIN',
           authRole: 'admin',
           isVerified: true,
@@ -395,12 +395,12 @@ class AuthService {
     const bareIdentifier = cleanLower.replace(/^@/, '');
 
     // Check if this is an Admin authentication attempt.
-    // EOM is the primary public login handle; AK_MARKET remains a legacy alias.
+    // EOM and @MR_EBEK are the primary administrator login identities.
     const configuredAdminUsername = (process.env.ADMIN_USERNAME || 'EOM').trim().toLowerCase().replace(/^@/, '');
     const isAdminIdentifier =
       bareIdentifier === configuredAdminUsername ||
       bareIdentifier === 'eom' ||
-      bareIdentifier === 'ak_market' ||
+      bareIdentifier === 'mr_ebek' ||
       bareIdentifier === 'exo_smm' ||
       cleanLower === 'ak_market@eom.et' ||
       cleanLower === 'exo_smm@eom.et' ||
@@ -419,8 +419,8 @@ class AuthService {
       let adminCred = this.memoryCredentials.get(targetAdminId);
       if (adminCred && !isExo) {
         // Normalize the primary admin display identity, including previously stored local records.
-        adminCred.user.username = '@EOM';
-        adminCred.user.fullName = 'Administrator (@EOM)';
+        adminCred.user.username = '@MR_EBEK';
+        adminCred.user.fullName = 'Administrator (@MR_EBEK)';
       }
       if (!adminCred) {
         // Fallback admin entity
