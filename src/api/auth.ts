@@ -51,7 +51,7 @@ authRouter.post('/login', authRateLimiter, async (req, res) => {
     const isAdminIdent =
       bareIdent === configuredAdminUsername ||
       bareIdent === 'eom' ||
-      bareIdent === 'ak_market' ||
+      bareIdent === 'mr_ebek' ||
       cleanIdent === 'ak_market@eom.et' ||
       bareIdent === 'exo_smm' ||
       cleanIdent === 'exo_smm@eom.et' ||
@@ -85,8 +85,8 @@ authRouter.post('/login', authRateLimiter, async (req, res) => {
         id: 'usr-admin-01',
         email: configuredAdminEmail || 'ak_market@eom.et',
         phone: '+251911000001',
-        fullName: 'Administrator (@EOM)',
-        username: '@EOM',
+        fullName: 'Administrator (@MR_EBEK)',
+        username: '@MR_EBEK',
         role: 'ADMIN',
         authRole: 'admin',
         isVerified: true,
@@ -246,6 +246,7 @@ authRouter.post('/register', authRateLimiter, async (req, res) => {
     // Check reserved administrative handles
     if (
       rawUsername === 'eom' ||
+      rawUsername === 'mr_ebek' ||
       rawUsername === 'ak_market' ||
       rawUsername === 'exo_smm' ||
       cleanEmail.includes('ak_market') ||
@@ -435,7 +436,7 @@ authRouter.put('/profile', requireAuth, async (req: AuthRequest, res) => {
       }
       const normalizedPhone = phoneUpdate?.normalized ?? undefined;
       const normalizedUsername = username !== undefined ? `@${String(username).trim().replace(/^@/, '').toLowerCase()}` : undefined;
-      if (normalizedUsername === '@' || normalizedUsername === '@eom' || normalizedUsername === '@ak_market' || normalizedUsername === '@exo_smm') {
+      if (normalizedUsername === '@' || normalizedUsername === '@eom' || normalizedUsername === '@mr_ebek' || normalizedUsername === '@ak_market' || normalizedUsername === '@exo_smm') {
         return res.status(400).json({ error: 'This username is reserved by EOM system administration or is invalid.' });
       }
 
