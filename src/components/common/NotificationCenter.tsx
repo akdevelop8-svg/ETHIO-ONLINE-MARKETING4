@@ -54,16 +54,19 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ onSelect
   const isAdmin = user?.authRole === 'admin' || user?.role === 'ADMIN';
   const unreadCount = useMemo(() => notifications.filter((item) => !item.isRead).length, [notifications]);
 
-  const loadNotifications = useCallback(async () => {
+  const loadNotifications = useCallback(async (): Promise<AppNotification[]> => {
     if (!isAuthenticated) {
       setNotifications([]);
-      return;
+      return [];
     }
     try {
       const items = await apiClient.get<AppNotification[]>('/notifications');
-      setNotifications(Array.isArray(items) ? items : []);
+      const safeItems = Array.isArray(items) ? items : [];
+      setNotifications(safeItems);
+      return safeItems;
     } catch (error) {
       console.warn('EOM notifications could not be refreshed:', error);
+      return [];
     }
   }, [isAuthenticated]);
 
@@ -111,17 +114,9 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ onSelect
     };
   }, [isAuthenticated, loadNotifications]);
 
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('eom-open-notifications') === '1' && isAuthenticated) {
-      setIsOpen(true);
-      void loadNotifications();
-    }
-  }, [isAuthenticated, loadNotifications]);
-
   const markAsRead = async (id: string) => {
     const item = notifications.find((entry) => entry.id === id);
-    if (!item || item.isRead) return;
+    if (item?.isRead) return;
     setNotifications((current) => current.map((entry) => entry.id === id ? { ...entry, isRead: true } : entry));
     try {
       await apiClient.post('/notifications/' + encodeURIComponent(id) + '/read', {});
@@ -136,6 +131,22 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ onSelect
     setIsOpen(false);
     onSelectTab(notificationDestination(item, Boolean(isAdmin)));
   };
+
+  // A push notification tap carries the notification ID. Once the private
+  // inbox is loaded, route directly to its relevant section and mark it read.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const notificationId = params.get('notificationId');
+    if (params.get('eom-open-notifications') !== '1' || !isAuthenticated) return;
+
+    setIsOpen(true);
+    window.history.replaceState({}, '', window.location.pathname + window.location.hash);
+    void loadNotifications().then((items) => {
+      if (!notificationId) return;
+      const target = items.find((entry) => entry.id === notificationId);
+      if (target) void handleOpenNotification(target);
+    });
+  }, [isAuthenticated, loadNotifications, handleOpenNotification]);
 
   const markAllAsRead = async () => {
     const previous = notifications;
