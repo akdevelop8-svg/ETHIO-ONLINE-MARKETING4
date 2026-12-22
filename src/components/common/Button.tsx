@@ -1,5 +1,4 @@
 import React from 'react';
-import { Loader2 } from 'lucide-react';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'success' | 'platform';
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'icon';
@@ -52,14 +51,11 @@ export const Button: React.FC<ButtonProps> = ({
       disabled={disabled || isLoading}
       {...props}
     >
-      {isLoading && (
-        <Loader2 className="w-4 h-4 animate-spin text-current" />
-      )}
-      {!isLoading && leftIcon && (
+      {leftIcon && (
         <span className="inline-flex shrink-0 items-center justify-center">{leftIcon}</span>
       )}
       <span>{children}</span>
-      {!isLoading && rightIcon && (
+      {rightIcon && (
         <span className="inline-flex shrink-0 items-center justify-center">{rightIcon}</span>
       )}
     </button>
