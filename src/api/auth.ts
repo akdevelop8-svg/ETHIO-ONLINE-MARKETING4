@@ -493,7 +493,8 @@ authRouter.post('/request-password-reset', authRateLimiter, async (req, res) => 
       [randomUUID(), target.id, tokenHash, expiresAt]
     );
 
-    baseUrl.searchParams.set('resetToken', rawToken);
+    baseUrl.searchParams.delete('resetToken');
+    baseUrl.hash = new URLSearchParams({ resetToken: rawToken }).toString();
     const resetLink = baseUrl.toString();
     const mailResponse = await fetch('https://api.resend.com/emails', {
       method: 'POST',
