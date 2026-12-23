@@ -18,6 +18,7 @@ export const getJwtSecret = () => {
 
 export interface AuthRequest extends Request {
   user?: User;
+  authSessionId?: string;
 }
 
 export const requireAuth = async (req: AuthRequest, res: Response, next: NextFunction) => {
@@ -32,10 +33,28 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
   }
 
   try {
-    const decoded = jwt.verify(token, getJwtSecret(), { algorithms: ['HS256'] }) as { id: string; email?: string; role?: string; authRole?: string };
+    const decoded = jwt.verify(token, getJwtSecret(), { algorithms: ['HS256'] }) as {
+      id: string; email?: string; role?: string; authRole?: string; jti?: string;
+    };
     const decodedId = String(decoded.id || '');
     const decodedEmail = String(decoded.email || '').toLowerCase();
     let user: User | undefined;
+
+    // Every production JWT must map to a live database session. This enables
+    // single-session logout and revocation after password resets.
+    if (pool) {
+      if (!decoded.jti) {
+        return res.status(401).json({ error: 'Unauthorized: Session is no longer valid. Please sign in again.' });
+      }
+      const sessionResult = await pool.query(
+        'SELECT id FROM auth_sessions WHERE id = $1 AND user_id = $2 AND revoked_at IS NULL AND expires_at > NOW() LIMIT 1',
+        [decoded.jti, decodedId]
+      );
+      if (sessionResult.rows.length !== 1) {
+        return res.status(401).json({ error: 'Unauthorized: Session is no longer valid. Please sign in again.' });
+      }
+    }
+    req.authSessionId = decoded.jti;
 
     // In production, PostgreSQL is the only customer identity source.
     // Prefer the immutable user ID from the signed JWT; use email only for legacy tokens
