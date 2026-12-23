@@ -51,7 +51,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     resetToken?: string;
   }>(() => {
     const resetToken = typeof window !== 'undefined'
-      ? new URLSearchParams(window.location.search).get('resetToken') || undefined
+      ? new URLSearchParams(window.location.hash.replace(/^#/, '')).get('resetToken') || undefined
       : undefined;
     return {
       isOpen: Boolean(resetToken),
@@ -61,6 +61,15 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       resetToken
     };
   });
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (new URLSearchParams(window.location.hash.replace(/^#/, '')).has('resetToken')) {
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.hash = '';
+      window.history.replaceState({}, document.title, cleanUrl.toString());
+    }
+  }, []);
 
   // Restore stored session from the same API origin used by every other request.
   useEffect(() => {
@@ -212,6 +221,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
       url.searchParams.delete('resetToken');
+      url.hash = '';
       window.history.replaceState({}, document.title, url.toString());
     }
   };
