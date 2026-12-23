@@ -32,17 +32,27 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
   }
 
   try {
-    const decoded = jwt.verify(token, getJwtSecret()) as { id: string; email?: string; role?: string; authRole?: string };
+    const decoded = jwt.verify(token, getJwtSecret(), { algorithms: ['HS256'] }) as { id: string; email?: string; role?: string; authRole?: string };
     const decodedId = String(decoded.id || '');
     const decodedEmail = String(decoded.email || '').toLowerCase();
     let user: User | undefined;
 
-    // Production source of truth: normalized PostgreSQL users table.
-    if (pool && (decodedId || decodedEmail)) {
-      const result = await pool.query(
-        'SELECT id, email, normalized_phone, full_name, username, role, auth_role, is_verified, email_verified, phone_verified, is_active, avatar_url, wallet_balance_etb, locked_balance_etb, created_at, updated_at FROM users WHERE id = $1 OR LOWER(email) = $2 LIMIT 1',
-        [decodedId, decodedEmail]
-      );
+    // In production, PostgreSQL is the only customer identity source.
+    // Prefer the immutable user ID from the signed JWT; use email only for legacy tokens
+    // that do not contain an ID. Never let a mismatched ID/email pair select another user.
+    if (pool) {
+      const result = decodedId
+        ? await pool.query(
+            'SELECT id, email, normalized_phone, full_name, username, role, auth_role, is_verified, email_verified, phone_verified, is_active, avatar_url, wallet_balance_etb, locked_balance_etb, created_at, updated_at FROM users WHERE id = $1 LIMIT 1',
+            [decodedId]
+          )
+        : decodedEmail
+          ? await pool.query(
+              'SELECT id, email, normalized_phone, full_name, username, role, auth_role, is_verified, email_verified, phone_verified, is_active, avatar_url, wallet_balance_etb, locked_balance_etb, created_at, updated_at FROM users WHERE LOWER(email) = $1 LIMIT 1',
+              [decodedEmail]
+            )
+          : { rows: [] };
+
       if (result.rows.length > 0) {
         const row = result.rows[0];
         user = {
@@ -64,31 +74,28 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
           updatedAt: new Date(row.updated_at).toISOString()
         };
       }
-    }
-
-    // Development / no-DB fallback: generic users collection first.
-    if (!user) {
+    } else {
+      // Non-production development fallback only. Production always requires PostgreSQL.
       const users = defaultStorageAdapter.getAll<User>('users');
       user = users.find((u) => u.id === decodedId || u.email.toLowerCase() === decodedEmail);
-    }
 
-    // Legacy vault fallback for existing non-DB deployments.
-    if (!user) {
-      try {
-        const adminProbe = {
-          id: 'usr-admin-01',
-          email: 'ak_market@eom.et',
-          role: 'ADMIN',
-          authRole: 'admin',
-          isVerified: true,
-          isActive: true,
-          createdAt: '',
-          updatedAt: ''
-        } as User;
-        const allAuthUsers = authService.getAllUsersForAdmin(adminProbe);
-        user = allAuthUsers.find((u) => u.id === decodedId || u.email.toLowerCase() === decodedEmail);
-      } catch {
-        // Ignore fallback lookup failures and return the standard auth error below.
+      if (!user) {
+        try {
+          const adminProbe = {
+            id: 'usr-admin-01',
+            email: 'ak_market@eom.et',
+            role: 'ADMIN',
+            authRole: 'admin',
+            isVerified: true,
+            isActive: true,
+            createdAt: '',
+            updatedAt: ''
+          } as User;
+          const allAuthUsers = authService.getAllUsersForAdmin(adminProbe);
+          user = allAuthUsers.find((u) => u.id === decodedId || u.email.toLowerCase() === decodedEmail);
+        } catch {
+          // Ignore development fallback lookup failures.
+        }
       }
     }
 
@@ -100,8 +107,8 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
         id: decodedId,
         email: isExo ? 'exo_smm@eom.et' : 'ak_market@eom.et',
         phone: isExo ? '+251911000002' : '+251911000001',
-        fullName: 'Administrator (' + (isExo ? '@EXO_SMM' : '@MR_EBEK') + ')',
-        username: isExo ? '@EXO_SMM' : '@MR_EBEK',
+        fullName: 'Administrator (' + (isExo ? '@EXO_SMM' : '@AK_MARKET') + ')',
+        username: isExo ? '@EXO_SMM' : '@AK_MARKET',
         role: 'ADMIN',
         authRole: 'admin',
         isVerified: true,
@@ -126,8 +133,8 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
     // Keep the primary administrator's visible login identity consistent after loading
     // the persisted database row (which may still contain the former handle).
     if (user.id === 'usr-admin-01') {
-      user.username = '@MR_EBEK';
-      user.fullName = 'Administrator (@MR_EBEK)';
+      user.username = '@AK_MARKET';
+      user.fullName = 'Administrator (@AK_MARKET)';
     }
 
     // Load the saved profile photo so account, seller, and admin screens agree.
