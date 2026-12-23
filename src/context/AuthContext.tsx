@@ -31,7 +31,7 @@ export interface AuthContextType {
   logout: () => Promise<void>;
   verifyEmail: (code: string) => Promise<void>;
   resendVerificationEmail: () => Promise<{ code: string }>;
-  requestPasswordReset: (email: string) => Promise<{ resetToken: string }>;
+  requestPasswordReset: (email: string) => Promise<{ message: string }>;
   confirmPasswordReset: (token: string, newPass: string, confirmPass: string) => Promise<void>;
   updateProfile: (data: { fullName?: string; phone?: string; username?: string; avatarUrl?: string }) => Promise<void>;
   requireAuth: (reason: string, callback?: () => void) => boolean;
@@ -50,12 +50,17 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     reason?: string;
     emailForVerification?: string;
     resetToken?: string;
-  }>({
-    isOpen: false,
-    view: 'signin',
-    reason: undefined,
-    emailForVerification: undefined,
-    resetToken: undefined
+  }>(() => {
+    const resetToken = typeof window !== 'undefined'
+      ? new URLSearchParams(window.location.search).get('resetToken') || undefined
+      : undefined;
+    return {
+      isOpen: Boolean(resetToken),
+      view: resetToken ? 'reset-password' : 'signin',
+      reason: undefined,
+      emailForVerification: undefined,
+      resetToken
+    };
   });
 
   // Restore stored session from the same API origin used by every other request.
@@ -190,12 +195,18 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const requestPasswordReset = async (email: string) => {
     const res: any = await apiClient.post('/auth/request-password-reset', { email });
-    return { resetToken: res.resetToken };
+    return { message: res.message || 'If an active EOM account uses that email, a reset link will be sent.' };
   };
 
   const confirmPasswordReset = async (token: string, newPass: string, confirmPass: string) => {
     await apiClient.post('/auth/confirm-password-reset', { token, newPassword: newPass, confirmPassword: confirmPass });
     setAuthModalView('signin');
+    setAuthModal((previous) => ({ ...previous, isOpen: false, resetToken: undefined }));
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('resetToken');
+      window.history.replaceState({}, document.title, url.toString());
+    }
   };
 
   const updateProfile = async (data: { fullName?: string; phone?: string; username?: string; avatarUrl?: string }) => {
