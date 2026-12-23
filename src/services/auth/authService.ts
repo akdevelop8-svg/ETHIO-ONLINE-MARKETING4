@@ -111,8 +111,8 @@ class AuthService {
           id: 'usr-admin-01',
           email: 'ak_market@eom.et',
           phone: '+251911000001',
-          fullName: 'Administrator (@MR_EBEK)',
-          username: '@MR_EBEK',
+          fullName: 'Administrator (@AK_MARKET)',
+          username: '@AK_MARKET',
           role: 'ADMIN',
           authRole: 'admin',
           isVerified: true,
@@ -421,8 +421,8 @@ class AuthService {
       let adminCred = this.memoryCredentials.get(targetAdminId);
       if (adminCred && !isExo) {
         // Normalize the primary admin display identity, including previously stored local records.
-        adminCred.user.username = '@MR_EBEK';
-        adminCred.user.fullName = 'Administrator (@MR_EBEK)';
+        adminCred.user.username = '@AK_MARKET';
+        adminCred.user.fullName = 'Administrator (@AK_MARKET)';
       }
       if (!adminCred) {
         // Fallback admin entity
@@ -446,8 +446,8 @@ class AuthService {
           id: 'usr-admin-01',
           email: 'ak_market@eom.et',
           phone: '+251911000001',
-          fullName: 'Administrator (@MR_EBEK)',
-          username: '@MR_EBEK',
+          fullName: 'Administrator (@AK_MARKET)',
+          username: '@AK_MARKET',
           role: 'ADMIN',
           authRole: 'admin',
           isVerified: true,
