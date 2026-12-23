@@ -36,14 +36,11 @@ export function hexToBuffer(hex: string): Uint8Array {
  */
 export function generateSalt(length = SALT_BYTE_LENGTH): string {
   const salt = new Uint8Array(length);
-  if (typeof window !== 'undefined' && window.crypto) {
-    window.crypto.getRandomValues(salt);
-  } else {
-    // Fallback for non-browser/test environments
-    for (let i = 0; i < length; i++) {
-      salt[i] = Math.floor(Math.random() * 256);
-    }
+  const cryptoApi = globalThis.crypto;
+  if (!cryptoApi?.getRandomValues) {
+    throw new Error('Secure random generation is unavailable in this runtime.');
   }
+  cryptoApi.getRandomValues(salt);
   return bufferToHex(salt);
 }
 
@@ -51,85 +48,80 @@ export function generateSalt(length = SALT_BYTE_LENGTH): string {
  * Generates a cryptographically secure random token
  */
 export function generateSecureToken(prefix = 'eom_tok'): string {
-  const randomBytes = new Uint8Array(24);
-  if (typeof window !== 'undefined' && window.crypto) {
-    window.crypto.getRandomValues(randomBytes);
-  } else {
-    for (let i = 0; i < 24; i++) {
-      randomBytes[i] = Math.floor(Math.random() * 256);
-    }
+  const cryptoApi = globalThis.crypto;
+  if (!cryptoApi?.getRandomValues) {
+    throw new Error('Secure random generation is unavailable in this runtime.');
   }
+  const randomBytes = new Uint8Array(24);
+  cryptoApi.getRandomValues(randomBytes);
   const timestamp = Date.now().toString(36);
   return `${prefix}_${timestamp}_${bufferToHex(randomBytes)}`;
 }
 
 /**
- * Generates a 6-digit numeric verification code
+ * Generates a 6-digit numeric verification code using the platform CSPRNG.
  */
 export function generateNumericCode(length = 6): string {
-  const buffer = new Uint32Array(1);
-  if (typeof window !== 'undefined' && window.crypto) {
-    window.crypto.getRandomValues(buffer);
-  } else {
-    buffer[0] = Math.floor(Math.random() * 1000000);
+  if (!Number.isInteger(length) || length < 4 || length > 10) {
+    throw new Error('Verification code length must be between 4 and 10 digits.');
   }
-  const code = (buffer[0] % Math.pow(10, length)).toString().padStart(length, '0');
-  return code;
+  const cryptoApi = globalThis.crypto;
+  if (!cryptoApi?.getRandomValues) {
+    throw new Error('Secure random generation is unavailable in this runtime.');
+  }
+  const limit = Math.floor(0x100000000 / Math.pow(10, length)) * Math.pow(10, length);
+  let value = 0;
+  do {
+    const buffer = new Uint32Array(1);
+    cryptoApi.getRandomValues(buffer);
+    value = buffer[0];
+  } while (value >= limit);
+  return (value % Math.pow(10, length)).toString().padStart(length, '0');
 }
 
 /**
- * Computes a PBKDF2-SHA256 password hash using a provided salt
+ * Computes a PBKDF2-SHA256 password hash using a provided salt.
+ * Fails closed if Web Crypto is unavailable; never substitutes a weak hash.
  */
 export async function hashPassword(password: string, saltHex: string): Promise<string> {
+  const cryptoApi = globalThis.crypto;
+  if (!cryptoApi?.subtle) {
+    throw new Error('Secure password hashing is unavailable in this runtime.');
+  }
+
   const encoder = new TextEncoder();
   const passwordBuffer = encoder.encode(password);
   const saltBuffer = hexToBuffer(saltHex);
+  const keyMaterial = await cryptoApi.subtle.importKey(
+    'raw',
+    passwordBuffer,
+    { name: 'PBKDF2' },
+    false,
+    ['deriveBits']
+  );
 
-  if (typeof window !== 'undefined' && window.crypto && window.crypto.subtle) {
-    try {
-      const keyMaterial = await window.crypto.subtle.importKey(
-        'raw',
-        passwordBuffer,
-        { name: 'PBKDF2' },
-        false,
-        ['deriveBits']
-      );
+  const derivedBits = await cryptoApi.subtle.deriveBits(
+    {
+      name: 'PBKDF2',
+      salt: saltBuffer,
+      iterations: PBKDF2_ITERATIONS,
+      hash: 'SHA-256'
+    },
+    keyMaterial,
+    HASH_BYTE_LENGTH * 8
+  );
 
-      const derivedBits = await window.crypto.subtle.deriveBits(
-        {
-          name: 'PBKDF2',
-          salt: saltBuffer,
-          iterations: PBKDF2_ITERATIONS,
-          hash: 'SHA-256'
-        },
-        keyMaterial,
-        HASH_BYTE_LENGTH * 8
-      );
-
-      return bufferToHex(derivedBits);
-    } catch {
-      // Fallback if subtle crypto throws
-    }
-  }
-
-  // Pure cryptographic SHA-256 fallback simulation with multiple rounds
-  let combined = password + saltHex;
-  for (let i = 0; i < 1000; i++) {
-    combined = btoa(encodeURIComponent(combined + saltHex)).slice(0, 64);
-  }
-  return combined;
+  return bufferToHex(derivedBits);
 }
 
 /**
  * Timing-safe string comparison to prevent side-channel timing attacks
  */
 export function timingSafeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) {
-    return false;
+  const length = Math.max(a.length, b.length);
+  let difference = a.length ^ b.length;
+  for (let i = 0; i < length; i++) {
+    difference |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
   }
-  let result = 0;
-  for (let i = 0; i < a.length; i++) {
-    result |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  }
-  return result === 0;
+  return difference === 0;
 }

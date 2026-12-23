@@ -6,6 +6,7 @@ on:
       - main
       - vercel-supabase-serverless
       - feature/eom-complete-marketplace
+      - 'fix/**'
   pull_request:
     branches:
       - main

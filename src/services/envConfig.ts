@@ -22,7 +22,7 @@ export const getEnvironmentConfig = (): EOMEnvironmentConfig => {
     currency: 'ETB',
     supportTelegramUrl: 'https://t.me/eom3_bot',
     botTelegramUrl: 'https://t.me/eom3_bot',
-    admin1TelegramUrl: 'https://t.me/AK_MARKET',
+    admin1TelegramUrl: 'https://t.me/MR_EBEK',
     admin2TelegramUrl: 'https://t.me/EXO_SMM',
     maxUploadSizeBytes: 1024 * 1024 // 1MB limit for verification screenshots
   };

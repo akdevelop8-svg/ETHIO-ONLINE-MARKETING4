@@ -102,7 +102,7 @@ const MainApp: React.FC = () => {
               </div>
               <h3 className="text-base font-bold text-slate-100">Access Restricted</h3>
               <p className="text-xs text-slate-400 leading-relaxed">
-                The Admin Control Center is strictly restricted to authorized Ethio Online Market Escrow Officers and Administrators (@AK_MARKET & @EXO_SMM).
+                The Admin Control Center is available to authorized EOM administrators. All administrators have equal access.
               </p>
               <Button variant="secondary" size="md" onClick={() => setCurrentTab('marketplace')}>
                 Return to Marketplace

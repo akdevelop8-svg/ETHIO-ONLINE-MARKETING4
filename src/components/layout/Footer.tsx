@@ -33,12 +33,12 @@ export const Footer: React.FC<FooterProps> = ({
                   ኢትዮ ONLINE MARKET
                 </span>
                 <span className="text-[9px] text-indigo-400 font-bold uppercase tracking-widest">
-                  Trade with Confidence · Grow with Opportunity
+                  Discover · Buy · Sell · Securely
                 </span>
               </div>
             </div>
             <p className="text-xs text-slate-400 leading-relaxed max-w-xs">
-              Ethiopia&apos;s digital marketplace to discover, buy and sell eligible social-media channels, with clear listing reviews and order updates.
+              Discover, buy and sell social-media accounts with clear reviews and order updates.
             </p>
             <div className="flex flex-col gap-2">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-[10px] font-bold w-fit">
@@ -125,16 +125,16 @@ export const Footer: React.FC<FooterProps> = ({
               </a>
 
               <div className="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800 space-y-1.5">
-                <span className="text-[10px] text-slate-400 font-semibold block uppercase">Official Escrow Admins</span>
+                <span className="text-[10px] text-slate-400 font-semibold block uppercase">EOM Administrators</span>
                 <div className="flex flex-wrap gap-1.5">
                   <a
-                    href="https://t.me/AK_MARKET"
+                    href="https://t.me/MR_EBEK"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-mono font-bold"
                   >
                     <Send className="w-3 h-3 text-sky-400" />
-                    <span>@AK_MARKET</span>
+                    <span>@MR_EBEK</span>
                   </a>
                   <a
                     href="https://t.me/EXO_SMM"

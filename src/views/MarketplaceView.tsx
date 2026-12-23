@@ -95,14 +95,14 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onOrderCreated
             <div className="space-y-1.5">
               <div className="flex items-center gap-3 flex-wrap">
                 <h3 className="text-xl sm:text-2xl font-black text-slate-100 tracking-tighter uppercase">
-                  ኢትዮ ONLINE MARKET SECURE ESCROW
+                  SECURE MARKETPLACE
                 </h3>
                 <span className="px-2.5 py-1 rounded-lg text-[10px] bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-black tracking-widest uppercase shadow-lg shadow-indigo-500/20">
-                  Locked Integrity
+                  Payment Review
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-2xl font-medium">
-                Buyer payments remain <span className="text-indigo-400 font-bold">100% secured</span> in the ኢትዮ ONLINE MARKET Vault. Funds are only released to sellers after full admin verification and ownership handover.
+                Payments are reviewed before transfer. Orders complete after buyer confirmation.
               </p>
             </div>
           </div>

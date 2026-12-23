@@ -13,11 +13,9 @@ export function securityHeadersMiddleware(req: Request, res: Response, next: Nex
   // Prevent MIME-type sniffing
   res.setHeader('X-Content-Type-Options', 'nosniff');
 
-  // Clickjacking protection
-  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  // Block framing; this application does not need to be embedded in third-party pages.
+  res.setHeader('X-Frame-Options', 'DENY');
 
-  // XSS protection for older browsers
-  res.setHeader('X-XSS-Protection', '1; mode=block');
 
   // Enforce HTTPS in production
   if (process.env.NODE_ENV === 'production') {
@@ -27,13 +25,15 @@ export function securityHeadersMiddleware(req: Request, res: Response, next: Nex
   // Download options for IE8+
   res.setHeader('X-Download-Options', 'noopen');
 
-  // Referrer Policy
+  // Referrer and browser capability policies.
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('Cross-Origin-Resource-Policy', 'same-site');
 
   // Basic CSP
   res.setHeader(
     'Content-Security-Policy',
-    "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https: blob:; connect-src 'self' https:;"
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https: blob:; connect-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';"
   );
 
   next();
@@ -44,8 +44,8 @@ export function securityHeadersMiddleware(req: Request, res: Response, next: Nex
  * Attaches unique X-Request-ID to incoming requests and response headers.
  */
 export function correlationIdMiddleware(req: SecurityRequest, res: Response, next: NextFunction) {
-  const existingId = req.headers['x-request-id'] as string;
-  const requestId = existingId || generateSecureToken('req');
+  // Always generate a server-controlled ID; never reflect untrusted header text into logs.
+  const requestId = generateSecureToken('req');
 
   req.id = requestId;
   res.setHeader('X-Request-ID', requestId);
@@ -63,7 +63,8 @@ export function errorHandlerMiddleware(err: any, req: SecurityRequest, res: Resp
   // Log error internally with correlation ID
   console.error(`[SERVER ERROR] [ReqID: ${requestId}]`, err?.stack || err?.message || err);
 
-  const statusCode = err.status || err.statusCode || 500;
+  const candidateStatus = Number(err.status || err.statusCode || 500);
+  const statusCode = Number.isInteger(candidateStatus) && candidateStatus >= 400 && candidateStatus <= 599 ? candidateStatus : 500;
   const safeMessage = isProd
     ? 'An unexpected error occurred. Please contact EOM support if the problem persists.'
     : err.message || 'Internal Server Error';

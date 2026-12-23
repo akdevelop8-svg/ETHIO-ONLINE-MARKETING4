@@ -21,7 +21,7 @@ const INITIAL_SAMPLE_REVIEWS: OrderReview[] = [
     buyerId: 'usr-buyer-02',
     buyerName: 'Selamawit Bekele',
     rating: 5,
-    comment: 'Super fast handover with admin @AK_MARKET. Clean TikTok account, 100% genuine followers and engagement!',
+    comment: 'Super fast handover with admin @MR_EBEK. Clean TikTok account, 100% genuine followers and engagement!',
     moderationStatus: 'APPROVED',
     createdAt: '2026-08-25T17:00:00Z'
   }

@@ -204,7 +204,7 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
             </span>
           </div>
           {order.adminNotes && (
-            <p className="text-[11px] text-slate-400 italic pt-1">Note: {order.adminNotes}</p>
+            <p className="text-[11px] text-slate-400 italic pt-1">Note: {order.adminNotes.replace(/@AK_MARKET/gi, '@MR_EBEK').replace(/Leader Admin/gi, 'Administrator').replace(/Lead Escrow Officer/gi, 'EOM Administrator')}</p>
           )}
         </div>
 

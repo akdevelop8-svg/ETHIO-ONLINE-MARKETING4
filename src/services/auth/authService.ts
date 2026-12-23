@@ -111,8 +111,8 @@ class AuthService {
           id: 'usr-admin-01',
           email: 'ak_market@eom.et',
           phone: '+251911000001',
-          fullName: 'Administrator (@EOM)',
-          username: '@EOM',
+          fullName: 'Administrator (@AK_MARKET)',
+          username: '@AK_MARKET',
           role: 'ADMIN',
           authRole: 'admin',
           isVerified: true,
@@ -287,7 +287,7 @@ class AuthService {
     // 7. Check uniqueness (Email and Phone) and Reserved Admin Usernames
     const rawUsername = (data.username || '').replace(/^@/, '').toLowerCase();
     const formattedUsername = rawUsername ? `@${rawUsername}` : '';
-    if (rawUsername === 'eom' || rawUsername === 'ak_market' || rawUsername === 'exo_smm' || cleanEmail.includes('ak_market') || cleanEmail.includes('exo_smm')) {
+    if (rawUsername === 'eom' || rawUsername === 'mr_ebek' || rawUsername === 'ak_market' || rawUsername === 'exo_smm' || cleanEmail.includes('ak_market') || cleanEmail.includes('exo_smm')) {
       throw new Error('This username or email address is reserved by EOM system administration.');
     }
 
@@ -400,8 +400,10 @@ class AuthService {
     const isAdminIdentifier =
       bareIdentifier === configuredAdminUsername ||
       bareIdentifier === 'eom' ||
+      bareIdentifier === 'mr_ebek' ||
       bareIdentifier === 'ak_market' ||
       bareIdentifier === 'exo_smm' ||
+      cleanLower === 'mr_ebek@eom.et' ||
       cleanLower === 'ak_market@eom.et' ||
       cleanLower === 'exo_smm@eom.et' ||
       cleanLower === 'ak_market@ethioonline.market' ||
@@ -419,8 +421,8 @@ class AuthService {
       let adminCred = this.memoryCredentials.get(targetAdminId);
       if (adminCred && !isExo) {
         // Normalize the primary admin display identity, including previously stored local records.
-        adminCred.user.username = '@EOM';
-        adminCred.user.fullName = 'Administrator (@EOM)';
+        adminCred.user.username = '@AK_MARKET';
+        adminCred.user.fullName = 'Administrator (@AK_MARKET)';
       }
       if (!adminCred) {
         // Fallback admin entity
@@ -444,8 +446,8 @@ class AuthService {
           id: 'usr-admin-01',
           email: 'ak_market@eom.et',
           phone: '+251911000001',
-          fullName: 'Administrator (@EOM)',
-          username: '@EOM',
+          fullName: 'Administrator (@AK_MARKET)',
+          username: '@AK_MARKET',
           role: 'ADMIN',
           authRole: 'admin',
           isVerified: true,
@@ -862,6 +864,7 @@ class AuthService {
     const rawEmail = (user.email || '').toLowerCase();
     const isAuthorizedAdminIdentity =
       rawUsername === 'eom' ||
+      rawUsername === 'mr_ebek' ||
       rawUsername === 'ak_market' ||
       rawUsername === 'exo_smm' ||
       rawEmail === 'ak_market@eom.et' ||

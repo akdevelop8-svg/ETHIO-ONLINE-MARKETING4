@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { createHash, randomUUID, timingSafeEqual as safeBufferEqual } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
@@ -12,6 +13,13 @@ import { validateEthiopianPhone } from '../services/auth/validators.js';
 import { clearProfileAvatar, getProfileAvatarUrl, saveProfileAvatarUrl } from '../services/profile/profileImageService.js';
 
 export const authRouter = Router();
+
+function secureSecretEquals(candidate: string, expected: string): boolean {
+  const candidateDigest = createHash('sha256').update(candidate, 'utf8').digest();
+  const expectedDigest = createHash('sha256').update(expected, 'utf8').digest();
+  return safeBufferEqual(candidateDigest, expectedDigest);
+}
+
 
 // In-memory registration lock to prevent concurrent duplicate registration requests
 const registrationLock = new Set<string>();
@@ -60,7 +68,11 @@ authRouter.post('/login', authRateLimiter, async (req, res) => {
 
     if (isAdminIdent) {
       const configuredAdminPassword = process.env.ADMIN_PASSWORD || '';
-      if (!configuredAdminPassword || password !== configuredAdminPassword) {
+      const configuredAdminPasswordHash = process.env.ADMIN_PASSWORD_HASH?.trim() || '';
+      const adminPasswordValid = configuredAdminPasswordHash
+        ? await bcrypt.compare(password, configuredAdminPasswordHash)
+        : Boolean(configuredAdminPassword) && secureSecretEquals(password, configuredAdminPassword);
+      if (!adminPasswordValid) {
         return res.status(401).json({ error: 'Invalid email/username or password.' });
       }
 
@@ -85,8 +97,8 @@ authRouter.post('/login', authRateLimiter, async (req, res) => {
         id: 'usr-admin-01',
         email: configuredAdminEmail || 'ak_market@eom.et',
         phone: '+251911000001',
-        fullName: 'Administrator (@EOM)',
-        username: '@EOM',
+        fullName: 'Administrator (@AK_MARKET)',
+        username: '@AK_MARKET',
         role: 'ADMIN',
         authRole: 'admin',
         isVerified: true,
@@ -102,7 +114,7 @@ authRouter.post('/login', authRateLimiter, async (req, res) => {
       const token = jwt.sign(
         { id: adminUser.id, email: adminUser.email, role: 'ADMIN', authRole: 'admin' },
         getJwtSecret(),
-        { expiresIn: '7d' }
+        { expiresIn: '8h', algorithm: 'HS256' }
       );
 
       adminUser.avatarUrl = getProfileAvatarUrl(adminUser.id, adminUser.avatarUrl);
@@ -139,7 +151,9 @@ authRouter.post('/login', authRateLimiter, async (req, res) => {
       }
     }
 
-    if (!user) {
+    if (!user && !pool) {
+      // Legacy credential vault is available only in local development.
+      // Production authentication must resolve to a PostgreSQL users row.
       const allUsers = authService.getAllUsersForAdmin({
         id: 'usr-admin-01',
         email: 'ak_market@eom.et',
@@ -161,7 +175,7 @@ authRouter.post('/login', authRateLimiter, async (req, res) => {
       ) || null;
     }
 
-    if (!user) {
+    if (!user && !pool) {
       const usersFromStorage = defaultStorageAdapter.getAll<User>('users');
       user = usersFromStorage.find(
         (u) =>
@@ -289,7 +303,7 @@ authRouter.post('/register', authRateLimiter, async (req, res) => {
       }
 
       const hashedPassword = await bcrypt.hash(password, 10);
-      const id = `usr-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      const id = `usr-${randomUUID()}`;
       const now = new Date().toISOString();
       const client = await pool.connect();
       try {
@@ -322,7 +336,7 @@ authRouter.post('/register', authRateLimiter, async (req, res) => {
         return res.status(409).json({ error: 'Username already taken. Please choose a different username.' });
       }
 
-      const id = `usr-${Date.now()}`;
+      const id = `usr-${randomUUID()}`;
       const newUser: User = {
         id,
         email: cleanEmail,

@@ -82,7 +82,7 @@ export const DisputeModal: React.FC<DisputeModalProps> = ({
           <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
           <div className="leading-relaxed">
             <span className="font-bold text-amber-300 block mb-0.5">Admin Dispute Arbitration</span>
-            Opening a dispute will freeze escrow payout. Administrators (@AK_MARKET & @EXO_SMM) will step into the 3-party mediation room to review authorized ownership or service handover evidence. Never share passwords, one-time codes, or account recovery codes.
+            Opening a dispute pauses the payout. EOM administrators review transfer evidence with both parties. Never share passwords or recovery codes.
           </div>
         </div>
 

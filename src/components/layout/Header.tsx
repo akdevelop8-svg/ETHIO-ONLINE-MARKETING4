@@ -28,8 +28,8 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={() => onSelectTab('community')}
             className={`flex items-center gap-2 px-3 py-2 rounded-xl transition-all duration-300 group/group-btn shadow-lg cursor-pointer ${
               activeTab === 'community'
-                ? 'bg-indigo-600 text-white border border-white/20'
-                : 'bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 hover:bg-indigo-500 hover:text-white shadow-indigo-500/5'
+                ? 'bg-amber-600 text-white border border-white/20'
+                : 'bg-amber-500/10 border border-amber-500/20 text-amber-400 hover:bg-amber-500 hover:text-white shadow-amber-500/5'
             }`}
             title="Join Community Group"
           >
@@ -42,15 +42,15 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={() => onSelectTab('marketplace')}
             className="flex items-center gap-3 hover:opacity-95 transition-all cursor-pointer text-left group"
           >
-            <div className="relative w-10 h-10 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/20 group-hover:shadow-purple-500/30 transition-all duration-500 border border-white/10 overflow-hidden">
+            <div className="relative w-10 h-10 rounded-xl flex items-center justify-center shadow-lg shadow-amber-500/20 group-hover:shadow-amber-500/30 transition-all duration-500 border border-white/10 overflow-hidden">
               <img src="/logo.jpg" alt="ኢትዮ ONLINE MARKET" className="w-full h-full object-cover" />
             </div>
             <div>
               <h1 className="text-sm sm:text-base font-black text-slate-100 leading-none tracking-tight flex items-center gap-1.5">
                 ኢትዮ ONLINE MARKET
               </h1>
-              <span className="text-[9px] text-indigo-400 font-bold uppercase tracking-[0.2em]">
-                Trade with Confidence · Grow with Opportunity
+              <span className="text-[9px] text-amber-400 font-bold uppercase tracking-[0.2em]">
+                Discover · Buy · Sell · Securely
               </span>
             </div>
           </button>
@@ -63,7 +63,7 @@ export const Header: React.FC<HeaderProps> = ({
             href="https://t.me/ethio_online_market"
             target="_blank"
             rel="noopener noreferrer"
-            className="w-8 h-8 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 text-sky-400 flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-400 flex items-center justify-center transition-colors cursor-pointer"
             title="Telegram Community"
           >
             <Send className="w-4 h-4 -rotate-12" />
@@ -87,8 +87,8 @@ export const Header: React.FC<HeaderProps> = ({
                   onClick={() => onSelectTab('admin')}
                   className={`px-2 py-1 rounded-xl text-[11px] font-bold border transition-colors cursor-pointer flex items-center gap-1 ${
                     activeTab === 'admin'
-                      ? 'bg-purple-500 text-slate-950 border-purple-400'
-                      : 'bg-purple-500/10 text-purple-300 border-purple-500/30 hover:bg-purple-500/20'
+                      ? 'bg-amber-500 text-slate-950 border-amber-400'
+                      : 'bg-amber-500/10 text-amber-300 border-amber-500/30 hover:bg-amber-500/20'
                   }`}
                   title="Admin Access Control Portal"
                 >

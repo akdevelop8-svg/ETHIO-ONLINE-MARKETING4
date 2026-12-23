@@ -15,6 +15,7 @@
  * - Provides audit trails for compliance, dispute arbitration, and platform transparency
  */
 
+import { randomUUID } from 'node:crypto';
 import { User, UserRole, AuthRole } from '../../types/index.js';
 import { auditRepository, AuditRepository } from '../persistence/index.js';
 
@@ -91,9 +92,9 @@ export class AdminActionLogger {
         this.inMemoryCache = stored
           .filter((log: any) => log.actorRole === 'ADMIN' || log.actorRole === 'admin')
           .map((log: any) => ({
-            id: log.id || `act-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+            id: log.id || `act-${Date.now()}-${randomUUID().slice(0, 8)}`,
             timestamp: log.timestamp || new Date().toISOString(),
-            adminIdentifier: log.actorName || log.actorId,
+            adminIdentifier: log.actorId === 'usr-admin-01' || String(log.actorName || '').includes('@AK_MARKET') ? '@AK_MARKET' : log.actorName || log.actorId,
             adminId: log.actorId,
             adminRole: 'ADMIN',
             actionType: (log.action as any) || 'SYSTEM_CONFIG_UPDATE',
@@ -149,7 +150,7 @@ export class AdminActionLogger {
   public getCanonicalAdminIdentifier(admin: User | { id: string; username?: string; email?: string; fullName?: string }): string {
     if (admin.username) {
       const normalizedUsername = admin.username.replace(/^@/, '').toLowerCase();
-      if (normalizedUsername === 'ak_market') return '@AK_MARKET';
+      if (normalizedUsername === 'mr_ebek' || normalizedUsername === 'ak_market' || normalizedUsername === 'eom') return '@AK_MARKET';
       if (normalizedUsername === 'exo_smm') return '@EXO_SMM';
       return admin.username.startsWith('@') ? admin.username : `@${admin.username}`;
     }
@@ -184,7 +185,7 @@ export class AdminActionLogger {
     const sanitizedMeta = this.sanitizeMetadata(params.metadata);
 
     const record: AdminActionRecord = {
-      id: `act-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+      id: `act-${Date.now()}-${randomUUID().slice(0, 8)}`,
       timestamp: new Date().toISOString(),
       adminIdentifier,
       adminId: params.admin.id,

@@ -299,7 +299,7 @@ export const BuyerPaymentModal: React.FC<BuyerPaymentModalProps> = ({
                     '',
                     ticket.instructions,
                     '',
-                    'Authorized Telegram: @AK_MARKET, @EXO_SMM'
+                    'Authorized Telegram: @MR_EBEK, @EXO_SMM'
                   ].join('\n');
                   const blob = new Blob([lines], { type: 'text/plain;charset=utf-8' });
                   const url = URL.createObjectURL(blob);

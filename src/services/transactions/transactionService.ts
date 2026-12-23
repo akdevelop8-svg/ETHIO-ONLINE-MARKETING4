@@ -351,7 +351,7 @@ export class TransactionService {
     tx.verificationStatus = 'VERIFIED';
     tx.escrowStatus = 'HELD';
     tx.verifiedAt = timestamp;
-    tx.verifiedByAdmin = admin.fullName || admin.username || '@AK_MARKET';
+    tx.verifiedByAdmin = admin.fullName || admin.username || '@MR_EBEK';
     if (options?.adminNotes) {
       tx.adminNotes = options.adminNotes;
     }
@@ -371,8 +371,8 @@ export class TransactionService {
         buyerName: tx.buyerName,
         instructions: 'Use this ticket ID when contacting official EOM support to coordinate the next steps. Never send passwords, one-time verification codes, 2FA codes, recovery codes, or private login credentials to anyone. Any handover must follow the platform rules and an authorized process.',
         admins: [
-          { name: 'Lead Escrow Officer', telegram: '@AK_MARKET' },
-          { name: 'Operations & Moderation Admin', telegram: '@EXO_SMM' }
+          { name: 'EOM Administrator', telegram: '@MR_EBEK' },
+          { name: 'EOM Administrator', telegram: '@EXO_SMM' }
         ],
         issuedAt: timestamp,
         status: 'ACTIVE'
@@ -415,7 +415,7 @@ export class TransactionService {
       targetUserId: tx.buyerId,
       type: 'PAYMENT_VERIFIED',
       title: 'Payment Verified & Escrow Locked',
-      message: `Your deposit of ${tx.amountETB.toLocaleString()} ETB is verified and locked in the EOM escrow vault. Your handover ticket ${tx.purchaseTicket?.ticketId || ''} is ready. Send the ticket screenshot to @AK_MARKET or @EXO_SMM.`,
+      message: `Your deposit of ${tx.amountETB.toLocaleString()} ETB is verified and locked in the EOM escrow vault. Your handover ticket ${tx.purchaseTicket?.ticketId || ''} is ready. Contact EOM support for assistance.`,
       referenceId: tx.id,
       referenceType: 'transaction'
     });
@@ -647,7 +647,7 @@ export class TransactionService {
       accountHolder,
       payoutAmountETB: tx.sellerPayoutETB,
       processedAt: timestamp,
-      processedByAdmin: admin.fullName || admin.username || '@AK_MARKET',
+      processedByAdmin: admin.fullName || admin.username || '@MR_EBEK',
       payoutReference: payoutReference.slice(0, 120)
     };
     tx.updatedAt = timestamp;
@@ -705,7 +705,7 @@ export class TransactionService {
     const refundRecord: TransactionRefundRecord = {
       refundAmountETB: tx.amountETB,
       reason: reason.trim(),
-      authorizedBy: admin.fullName || admin.username || '@AK_MARKET',
+      authorizedBy: admin.fullName || admin.username || '@MR_EBEK',
       refundedAt: timestamp,
       refundDestination: refundDestination || tx.buyerPhone || tx.buyerEmail || 'Original Payment Source',
       refundReference: refundReference.trim().slice(0, 120)
@@ -903,7 +903,7 @@ export class TransactionService {
         accountHolder: tx.sellerName,
         payoutAmountETB: netPayout,
         processedAt: timestamp,
-        processedByAdmin: admin.fullName || '@AK_MARKET',
+        processedByAdmin: admin.fullName || '@MR_EBEK',
         payoutReference: `EOM-ARB-${Math.floor(100000 + Math.random() * 900000)}`
       };
     } else if (decision.outcome === 'SPLIT_SETTLEMENT') {
@@ -919,7 +919,7 @@ export class TransactionService {
         accountHolder: tx.sellerName,
         payoutAmountETB: netPayout,
         processedAt: timestamp,
-        processedByAdmin: admin.fullName || '@AK_MARKET',
+        processedByAdmin: admin.fullName || '@MR_EBEK',
         payoutReference: `EOM-SPLIT-${Math.floor(100000 + Math.random() * 900000)}`
       };
       

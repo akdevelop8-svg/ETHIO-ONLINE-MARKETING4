@@ -41,7 +41,7 @@ const INITIAL_DEMO_DISPUTES: Dispute[] = [
     sellerName: 'Solomon Tech Solutions',
     sellerEmail: 'solomon.tech@gmail.com',
     assignedAdminId: 'usr-admin-1',
-    assignedAdminName: 'EOM Lead Escrow Officer (@AK_MARKET)',
+    assignedAdminName: 'EOM Administrator (@MR_EBEK)',
     reason: '2FA_RECOVERY_ISSUE',
     details: 'Seller transferred creator rights on Telegram, but 2-step verification recovery email is still linked to the old seller phone number.',
     status: 'UNDER_MEDIATION',
@@ -80,7 +80,7 @@ const INITIAL_DEMO_DISPUTES: Dispute[] = [
         id: 'msg-3',
         disputeId: 'disp-demo-1',
         senderId: 'usr-admin-1',
-        senderName: 'EOM Lead Escrow Officer (@AK_MARKET)',
+        senderName: 'EOM Administrator (@MR_EBEK)',
         senderRole: 'ADMIN',
         message: 'OFFICIAL ESCROW NOTICE: Both parties please halt any password resets on Telegram client. Seller @solomon, please upload screenshot of account active sessions to verify no third-party logins exist.',
         isIntervention: true,
@@ -96,7 +96,7 @@ const INITIAL_DEMO_DISPUTES: Dispute[] = [
       },
       {
         id: 'tl-2',
-        event: 'Escrow payout frozen; Admin assigned (@AK_MARKET)',
+        event: 'Escrow payout frozen; Admin assigned (@MR_EBEK)',
         actor: 'System',
         timestamp: '2026-08-31T06:16:00.000Z'
       },
@@ -109,7 +109,7 @@ const INITIAL_DEMO_DISPUTES: Dispute[] = [
       {
         id: 'tl-4',
         event: 'Admin issued official mediation instruction',
-        actor: 'EOM Lead Escrow Officer',
+        actor: 'EOM Administrator',
         timestamp: '2026-08-31T07:10:00.000Z'
       }
     ],
@@ -132,7 +132,7 @@ const INITIAL_DEMO_DISPUTES: Dispute[] = [
     sellerName: 'Addis Media Group',
     sellerEmail: 'addis.media@gmail.com',
     assignedAdminId: 'usr-admin-1',
-    assignedAdminName: 'EOM Lead Escrow Officer (@AK_MARKET)',
+    assignedAdminName: 'EOM Administrator (@MR_EBEK)',
     reason: 'CREDENTIAL_MISMATCH',
     details: 'The YouTube channel transferred had 2 active community guideline copyright strikes which were not disclosed in the listing description.',
     status: 'RESOLVED_BUYER_REFUND',
@@ -162,7 +162,7 @@ const INITIAL_DEMO_DISPUTES: Dispute[] = [
         id: 'msg-5',
         disputeId: 'disp-demo-2',
         senderId: 'usr-admin-1',
-        senderName: 'EOM Lead Escrow Officer (@AK_MARKET)',
+        senderName: 'EOM Administrator (@MR_EBEK)',
         senderRole: 'ADMIN',
         message: 'Evidence verified in YouTube Studio. Seller failed to disclose active account penalties. Escrow refund approved for buyer.',
         isIntervention: true,
@@ -179,14 +179,14 @@ const INITIAL_DEMO_DISPUTES: Dispute[] = [
       {
         id: 'tl-6',
         event: 'Admin verified evidence and issued 100% Escrow Refund',
-        actor: 'EOM Lead Escrow Officer',
+        actor: 'EOM Administrator',
         timestamp: '2026-08-30T11:00:00.000Z'
       }
     ],
     arbitration: {
       outcome: 'FULL_REFUND_BUYER',
       resolvedByAdminId: 'usr-admin-1',
-      resolvedByAdminName: 'EOM Lead Escrow Officer (@AK_MARKET)',
+      resolvedByAdminName: 'EOM Administrator (@MR_EBEK)',
       buyerRefundAmountETB: 85000,
       sellerPayoutAmountETB: 0,
       resolutionNotes: 'Seller failed to disclose 2 copyright strikes preventing monetization. 100% funds refunded from EOM Vault.',
@@ -402,7 +402,7 @@ class DisputeService {
       sellerName: order.sellerName,
       sellerEmail: order.sellerEmail,
       assignedAdminId: 'usr-admin-1',
-      assignedAdminName: 'EOM Lead Escrow Officer (@AK_MARKET)',
+      assignedAdminName: 'EOM Administrator (@MR_EBEK)',
       reason: data.reason,
       customReasonDescription: data.customReasonDescription,
       details: data.details.trim(),
@@ -691,7 +691,7 @@ class DisputeService {
       id: `msg-${Date.now()}`,
       disputeId: dispute.id,
       senderId: admin.id,
-      senderName: admin.fullName || 'EOM Lead Admin',
+      senderName: admin.fullName || 'EOM Administrator',
       senderRole: 'ADMIN',
       message: requestNotice,
       isIntervention: true,
@@ -784,7 +784,7 @@ class DisputeService {
     const arbitrationRecord: ArbitrationDecision = {
       outcome: decision.outcome,
       resolvedByAdminId: admin.id,
-      resolvedByAdminName: admin.fullName || 'EOM Lead Escrow Officer',
+      resolvedByAdminName: admin.fullName || 'EOM Administrator',
       buyerRefundAmountETB: buyerRefund,
       sellerPayoutAmountETB: sellerPayout,
       resolutionNotes: decision.resolutionNotes.trim(),
@@ -801,7 +801,7 @@ class DisputeService {
       id: `msg-${Date.now()}`,
       disputeId: dispute.id,
       senderId: admin.id,
-      senderName: admin.fullName || 'EOM Lead Admin',
+      senderName: admin.fullName || 'EOM Administrator',
       senderRole: 'ADMIN',
       message: verdictMessage,
       isIntervention: true,
