@@ -253,8 +253,19 @@ async function createEomApp(): Promise<Express> {
     origin: (origin, callback) => {
       if (!origin) return callback(null, true);
       if (allowedOrigins.has(origin)) return callback(null, origin);
-      if (!isVercelRuntime && /^https?:\\/\\/(localhost|127\\.0\\.0\\.1)(:\\d+)?$/i.test(origin)) {
-        return callback(null, origin);
+      if (!isVercelRuntime) {
+        try {
+          const parsedOrigin = new URL(origin);
+          if (
+            (parsedOrigin.protocol === 'http:' || parsedOrigin.protocol === 'https:') &&
+            (parsedOrigin.hostname === 'localhost' || parsedOrigin.hostname === '127.0.0.1')
+          ) {
+            return callback(null, origin);
+          }
+        } catch {
+          // Reject malformed development origins.
+        }
+      }
       }
       return callback(new Error('Origin is not allowed by the EOM CORS configuration.'));
     },
