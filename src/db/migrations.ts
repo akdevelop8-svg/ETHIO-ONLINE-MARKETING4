@@ -27,7 +27,10 @@ export async function runMigrations(): Promise<void> {
         to_regclass('public.audit_logs') IS NOT NULL AS audit_ready,
         to_regclass('public.notifications') IS NOT NULL AS notifications_ready,
         to_regclass('public.backend_storage') IS NOT NULL AS storage_ready,
-        to_regclass('public.community_messages') IS NOT NULL AS community_ready
+        to_regclass('public.community_messages') IS NOT NULL AS community_ready,
+        to_regclass('public.auth_sessions') IS NOT NULL AS sessions_ready,
+        to_regclass('public.password_reset_tokens') IS NOT NULL AS reset_tokens_ready,
+        to_regclass('public.api_rate_limits') IS NOT NULL AS rate_limits_ready
     `);
     const schemaReady = Object.values(check.rows[0] || {}).every(Boolean);
     if (!schemaReady) {
