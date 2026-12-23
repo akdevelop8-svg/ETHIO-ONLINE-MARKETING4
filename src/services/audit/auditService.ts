@@ -15,7 +15,7 @@ const INITIAL_AUDIT_LOGS: AuditLog[] = [
   {
     id: 'audit-001',
     actorId: 'usr-admin-01',
-    actorName: 'Admin (@MR_EBEK)',
+    actorName: 'Admin (@AK_MARKET)',
     actorRole: 'ADMIN',
     action: 'LISTING_APPROVED',
     entityType: 'LISTING',
@@ -48,7 +48,7 @@ const INITIAL_AUDIT_LOGS: AuditLog[] = [
   {
     id: 'audit-003',
     actorId: 'usr-admin-01',
-    actorName: 'Admin (@MR_EBEK)',
+    actorName: 'Admin (@AK_MARKET)',
     actorRole: 'ADMIN',
     action: 'LISTING_REJECTED',
     entityType: 'LISTING',
