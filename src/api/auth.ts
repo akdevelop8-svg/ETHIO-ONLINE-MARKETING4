@@ -508,9 +508,10 @@ authRouter.post('/confirm-password-reset', authRateLimiter, async (req, res) => 
   }
 
   const tokenHash = createHash('sha256').update(parsed.data.token, 'utf8').digest('hex');
-  const passwordHash = await bcrypt.hash(parsed.data.newPassword, 12);
-  const client = await pool.connect();
+  let client: import('pg').PoolClient | undefined;
   try {
+    const passwordHash = await bcrypt.hash(parsed.data.newPassword, 12);
+    client = await pool.connect();
     await client.query('BEGIN');
     const tokenResult = await client.query(
       'SELECT id, user_id FROM password_reset_tokens WHERE token_hash = $1 AND used_at IS NULL AND expires_at > NOW() FOR UPDATE',
@@ -543,11 +544,11 @@ authRouter.post('/confirm-password-reset', authRateLimiter, async (req, res) => 
     await client.query('COMMIT');
     return res.json({ success: true });
   } catch (error: any) {
-    await client.query('ROLLBACK').catch(() => undefined);
+    await client?.query('ROLLBACK').catch(() => undefined);
     console.error('[EOM] Password reset confirmation failed:', error?.message || error);
     return res.status(503).json({ error: 'Password reset is temporarily unavailable. Please contact EOM support.' });
   } finally {
-    client.release();
+    client?.release();
   }
 });
 
