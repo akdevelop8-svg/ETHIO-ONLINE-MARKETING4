@@ -20,10 +20,13 @@ function secureSecretEquals(candidate: string, expected: string): boolean {
   return safeBufferEqual(candidateDigest, expectedDigest);
 }
 
-async function issueSessionToken(user: User, lifetime: '8h' | '7d'): Promise<string> {
+async function issueSessionToken(
+  user: User,
+  lifetime: '8h' | '7d'
+): Promise<{ token: string; expiresAt: string; maxAgeMs: number }> {
   const sessionId = randomUUID();
-  const expiresInSeconds = lifetime === '8h' ? 8 * 60 * 60 : 7 * 24 * 60 * 60;
-  const expiresAt = new Date(Date.now() + expiresInSeconds * 1000);
+  const maxAgeMs = lifetime === '8h' ? 8 * 60 * 60 * 1000 : 7 * 24 * 60 * 60 * 1000;
+  const expiresAt = new Date(Date.now() + maxAgeMs);
 
   if (pool) {
     await pool.query(
@@ -32,10 +35,32 @@ async function issueSessionToken(user: User, lifetime: '8h' | '7d'): Promise<str
     );
   }
 
-  return jwt.sign(
+  const token = jwt.sign(
     { id: user.id, email: user.email, role: user.role, authRole: user.authRole },
     getJwtSecret(),
     { expiresIn: lifetime, algorithm: 'HS256', jwtid: sessionId }
+  );
+  return { token, expiresAt: expiresAt.toISOString(), maxAgeMs };
+}
+
+function setSessionCookie(res: import('express').Response, token: string, maxAgeMs: number): void {
+  const secure = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL_ENV);
+  const cookie = [
+    `eom_session=${encodeURIComponent(token)}`,
+    `Max-Age=${Math.floor(maxAgeMs / 1000)}`,
+    'Path=/',
+    'HttpOnly',
+    'SameSite=Lax',
+    ...(secure ? ['Secure'] : [])
+  ].join('; ');
+  res.setHeader('Set-Cookie', cookie);
+}
+
+function clearSessionCookie(res: import('express').Response): void {
+  const secure = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL_ENV);
+  res.setHeader(
+    'Set-Cookie',
+    `eom_session=; Max-Age=0; Path=/; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}`
   );
 }
 
@@ -129,10 +154,11 @@ authRouter.post('/login', authRateLimiter, async (req, res) => {
         updatedAt: new Date().toISOString()
       };
 
-      const token = await issueSessionToken(adminUser, '8h');
+      const session = await issueSessionToken(adminUser, '8h');
+      setSessionCookie(res, session.token, session.maxAgeMs);
 
       adminUser.avatarUrl = getProfileAvatarUrl(adminUser.id, adminUser.avatarUrl);
-      return res.json({ success: true, token, user: adminUser });
+      return res.json({ success: true, expiresAt: session.expiresAt, user: adminUser });
     }
 
     let user: User | null = null;
@@ -234,11 +260,12 @@ authRouter.post('/login', authRateLimiter, async (req, res) => {
     }
 
     if (isMatch) {
-      const token = await issueSessionToken(user, '7d');
+      const session = await issueSessionToken(user, '7d');
+      setSessionCookie(res, session.token, session.maxAgeMs);
 
-      // Return user without any sensitive secret fields
+      // Return user without any sensitive secret fields or access token.
       const { ...safeUser } = user;
-      res.json({ success: true, token, user: safeUser });
+      res.json({ success: true, expiresAt: session.expiresAt, user: safeUser });
     } else {
       res.status(401).json({ error: 'Invalid email/username or password.' });
     }
@@ -393,19 +420,26 @@ authRouter.post('/register', authRateLimiter, async (req, res) => {
 });
 
 authRouter.get('/me', requireAuth, async (req: AuthRequest, res) => {
-  res.json({ user: req.user });
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ user: req.user, expiresAt: req.authSessionExpiresAt });
 });
 
 authRouter.post('/logout', requireAuth, async (req: AuthRequest, res) => {
-  if (pool && req.authSessionId && req.user) {
-    await pool.query(
-      'UPDATE auth_sessions SET revoked_at = NOW() WHERE id = $1 AND user_id = $2 AND revoked_at IS NULL',
-      [req.authSessionId, req.user.id]
-    );
-  } else if (req.user) {
-    await authService.logout();
+  clearSessionCookie(res);
+  try {
+    if (pool && req.authSessionId && req.user) {
+      await pool.query(
+        'UPDATE auth_sessions SET revoked_at = NOW() WHERE id = $1 AND user_id = $2 AND revoked_at IS NULL',
+        [req.authSessionId, req.user.id]
+      );
+    } else if (req.user) {
+      await authService.logout();
+    }
+    return res.json({ success: true });
+  } catch (error: any) {
+    console.error('[EOM] Logout session revocation failed:', error?.message || error);
+    return res.status(503).json({ error: 'Could not securely end this session. Please try again.' });
   }
-  res.json({ success: true });
 });
 
 authRouter.post('/verify-email', requireAuth, async (_req: AuthRequest, res) => {
