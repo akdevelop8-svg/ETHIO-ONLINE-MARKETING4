@@ -51,7 +51,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateToTab })
   if (!user) {
     return (
       <div className="p-8 text-center space-y-4 max-w-md mx-auto">
-        <div className="w-14 h-14 rounded-2xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center mx-auto">
+        <div className="w-14 h-14 rounded-2xl bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center justify-center mx-auto">
           <Lock className="w-7 h-7" />
         </div>
         <h3 className="text-base font-bold text-slate-100">Sign In to View Dashboard</h3>
@@ -71,11 +71,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateToTab })
         <div className="p-4 rounded-2xl bg-[#090C14] border border-slate-800/80 space-y-1">
           <span className="text-[10px] text-slate-500 uppercase font-semibold block">Pending Orders</span>
           <span className="text-base sm:text-lg font-black text-slate-100 font-mono">{pendingOrders.length}</span>
-          <span className="text-[10px] text-indigo-400">Awaiting completion</span>
+          <span className="text-[10px] text-amber-400">Awaiting completion</span>
         </div>
         <div className="p-4 rounded-2xl bg-[#090C14] border border-slate-800/80 space-y-1">
           <span className="text-[10px] text-slate-500 uppercase font-semibold block">Completed Orders</span>
-          <span className="text-base sm:text-lg font-black text-purple-400 font-mono">{completedOrders.length}</span>
+          <span className="text-base sm:text-lg font-black text-amber-400 font-mono">{completedOrders.length}</span>
           <span className="text-[10px] text-slate-400">Completed successfully</span>
         </div>
       </div>
@@ -84,13 +84,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateToTab })
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-slate-100 flex items-center gap-2">
-            <ShoppingBag className="w-4 h-4 text-indigo-400" />
+            <ShoppingBag className="w-4 h-4 text-amber-400" />
             <span>Active Escrow Orders</span>
           </h3>
           <button
             type="button"
             onClick={() => onNavigateToTab('orders')}
-            className="text-xs text-indigo-400 hover:underline font-semibold cursor-pointer"
+            className="text-xs text-amber-400 hover:underline font-semibold cursor-pointer"
           >
             View All ({orders.length})
           </button>
