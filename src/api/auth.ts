@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { createHash, randomUUID, timingSafeEqual as safeBufferEqual } from 'node:crypto';
+import { createHash, randomBytes, randomUUID, timingSafeEqual as safeBufferEqual } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
@@ -18,6 +18,31 @@ function secureSecretEquals(candidate: string, expected: string): boolean {
   const candidateDigest = createHash('sha256').update(candidate, 'utf8').digest();
   const expectedDigest = createHash('sha256').update(expected, 'utf8').digest();
   return safeBufferEqual(candidateDigest, expectedDigest);
+}
+
+async function issueSessionToken(user: User, lifetime: '8h' | '7d'): Promise<string> {
+  const sessionId = randomUUID();
+  const expiresInSeconds = lifetime === '8h' ? 8 * 60 * 60 : 7 * 24 * 60 * 60;
+  const expiresAt = new Date(Date.now() + expiresInSeconds * 1000);
+
+  if (pool) {
+    await pool.query(
+      'INSERT INTO auth_sessions (id, user_id, expires_at) VALUES ($1, $2, $3)',
+      [sessionId, user.id, expiresAt]
+    );
+  }
+
+  return jwt.sign(
+    { id: user.id, email: user.email, role: user.role, authRole: user.authRole },
+    getJwtSecret(),
+    { expiresIn: lifetime, algorithm: 'HS256', jwtid: sessionId }
+  );
+}
+
+function escapeEmailText(value: string): string {
+  return value.replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[character] || character));
 }
 
 
@@ -111,11 +136,7 @@ authRouter.post('/login', authRateLimiter, async (req, res) => {
         updatedAt: new Date().toISOString()
       };
 
-      const token = jwt.sign(
-        { id: adminUser.id, email: adminUser.email, role: 'ADMIN', authRole: 'admin' },
-        getJwtSecret(),
-        { expiresIn: '8h', algorithm: 'HS256' }
-      );
+      const token = await issueSessionToken(adminUser, '8h');
 
       adminUser.avatarUrl = getProfileAvatarUrl(adminUser.id, adminUser.avatarUrl);
       return res.json({ success: true, token, user: adminUser });
@@ -199,17 +220,11 @@ authRouter.post('/login', authRateLimiter, async (req, res) => {
     let isMatch = false;
     if (pool) {
       const result = await pool.query('SELECT password_hash FROM users_secrets WHERE user_id = $1', [user.id]);
-      if (result.rows.length > 0) {
-        isMatch = await bcrypt.compare(password, result.rows[0].password_hash);
-      } else {
-        // Verification against authService credentials
-        try {
-          const loginRes = await authService.login({ identifier, password });
-          isMatch = Boolean(loginRes && loginRes.user);
-        } catch {
-          isMatch = false;
-        }
-      }
+      // Production credentials must exist in the dedicated PostgreSQL secret table.
+      // Do not fall back to demo or in-memory credential stores when the row is missing.
+      isMatch = result.rows.length === 1
+        ? await bcrypt.compare(password, result.rows[0].password_hash)
+        : false;
     } else {
       const secrets = defaultStorageAdapter.getAll<any>('users_secrets');
       const secret = secrets.find((s) => s.id === user?.id || s.userId === user?.id);
@@ -226,11 +241,7 @@ authRouter.post('/login', authRateLimiter, async (req, res) => {
     }
 
     if (isMatch) {
-      const token = jwt.sign(
-        { id: user.id, email: user.email, role: user.role, authRole: user.authRole },
-        getJwtSecret(),
-        { expiresIn: '7d' }
-      );
+      const token = await issueSessionToken(user, '7d');
 
       // Return user without any sensitive secret fields
       const { ...safeUser } = user;
@@ -393,7 +404,12 @@ authRouter.get('/me', requireAuth, async (req: AuthRequest, res) => {
 });
 
 authRouter.post('/logout', requireAuth, async (req: AuthRequest, res) => {
-  if (req.user) {
+  if (pool && req.authSessionId && req.user) {
+    await pool.query(
+      'UPDATE auth_sessions SET revoked_at = NOW() WHERE id = $1 AND user_id = $2 AND revoked_at IS NULL',
+      [req.authSessionId, req.user.id]
+    );
+  } else if (req.user) {
     await authService.logout();
   }
   res.json({ success: true });
@@ -408,21 +424,137 @@ authRouter.post('/resend-verification', requireAuth, async (req: AuthRequest, re
 });
 
 authRouter.post('/request-password-reset', authRateLimiter, async (req, res) => {
-  const { email } = req.body || {};
-  if (!email) {
-    return res.status(400).json({ error: 'Email address is required.' });
+  const parsed = z.object({ email: z.string().email().max(255) }).safeParse(req.body || {});
+  if (!parsed.success) {
+    return res.status(400).json({ error: 'Enter a valid registered email address.' });
   }
-  const result = await authService.requestPasswordReset(email);
-  res.json(result);
+
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const from = process.env.EMAIL_FROM?.trim();
+  const appUrl = process.env.APP_URL?.trim();
+  if (!pool || !apiKey || !from || !appUrl) {
+    return res.status(503).json({ error: 'Password reset is temporarily unavailable. Please contact EOM support.' });
+  }
+
+  try {
+    const baseUrl = new URL(appUrl);
+    if (process.env.NODE_ENV === 'production' && baseUrl.protocol !== 'https:') {
+      return res.status(503).json({ error: 'Password reset is temporarily unavailable. Please contact EOM support.' });
+    }
+
+    const lookup = await pool.query(
+      'SELECT id, email FROM users WHERE LOWER(email) = $1 AND is_active = TRUE LIMIT 1',
+      [parsed.data.email.trim().toLowerCase()]
+    );
+
+    // Keep the response identical for known and unknown email addresses.
+    if (lookup.rows.length === 0) {
+      return res.json({ success: true, message: 'If an active EOM account uses that email, a reset link will be sent.' });
+    }
+
+    const target = lookup.rows[0];
+    const rawToken = randomBytes(32).toString('base64url');
+    const tokenHash = createHash('sha256').update(rawToken, 'utf8').digest('hex');
+    const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
+
+    await pool.query(
+      'UPDATE password_reset_tokens SET used_at = NOW() WHERE user_id = $1 AND used_at IS NULL',
+      [target.id]
+    );
+    await pool.query(
+      'INSERT INTO password_reset_tokens (id, user_id, token_hash, expires_at) VALUES ($1, $2, $3, $4)',
+      [randomUUID(), target.id, tokenHash, expiresAt]
+    );
+
+    baseUrl.searchParams.set('resetToken', rawToken);
+    const resetLink = baseUrl.toString();
+    const mailResponse = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        from,
+        to: [target.email],
+        subject: 'Reset your Ethio Online Market password',
+        text: `We received a request to reset your EOM password. Open this link within 30 minutes: ${resetLink}\n\nIf you did not request this, you can ignore this email.`
+      })
+    });
+
+    if (!mailResponse.ok) {
+      await pool.query(
+        'UPDATE password_reset_tokens SET used_at = NOW() WHERE token_hash = $1 AND used_at IS NULL',
+        [tokenHash]
+      );
+      console.error('[EOM] Password reset email provider rejected a send. HTTP status:', mailResponse.status);
+      return res.status(503).json({ error: 'Password reset is temporarily unavailable. Please contact EOM support.' });
+    }
+
+    return res.json({ success: true, message: 'If an active EOM account uses that email, a reset link will be sent.' });
+  } catch (error: any) {
+    console.error('[EOM] Password reset request failed:', error?.message || error);
+    return res.status(503).json({ error: 'Password reset is temporarily unavailable. Please contact EOM support.' });
+  }
 });
 
 authRouter.post('/confirm-password-reset', authRateLimiter, async (req, res) => {
-  const { token, newPassword, confirmPassword } = req.body || {};
+  const parsed = z.object({
+    token: z.string().min(32).max(256),
+    newPassword: z.string().min(8).max(72),
+    confirmPassword: z.string().min(8).max(72)
+  }).safeParse(req.body || {});
+  if (!parsed.success) {
+    return res.status(400).json({ error: 'The reset link or new password is invalid.' });
+  }
+  if (parsed.data.newPassword !== parsed.data.confirmPassword) {
+    return res.status(400).json({ error: 'The new passwords do not match.' });
+  }
+  if (!pool) {
+    return res.status(503).json({ error: 'Password reset is temporarily unavailable. Please contact EOM support.' });
+  }
+
+  const tokenHash = createHash('sha256').update(parsed.data.token, 'utf8').digest('hex');
+  const passwordHash = await bcrypt.hash(parsed.data.newPassword, 12);
+  const client = await pool.connect();
   try {
-    await authService.confirmPasswordReset(token, newPassword, confirmPassword);
-    res.json({ success: true });
-  } catch (err: any) {
-    res.status(400).json({ error: err.message });
+    await client.query('BEGIN');
+    const tokenResult = await client.query(
+      'SELECT id, user_id FROM password_reset_tokens WHERE token_hash = $1 AND used_at IS NULL AND expires_at > NOW() FOR UPDATE',
+      [tokenHash]
+    );
+    if (tokenResult.rows.length !== 1) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ error: 'The reset link is invalid or has expired.' });
+    }
+
+    const userId = tokenResult.rows[0].user_id;
+    const updateResult = await client.query(
+      'UPDATE users_secrets SET password_hash = $2, updated_at = NOW() WHERE user_id = $1',
+      [userId, passwordHash]
+    );
+    if (updateResult.rowCount !== 1) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ error: 'The reset link is invalid or has expired.' });
+    }
+
+    await client.query(
+      'UPDATE password_reset_tokens SET used_at = NOW() WHERE id = $1',
+      [tokenResult.rows[0].id]
+    );
+    // A password reset invalidates every existing browser session for the account.
+    await client.query(
+      'UPDATE auth_sessions SET revoked_at = NOW() WHERE user_id = $1 AND revoked_at IS NULL',
+      [userId]
+    );
+    await client.query('COMMIT');
+    return res.json({ success: true });
+  } catch (error: any) {
+    await client.query('ROLLBACK').catch(() => undefined);
+    console.error('[EOM] Password reset confirmation failed:', error?.message || error);
+    return res.status(503).json({ error: 'Password reset is temporarily unavailable. Please contact EOM support.' });
+  } finally {
+    client.release();
   }
 });
 
