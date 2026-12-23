@@ -39,13 +39,6 @@ async function issueSessionToken(user: User, lifetime: '8h' | '7d'): Promise<str
   );
 }
 
-function escapeEmailText(value: string): string {
-  return value.replace(/[&<>"']/g, (character) => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[character] || character));
-}
-
-
 // In-memory registration lock to prevent concurrent duplicate registration requests
 const registrationLock = new Set<string>();
 
@@ -415,12 +408,12 @@ authRouter.post('/logout', requireAuth, async (req: AuthRequest, res) => {
   res.json({ success: true });
 });
 
-authRouter.post('/verify-email', requireAuth, async (req: AuthRequest, res) => {
-  res.json(req.user);
+authRouter.post('/verify-email', requireAuth, async (_req: AuthRequest, res) => {
+  return res.status(503).json({ error: 'Email verification is not enabled on this EOM deployment. Please contact support.' });
 });
 
-authRouter.post('/resend-verification', requireAuth, async (req: AuthRequest, res) => {
-  res.json({ code: '123456' });
+authRouter.post('/resend-verification', requireAuth, async (_req: AuthRequest, res) => {
+  return res.status(503).json({ error: 'Email verification is not enabled on this EOM deployment. Please contact support.' });
 });
 
 authRouter.post('/request-password-reset', authRateLimiter, async (req, res) => {
