@@ -151,7 +151,9 @@ authRouter.post('/login', authRateLimiter, async (req, res) => {
       }
     }
 
-    if (!user) {
+    if (!user && !pool) {
+      // Legacy credential vault is available only in local development.
+      // Production authentication must resolve to a PostgreSQL users row.
       const allUsers = authService.getAllUsersForAdmin({
         id: 'usr-admin-01',
         email: 'ak_market@eom.et',
@@ -173,7 +175,7 @@ authRouter.post('/login', authRateLimiter, async (req, res) => {
       ) || null;
     }
 
-    if (!user) {
+    if (!user && !pool) {
       const usersFromStorage = defaultStorageAdapter.getAll<User>('users');
       user = usersFromStorage.find(
         (u) =>
