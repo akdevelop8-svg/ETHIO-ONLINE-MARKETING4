@@ -233,22 +233,27 @@ async function createEomApp(): Promise<Express> {
   ]);
 
   const app = express();
+  // Vercel is the trusted reverse proxy; this allows req.ip-based throttling
+  // to use the originating client address instead of the shared proxy address.
+  app.set('trust proxy', 1);
 
-  // Optional comma-separated allowlist for intentional cross-origin clients.
-  // The same-origin Vercel frontend does not need a separate API origin.
-  const allowedOrigins = (process.env.CORS_ORIGIN || '')
+  // Same-origin EOM traffic is allowed by default. Additional cross-origin
+  // clients must be explicitly listed in CORS_ORIGIN.
+  const configuredOrigins = (process.env.CORS_ORIGIN || '')
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean);
+  const defaultOrigins = [
+    'https://ethio-online-marketing.vercel.app',
+    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : ''
+  ].filter(Boolean);
+  const allowedOrigins = new Set([...defaultOrigins, ...configuredOrigins]);
 
   app.use(cors({
     origin: (origin, callback) => {
       if (!origin) return callback(null, true);
-      if (
-        allowedOrigins.length === 0 ||
-        allowedOrigins.includes('*') ||
-        allowedOrigins.includes(origin)
-      ) {
+      if (allowedOrigins.has(origin)) return callback(null, origin);
+      if (!isVercelRuntime && /^https?:\\/\\/(localhost|127\\.0\\.0\\.1)(:\\d+)?$/i.test(origin)) {
         return callback(null, origin);
       }
       return callback(new Error('Origin is not allowed by the EOM CORS configuration.'));
