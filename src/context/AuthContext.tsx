@@ -7,7 +7,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { User, AuthRole, SignUpData, SignInData, AuthSession, AuthModalView } from '../types';
 import { apiClient, buildApiUrl, getAuthHeaders } from '../api/client';
-import { jwtDecode } from 'jwt-decode';
 
 export interface AuthContextType {
   user: User | null;
@@ -69,22 +68,25 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     const restoreSession = async () => {
       try {
-        const token = localStorage.getItem('eom_token');
-        if (token && isMounted) {
-          const decoded: any = jwtDecode(token);
-          if (decoded.exp * 1000 > Date.now()) {
-            const res = await fetch(buildApiUrl('/auth/me'), { headers: getAuthHeaders() });
-            if (res.ok) {
-              const { user } = await res.json();
-              if (isMounted) {
-                setUser(user);
-                setSession({ token, user, expiresAt: new Date(decoded.exp * 1000).toISOString() });
-              }
-            } else if (res.status === 401 || res.status === 403) {
-              localStorage.removeItem('eom_token');
-            }
-          } else {
-            localStorage.removeItem('eom_token');
+        const res = await fetch(buildApiUrl('/auth/me'), {
+          headers: getAuthHeaders(),
+          credentials: 'same-origin',
+          cache: 'no-store'
+        });
+        if (res.ok) {
+          const { user, expiresAt } = await res.json();
+          if (isMounted && user) {
+            setUser(user);
+            setSession({
+              token: '',
+              user,
+              expiresAt: expiresAt || new Date(Date.now() + 60 * 60 * 1000).toISOString()
+            });
+          }
+        } else if (res.status === 401 || res.status === 403) {
+          if (isMounted) {
+            setUser(null);
+            setSession(null);
           }
         }
       } catch (err) {
@@ -137,13 +139,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setIsLoading(true);
     try {
       const result: any = await apiClient.post('/auth/login', data);
-      if (!result?.token || !result?.user) {
+      if (!result?.user || !result?.expiresAt) {
         throw new Error('Sign in succeeded without a valid session response. Please try again.');
       }
-      localStorage.setItem('eom_token', result.token);
       setUser(result.user);
-      const decoded: any = jwtDecode(result.token);
-      setSession({ token: result.token, user: result.user, expiresAt: new Date(decoded.exp * 1000).toISOString() });
+      setSession({ token: '', user: result.user, expiresAt: result.expiresAt });
       closeAuthModal();
     } finally {
       setIsLoading(false);
@@ -173,7 +173,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     } catch {
       // Clear local credentials even when the network is unavailable.
     } finally {
-      localStorage.removeItem('eom_token');
       setUser(null);
       setSession(null);
       setIsLoading(false);
@@ -202,6 +201,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     await apiClient.post('/auth/confirm-password-reset', { token, newPassword: newPass, confirmPassword: confirmPass });
     setAuthModalView('signin');
     setAuthModal((previous) => ({ ...previous, isOpen: false, resetToken: undefined }));
+    setUser(null);
+    setSession(null);
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
       url.searchParams.delete('resetToken');
