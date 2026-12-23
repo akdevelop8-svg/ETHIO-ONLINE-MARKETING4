@@ -22,7 +22,7 @@ export const ForgotPasswordForm: React.FC = () => {
     setIsSubmitting(true);
     try {
       const res = await requestPasswordReset(email.trim());
-      setSuccess(`Password reset instructions generated. Reset token: ${res.resetToken}`);
+      setSuccess(res.message || 'If an active EOM account uses that email, a reset link will be sent.');
     } catch (err: any) {
       setError(err.message || 'Failed to request password reset.');
     } finally {
@@ -61,7 +61,7 @@ export const ForgotPasswordForm: React.FC = () => {
           isLoading={isSubmitting}
           leftIcon={<Send className="w-4 h-4" />}
         >
-          Send Reset Token
+          Send Reset Link
         </Button>
       </form>
 
