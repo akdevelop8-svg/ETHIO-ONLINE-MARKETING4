@@ -11,16 +11,9 @@ export const buildApiUrl = (endpoint: string): string => {
   return `${apiRoot}${path}`;
 };
 
-export const getAuthHeaders = () => {
-  const token = typeof window !== 'undefined'
-    ? window.localStorage?.getItem('eom_token')
-    : null;
-
-  return {
-    'Content-Type': 'application/json',
-    ...(token ? { Authorization: `Bearer ${token}` } : {})
-  };
-};
+export const getAuthHeaders = () => ({
+  'Content-Type': 'application/json'
+});
 
 export const apiClient = {
   // Common JSON fetcher used by authentication, the marketplace, and Admin.
@@ -30,6 +23,7 @@ export const apiClient = {
 
     const res = await fetch(buildApiUrl(endpoint), {
       ...options,
+      credentials: 'same-origin',
       headers
     });
 
