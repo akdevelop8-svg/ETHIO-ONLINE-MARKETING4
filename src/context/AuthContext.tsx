@@ -68,6 +68,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     const restoreSession = async () => {
       try {
+        // Remove legacy bearer tokens left by earlier EOM releases.
+        try {
+          window.localStorage.removeItem('eom_token');
+        } catch {
+          // Storage may be unavailable in a privacy-restricted browser.
+        }
         const res = await fetch(buildApiUrl('/auth/me'), {
           headers: getAuthHeaders(),
           credentials: 'same-origin',
