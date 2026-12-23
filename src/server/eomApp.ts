@@ -266,7 +266,6 @@ async function createEomApp(): Promise<Express> {
           // Reject malformed development origins.
         }
       }
-      }
       return callback(new Error('Origin is not allowed by the EOM CORS configuration.'));
     },
     credentials: true
