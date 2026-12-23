@@ -123,7 +123,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateToTab })
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-slate-100 flex items-center gap-2">
-            <DollarSign className="w-4 h-4 text-emerald-400" />
+            <DollarSign className="w-4 h-4 text-amber-400" />
             <span>Payment & Escrow History</span>
           </h3>
           <button
