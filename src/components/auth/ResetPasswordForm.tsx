@@ -39,7 +39,7 @@ export const ResetPasswordForm: React.FC = () => {
       <div className="text-center space-y-1">
         <h4 className="text-base font-bold text-slate-100">Set New Password</h4>
         <p className="text-xs text-slate-400">
-          Enter the reset token and choose a strong new password for your account.
+          Choose a new password for your account. This secure reset link expires after 30 minutes.
         </p>
       </div>
 
@@ -47,19 +47,12 @@ export const ResetPasswordForm: React.FC = () => {
 
       <form onSubmit={handleSubmit} className="space-y-3.5">
         <Input
-          label="Reset Token"
-          placeholder="Paste token here"
-          value={token}
-          onChange={(e) => setToken(e.target.value)}
-          required
-        />
-
-        <Input
           label="New Password"
           isPassword
-          placeholder="Min 6 characters"
+          placeholder="At least 8 characters"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          minLength={8}
           required
         />
 
