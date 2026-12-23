@@ -129,12 +129,12 @@ export const TransactionHistoryList: React.FC<TransactionHistoryListProps> = ({
                       {tx.amountETB.toLocaleString()} ETB
                     </span>
                     {isSeller && (
-                      <span className="block text-[10px] text-emerald-400 font-semibold">
+                      <span className="block text-[10px] text-slate-400 font-semibold">
                         Net: {tx.sellerPayoutETB.toLocaleString()} ETB (75%)
                       </span>
                     )}
                     {isAdmin && (
-                      <span className="block text-[10px] text-purple-400 font-semibold">
+                      <span className="block text-[10px] text-amber-400 font-semibold">
                         Fee: {tx.platformFeeETB.toLocaleString()} ETB (25%)
                       </span>
                     )}
