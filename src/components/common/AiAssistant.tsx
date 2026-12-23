@@ -240,13 +240,13 @@ export const AiAssistant: React.FC = () => {
                       value={input}
                       onChange={(e) => setInput(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && void handleSend()}
-                      className="w-full bg-[#070B14] border border-slate-800 rounded-xl pl-4 pr-12 py-3 text-sm text-slate-100 placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 transition-all"
+                      className="w-full bg-[#070B14] border border-slate-800 rounded-xl pl-4 pr-12 py-3 text-sm text-slate-100 placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-amber-500/30 transition-all"
                     />
                     <button
                       onClick={() => void handleSend()}
                       disabled={!input.trim() || isLoading}
                       aria-label="Send message"
-                      className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-lg bg-amber-500 text-white hover:bg-indigo-500 transition-colors disabled:opacity-50"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-lg bg-amber-500 text-white hover:bg-amber-400 transition-colors disabled:opacity-50"
                     >
                       <Send className="w-4 h-4" />
                     </button>
