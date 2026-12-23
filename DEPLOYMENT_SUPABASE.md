@@ -81,3 +81,9 @@ The migration is intentionally not auto-applied to the live Supabase project
 by this change. Apply it only after reviewing the SQL against the target
 project, then verify the three new tables, RLS flags, and grants before
 promoting the application.
+
+Browser authentication uses an HttpOnly `eom_session` cookie with `Secure`
+enabled in production and `SameSite=Lax`. The frontend no longer persists JWT
+access tokens in `localStorage`. Existing browser sessions issued before this
+change do not contain a server-side session ID and will need to sign in again
+after the new application version is promoted.
