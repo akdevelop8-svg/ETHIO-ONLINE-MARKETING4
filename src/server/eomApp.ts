@@ -180,8 +180,8 @@ async function createEomApp(): Promise<Express> {
   if (requirePostgres && !process.env.JWT_SECRET?.trim()) {
     throw new Error('JWT_SECRET is required for production authentication. Configure it in Vercel Environment Variables.');
   }
-  if (requirePostgres && !process.env.ADMIN_PASSWORD) {
-    throw new Error('ADMIN_PASSWORD is required for production admin sign-in. Configure it in Vercel Environment Variables.');
+  if (requirePostgres && !process.env.ADMIN_PASSWORD?.trim() && !process.env.ADMIN_PASSWORD_HASH?.trim()) {
+    throw new Error('ADMIN_PASSWORD or ADMIN_PASSWORD_HASH is required for production admin sign-in. Configure one in Vercel Environment Variables.');
   }
   if (isVercelRuntime && !requestLockPool) {
     throw new Error('The Vercel persistence lock pool could not be initialized. Check DATABASE_URL.');
