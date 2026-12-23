@@ -151,11 +151,11 @@ export const AiAssistant: React.FC = () => {
           setIsMinimized(false);
         }}
         aria-label="Open Ethio Online AI assistant"
-        className={`fixed bottom-24 md:bottom-6 right-6 z-50 p-4 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white shadow-2xl shadow-indigo-500/40 border border-white/20 transition-transform ${isOpen ? 'hidden' : 'flex'}`}
+        className={`fixed bottom-24 md:bottom-6 right-6 z-50 p-4 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-400 text-white shadow-2xl shadow-amber-500/20 border border-white/20 transition-transform ${isOpen ? 'hidden' : 'flex'}`}
       >
         <div className="relative">
           <Bot className="w-6 h-6" />
-          <div className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-500 rounded-full border-2 border-[#05070A] animate-pulse" />
+          <div className="absolute -top-1 -right-1 w-3 h-3 bg-amber-300 rounded-full border-2 border-[#05070A] animate-pulse" />
         </div>
       </motion.button>
 
@@ -172,14 +172,14 @@ export const AiAssistant: React.FC = () => {
             exit={{ opacity: 0, y: 100, scale: 0.9 }}
             className="fixed bottom-24 md:bottom-6 right-6 z-50 w-[350px] sm:w-[400px] bg-[#0E1420] border border-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col backdrop-blur-xl"
           >
-            <div className="p-4 bg-gradient-to-r from-indigo-600/20 to-purple-600/20 border-b border-slate-800 flex items-center justify-between">
+            <div className="p-4 bg-gradient-to-r from-amber-500/10 to-amber-400/10 border-b border-slate-800 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center border border-white/10">
+                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-500 to-amber-400 flex items-center justify-center border border-white/10">
                   <Bot className="w-4 h-4 text-white" />
                 </div>
                 <div>
                   <h3 className="text-sm font-black text-white leading-none">Ethio Online AI</h3>
-                  <span className="text-[10px] text-indigo-400 font-bold uppercase tracking-wider">@MR_EBEK & EXO_SMM</span>
+                  <span className="text-[10px] text-amber-400 font-bold uppercase tracking-wider">@AK_MARKET Support</span>
                 </div>
               </div>
               <div className="flex items-center gap-1">
@@ -214,13 +214,13 @@ export const AiAssistant: React.FC = () => {
                     >
                       <div className={`flex gap-2 max-w-[85%] ${msg.role === 'user' ? 'flex-row-reverse' : 'flex-row'}`}>
                         <div className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 mt-1 ${
-                          msg.role === 'user' ? 'bg-indigo-600' : 'bg-slate-800 border border-slate-700'
+                          msg.role === 'user' ? 'bg-amber-500' : 'bg-slate-800 border border-slate-700'
                         }`}>
                           {msg.role === 'user' ? <User className="w-3.5 h-3.5" /> : <Bot className="w-3.5 h-3.5" />}
                         </div>
                         <div className={`p-3 rounded-2xl text-[13px] leading-relaxed ${
                           msg.role === 'user'
-                            ? 'bg-indigo-600 text-white rounded-tr-none shadow-lg shadow-indigo-500/10'
+                            ? 'bg-amber-500 text-white rounded-tr-none shadow-lg shadow-amber-500/10'
                             : 'bg-slate-900 border border-slate-800 text-slate-200 rounded-tl-none'
                         }`}>
                           {msg.parts[0].text}
@@ -246,13 +246,13 @@ export const AiAssistant: React.FC = () => {
                       onClick={() => void handleSend()}
                       disabled={!input.trim() || isLoading}
                       aria-label="Send message"
-                      className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-500 transition-colors disabled:opacity-50"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-lg bg-amber-500 text-white hover:bg-indigo-500 transition-colors disabled:opacity-50"
                     >
                       <Send className="w-4 h-4" />
                     </button>
                   </div>
                   <p className="text-[9px] text-center text-slate-600 mt-3 font-bold uppercase tracking-[0.2em]">
-                    Expert AI Support • @MR_EBEK & EXO_SMM
+                    Expert AI Support • @AK_MARKET Support
                   </p>
                 </div>
               </>
