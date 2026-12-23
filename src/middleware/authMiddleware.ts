@@ -63,7 +63,7 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
 
   try {
     const decoded = jwt.verify(token, getJwtSecret(), { algorithms: ['HS256'] }) as {
-      id: string; email?: string; role?: string; authRole?: string; jti?: string;
+      id: string; email?: string; role?: string; authRole?: string; jti?: string; exp?: number;
     };
     const decodedId = String(decoded.id || '');
     const decodedEmail = String(decoded.email || '').toLowerCase();
@@ -85,6 +85,9 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
       req.authSessionExpiresAt = new Date(sessionResult.rows[0].expires_at).toISOString();
     }
     req.authSessionId = decoded.jti;
+    if (!pool && decoded.exp) {
+      req.authSessionExpiresAt = new Date(decoded.exp * 1000).toISOString();
+    }
 
     // In production, PostgreSQL is the only customer identity source.
     // Prefer the immutable user ID from the signed JWT; use email only for legacy tokens
