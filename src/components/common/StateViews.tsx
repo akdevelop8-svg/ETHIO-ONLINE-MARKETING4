@@ -26,7 +26,7 @@ export const EmptyState: React.FC<{
   onAction
 }) => (
   <div className="flex flex-col items-center justify-center p-8 text-center bg-[#090C14]/50 border border-slate-800/80 rounded-2xl my-4">
-    <div className="w-14 h-14 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 mb-4 shadow-inner">
+    <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 mb-4 shadow-inner">
       {icon || <PackageOpen className="w-7 h-7" />}
     </div>
     <h4 className="text-base font-bold text-slate-100 mb-1">{title}</h4>
@@ -43,9 +43,9 @@ export const EmptyState: React.FC<{
 export const LoadingState: React.FC<{ label?: string }> = ({ label = "Loading data..." }) => (
   <div className="flex flex-col items-center justify-center p-12 text-center my-6">
     <div className="relative">
-      <div className="w-12 h-12 rounded-full border-2 border-indigo-500/20 border-t-indigo-400 animate-spin" />
+      <div className="w-12 h-12 rounded-full border-2 border-amber-500/20 border-t-amber-400 animate-spin" />
       <div className="absolute inset-0 flex items-center justify-center">
-        <Loader2 className="w-5 h-5 text-indigo-400 animate-pulse" />
+        <Loader2 className="w-5 h-5 text-amber-400 animate-pulse" />
       </div>
     </div>
     <p className="text-xs sm:text-sm text-slate-400 mt-4 font-medium tracking-wide animate-pulse">{label}</p>
@@ -97,7 +97,7 @@ export const NetworkFailureState: React.FC<{ onRetry?: () => void }> = ({ onRetr
 // Unauthorized State
 export const UnauthorizedState: React.FC<{ onSignIn?: () => void }> = ({ onSignIn }) => (
   <div className="flex flex-col items-center justify-center p-8 text-center bg-[#090C14] border border-slate-800 rounded-2xl my-4">
-    <div className="w-14 h-14 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 mb-4">
+    <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 mb-4">
       <Lock className="w-7 h-7" />
     </div>
     <h4 className="text-base font-bold text-slate-100 mb-1">Authentication Required</h4>
