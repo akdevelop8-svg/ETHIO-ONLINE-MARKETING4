@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { KeyRound, CheckCircle2 } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { Input } from '../common/Input';
 import { Button } from '../common/Button';
@@ -15,8 +15,12 @@ export const ResetPasswordForm: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!token || !password) {
-      setError('Please provide the reset token and new password.');
+    if (!token) {
+      setError('This reset link is missing. Open the latest password reset link from your email.');
+      return;
+    }
+    if (!password) {
+      setError('Please enter a new password.');
       return;
     }
     if (password !== confirmPassword) {
@@ -62,6 +66,7 @@ export const ResetPasswordForm: React.FC = () => {
           placeholder="Repeat new password"
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
+          minLength={8}
           required
         />
 
