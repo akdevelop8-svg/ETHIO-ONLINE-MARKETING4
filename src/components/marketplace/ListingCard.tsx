@@ -36,8 +36,7 @@ export const ListingCard: React.FC<ListingCardProps> = ({
   return (
     <div
       onClick={() => onSelect(listing)}
-      className="group relative bg-[#05070A] hover:bg-[#090C14] border border-slate-800/80 hover:border-indigo-500/40 rounded-2xl p-4 sm:p-5 transition-all duration-300 shadow-xl hover:shadow-indigo-500/5 flex flex-col justify-between cursor-pointer text-left overflow-hidden animate-flip-3d"
-      style={{ animationDelay: `${index * 1.5}s`, transformStyle: 'preserve-3d' }}
+      className="group relative bg-white border border-amber-200 hover:border-amber-400 rounded-2xl p-4 sm:p-5 transition-all duration-300 shadow-md hover:shadow-lg flex flex-col justify-between cursor-pointer text-left overflow-hidden eom-premium-card"
     >
       {/* Background Decor */}
       <div className="absolute -top-12 -right-12 w-24 h-24 bg-indigo-500/5 blur-3xl group-hover:bg-purple-500/10 transition-colors" />
@@ -102,7 +101,7 @@ export const ListingCard: React.FC<ListingCardProps> = ({
         </div>
 
         {/* Channel Metrics Box */}
-        <div className="grid grid-cols-2 gap-2.5 p-3 rounded-xl bg-[#070B14]/50 border border-slate-800/50 mb-4 text-xs group-hover:border-indigo-500/20 transition-colors">
+        <div className="grid grid-cols-2 gap-2.5 p-3 rounded-xl bg-[#070B14]/50 border border-slate-800/50 mb-4 text-xs group-hover:border-indigo-500/20 transition-colors eom-premium-metrics">
           <div className="flex flex-col gap-1">
             <span className="text-[9px] text-slate-500 uppercase font-black tracking-widest block">{getMetricLabel()}</span>
             <div className="flex items-center gap-1.5">
