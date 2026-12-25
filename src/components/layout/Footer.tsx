@@ -25,8 +25,12 @@ export const Footer: React.FC<FooterProps> = ({
           {/* Col 1: Brand & Identity */}
           <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 via-purple-600 to-amber-500 flex items-center justify-center border border-white/10 shadow-lg shadow-indigo-500/10">
-                <span className="text-white font-black text-xs">EOM</span>
+              <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center border border-amber-200 shadow-md shadow-amber-900/10 overflow-hidden shrink-0">
+                <img
+                  src="/logo.jpg"
+                  alt="Ethio Online Market logo"
+                  className="w-full h-full object-contain"
+                />
               </div>
               <div>
                 <span className="font-black text-base tracking-tighter text-slate-100 block">
