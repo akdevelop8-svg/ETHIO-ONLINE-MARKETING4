@@ -7,7 +7,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { User, AuthRole, SignUpData, SignInData, AuthSession, AuthModalView } from '../types';
 import { apiClient, buildApiUrl, getAuthHeaders } from '../api/client';
-import { jwtDecode } from 'jwt-decode';
 
 export interface AuthContextType {
   user: User | null;
@@ -31,7 +30,7 @@ export interface AuthContextType {
   logout: () => Promise<void>;
   verifyEmail: (code: string) => Promise<void>;
   resendVerificationEmail: () => Promise<{ code: string }>;
-  requestPasswordReset: (email: string) => Promise<{ resetToken: string }>;
+  requestPasswordReset: (email: string) => Promise<{ message: string }>;
   confirmPasswordReset: (token: string, newPass: string, confirmPass: string) => Promise<void>;
   updateProfile: (data: { fullName?: string; phone?: string; username?: string; avatarUrl?: string }) => Promise<void>;
   requireAuth: (reason: string, callback?: () => void) => boolean;
@@ -50,13 +49,27 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     reason?: string;
     emailForVerification?: string;
     resetToken?: string;
-  }>({
-    isOpen: false,
-    view: 'signin',
-    reason: undefined,
-    emailForVerification: undefined,
-    resetToken: undefined
+  }>(() => {
+    const resetToken = typeof window !== 'undefined'
+      ? new URLSearchParams(window.location.hash.replace(/^#/, '')).get('resetToken') || undefined
+      : undefined;
+    return {
+      isOpen: Boolean(resetToken),
+      view: resetToken ? 'reset-password' : 'signin',
+      reason: undefined,
+      emailForVerification: undefined,
+      resetToken
+    };
   });
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (new URLSearchParams(window.location.hash.replace(/^#/, '')).has('resetToken')) {
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.hash = '';
+      window.history.replaceState({}, document.title, cleanUrl.toString());
+    }
+  }, []);
 
   // Restore stored session from the same API origin used by every other request.
   useEffect(() => {
@@ -64,22 +77,31 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     const restoreSession = async () => {
       try {
-        const token = localStorage.getItem('eom_token');
-        if (token && isMounted) {
-          const decoded: any = jwtDecode(token);
-          if (decoded.exp * 1000 > Date.now()) {
-            const res = await fetch(buildApiUrl('/auth/me'), { headers: getAuthHeaders() });
-            if (res.ok) {
-              const { user } = await res.json();
-              if (isMounted) {
-                setUser(user);
-                setSession({ token, user, expiresAt: new Date(decoded.exp * 1000).toISOString() });
-              }
-            } else if (res.status === 401 || res.status === 403) {
-              localStorage.removeItem('eom_token');
-            }
-          } else {
-            localStorage.removeItem('eom_token');
+        // Remove legacy bearer tokens left by earlier EOM releases.
+        try {
+          window.localStorage.removeItem('eom_token');
+        } catch {
+          // Storage may be unavailable in a privacy-restricted browser.
+        }
+        const res = await fetch(buildApiUrl('/auth/me'), {
+          headers: getAuthHeaders(),
+          credentials: 'same-origin',
+          cache: 'no-store'
+        });
+        if (res.ok) {
+          const { user, expiresAt } = await res.json();
+          if (isMounted && user) {
+            setUser(user);
+            setSession({
+              token: '',
+              user,
+              expiresAt: expiresAt || new Date(Date.now() + 60 * 60 * 1000).toISOString()
+            });
+          }
+        } else if (res.status === 401 || res.status === 403) {
+          if (isMounted) {
+            setUser(null);
+            setSession(null);
           }
         }
       } catch (err) {
@@ -132,13 +154,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setIsLoading(true);
     try {
       const result: any = await apiClient.post('/auth/login', data);
-      if (!result?.token || !result?.user) {
+      if (!result?.user || !result?.expiresAt) {
         throw new Error('Sign in succeeded without a valid session response. Please try again.');
       }
-      localStorage.setItem('eom_token', result.token);
       setUser(result.user);
-      const decoded: any = jwtDecode(result.token);
-      setSession({ token: result.token, user: result.user, expiresAt: new Date(decoded.exp * 1000).toISOString() });
+      setSession({ token: '', user: result.user, expiresAt: result.expiresAt });
       closeAuthModal();
     } finally {
       setIsLoading(false);
@@ -168,7 +188,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     } catch {
       // Clear local credentials even when the network is unavailable.
     } finally {
-      localStorage.removeItem('eom_token');
       setUser(null);
       setSession(null);
       setIsLoading(false);
@@ -190,12 +209,21 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const requestPasswordReset = async (email: string) => {
     const res: any = await apiClient.post('/auth/request-password-reset', { email });
-    return { resetToken: res.resetToken };
+    return { message: res.message || 'If an active EOM account uses that email, a reset link will be sent.' };
   };
 
   const confirmPasswordReset = async (token: string, newPass: string, confirmPass: string) => {
     await apiClient.post('/auth/confirm-password-reset', { token, newPassword: newPass, confirmPassword: confirmPass });
     setAuthModalView('signin');
+    setAuthModal((previous) => ({ ...previous, isOpen: false, resetToken: undefined }));
+    setUser(null);
+    setSession(null);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('resetToken');
+      url.hash = '';
+      window.history.replaceState({}, document.title, url.toString());
+    }
   };
 
   const updateProfile = async (data: { fullName?: string; phone?: string; username?: string; avatarUrl?: string }) => {

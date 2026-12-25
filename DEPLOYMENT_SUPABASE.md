@@ -49,3 +49,41 @@ Use the actual deployed Vercel domain:
 6. Review Vercel Function logs for database connection, schema, or persistence failures.
 
 Only records written to this connected Supabase database are guaranteed to persist across invocations. Browser-local/demo records and previous in-memory records are not automatically migrated. Back up and explicitly migrate any real existing data before deleting or replacing an older database.
+
+## Security hardening migration (2026-12-24)
+
+Before deploying the matching application branch, apply
+`supabase/migrations/20261224000000_auth_session_reset_rate_limits.sql`
+in the Supabase SQL Editor. It creates server-side revocable sessions, hashed
+one-time password-reset tokens, and shared rate-limit buckets; it enables RLS
+and revokes direct `anon`/`authenticated` table privileges for EOM's private
+tables. Do not skip this step when `DATABASE_SCHEMA_PREAPPLIED=true`.
+
+Configure these Vercel Production and Preview environment variables before
+testing password reset:
+
+- `RESEND_API_KEY`: server-side Resend API key.
+- `EMAIL_FROM`: sender identity on a domain verified with Resend.
+- `APP_URL`: canonical HTTPS EOM site URL.
+- `JWT_SECRET`: existing strong server-side signing secret.
+- `DATABASE_URL`: existing server-side Supabase PostgreSQL connection.
+- `ADMIN_PASSWORD_HASH` (preferred) or `ADMIN_PASSWORD`: configure one; do not
+  expose it through a `VITE_*` variable.
+
+The password-reset API no longer returns reset tokens. It sends a 30-minute
+single-use link by email, stores only the token hash, updates the dedicated
+`users_secrets` hash transactionally, and revokes all active sessions after
+a successful reset. Login sessions are stored server-side; logout revokes the
+current session. Authentication and transaction rate limits are shared across
+serverless instances through PostgreSQL.
+
+The migration is intentionally not auto-applied to the live Supabase project
+by this change. Apply it only after reviewing the SQL against the target
+project, then verify the three new tables, RLS flags, and grants before
+promoting the application.
+
+Browser authentication uses an HttpOnly `eom_session` cookie with `Secure`
+enabled in production and `SameSite=Lax`. The frontend no longer persists JWT
+access tokens in `localStorage`. Existing browser sessions issued before this
+change do not contain a server-side session ID and will need to sign in again
+after the new application version is promoted.

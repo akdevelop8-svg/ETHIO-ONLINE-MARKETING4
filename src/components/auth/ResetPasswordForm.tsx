@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { KeyRound, CheckCircle2 } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { Input } from '../common/Input';
 import { Button } from '../common/Button';
@@ -15,8 +15,12 @@ export const ResetPasswordForm: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!token || !password) {
-      setError('Please provide the reset token and new password.');
+    if (!token) {
+      setError('This reset link is missing. Open the latest password reset link from your email.');
+      return;
+    }
+    if (!password) {
+      setError('Please enter a new password.');
       return;
     }
     if (password !== confirmPassword) {
@@ -39,7 +43,7 @@ export const ResetPasswordForm: React.FC = () => {
       <div className="text-center space-y-1">
         <h4 className="text-base font-bold text-slate-100">Set New Password</h4>
         <p className="text-xs text-slate-400">
-          Enter the reset token and choose a strong new password for your account.
+          Choose a new password for your account. This secure reset link expires after 30 minutes.
         </p>
       </div>
 
@@ -47,19 +51,12 @@ export const ResetPasswordForm: React.FC = () => {
 
       <form onSubmit={handleSubmit} className="space-y-3.5">
         <Input
-          label="Reset Token"
-          placeholder="Paste token here"
-          value={token}
-          onChange={(e) => setToken(e.target.value)}
-          required
-        />
-
-        <Input
           label="New Password"
           isPassword
-          placeholder="Min 6 characters"
+          placeholder="At least 8 characters"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          minLength={8}
           required
         />
 
@@ -69,6 +66,7 @@ export const ResetPasswordForm: React.FC = () => {
           placeholder="Repeat new password"
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
+          minLength={8}
           required
         />
 

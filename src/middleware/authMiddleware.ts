@@ -18,24 +18,76 @@ export const getJwtSecret = () => {
 
 export interface AuthRequest extends Request {
   user?: User;
+  authSessionId?: string;
+  authSessionExpiresAt?: string;
+}
+
+function readSessionCookie(req: Request): string | null {
+  const cookieHeader = req.headers.cookie || '';
+  for (const part of cookieHeader.split(';')) {
+    const separator = part.indexOf('=');
+    if (separator < 0) continue;
+    if (part.slice(0, separator).trim() !== 'eom_session') continue;
+    try {
+      return decodeURIComponent(part.slice(separator + 1).trim()) || null;
+    } catch {
+      return null;
+    }
+  }
+  return null;
 }
 
 export const requireAuth = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return res.status(401).json({ error: 'Unauthorized: Missing or invalid token format' });
+  const bearerToken = authHeader?.startsWith('Bearer ')
+    ? authHeader.slice('Bearer '.length).trim()
+    : '';
+  const cookieToken = readSessionCookie(req);
+  const token = bearerToken || cookieToken || '';
+  const usesCookie = !bearerToken && Boolean(cookieToken);
+  if (!token) {
+    return res.status(401).json({ error: 'Unauthorized: Authentication required.' });
   }
 
-  const token = authHeader.slice('Bearer '.length).trim();
-  if (!token) {
-    return res.status(401).json({ error: 'Unauthorized: Missing authentication token' });
+  // SameSite=Lax blocks normal cross-site POSTs; reject an explicitly foreign Origin
+  // as an additional CSRF guard for cookie-authenticated state changes.
+  if (usesCookie && !['GET', 'HEAD', 'OPTIONS'].includes(req.method.toUpperCase())) {
+    const origin = req.get('origin');
+    if (origin) {
+      const expectedOrigin = `${req.protocol}://${req.get('host')}`;
+      if (origin !== expectedOrigin) {
+        return res.status(403).json({ error: 'Forbidden: Cross-origin request blocked.' });
+      }
+    }
   }
 
   try {
-    const decoded = jwt.verify(token, getJwtSecret(), { algorithms: ['HS256'] }) as { id: string; email?: string; role?: string; authRole?: string };
+    const decoded = jwt.verify(token, getJwtSecret(), { algorithms: ['HS256'] }) as {
+      id: string; email?: string; role?: string; authRole?: string; jti?: string; exp?: number;
+    };
     const decodedId = String(decoded.id || '');
     const decodedEmail = String(decoded.email || '').toLowerCase();
     let user: User | undefined;
+
+    // Every production JWT must map to a live database session. This enables
+    // single-session logout and revocation after password resets.
+    if (pool) {
+      if (!decoded.jti) {
+        return res.status(401).json({ error: 'Unauthorized: Session is no longer valid. Please sign in again.' });
+      }
+      const sessionResult = await pool.query(
+        'SELECT id, expires_at FROM auth_sessions WHERE id = $1 AND user_id = $2 AND revoked_at IS NULL AND expires_at > NOW() LIMIT 1',
+        [decoded.jti, decodedId]
+      );
+      if (sessionResult.rows.length !== 1) {
+        return res.status(401).json({ error: 'Unauthorized: Session is no longer valid. Please sign in again.' });
+      }
+      req.authSessionExpiresAt = new Date(sessionResult.rows[0].expires_at).toISOString();
+    }
+    req.authSessionId = decoded.jti;
+    if (!pool && decoded.exp) {
+      req.authSessionExpiresAt = new Date(decoded.exp * 1000).toISOString();
+    }
 
     // In production, PostgreSQL is the only customer identity source.
     // Prefer the immutable user ID from the signed JWT; use email only for legacy tokens
