@@ -543,3 +543,19 @@ body,
   .eom-premium-card { transition: none !important; }
   .eom-premium-card:hover { transform: none !important; }
 }
+
+
+/* Profile identity: make the signed-in user's name visibly green-to-purple. */
+.eom-app-frame .eom-profile-name {
+  background: linear-gradient(100deg, #187443 0%, #287c63 42%, #7138c8 100%) !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+}
+.eom-app-frame .eom-profile-kicker {
+  color: #187443 !important;
+}
+.eom-app-frame .eom-profile-meta {
+  color: #7138c8 !important;
+}
