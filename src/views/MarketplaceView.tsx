@@ -81,15 +81,15 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onOrderCreated
   return (
     <div className="w-full max-w-7xl mx-auto space-y-6 pb-24 text-left">
       {/* EOM brand banner */}
-      <div className="relative p-6 sm:p-8 rounded-3xl overflow-hidden border border-amber-200 shadow-xl shadow-amber-950/5 group bg-white">
-        <div className="absolute inset-0 bg-white" />
+      <div className="relative p-6 sm:p-8 rounded-3xl overflow-hidden border border-amber-200 shadow-xl shadow-amber-950/5 group bg-white eom-hero-surface">
+        <div className="absolute inset-0 bg-white eom-hero-backdrop" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(245,158,11,0.10),_transparent_58%)]" />
         <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-amber-100/70 blur-[100px] rounded-full" />
 
         <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div className="flex items-start sm:items-center gap-5">
             <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0 border border-amber-200 shadow-inner group-hover:scale-105 transition-transform duration-500">
-              <ShieldCheck className="w-8 h-8" />
+              <ShieldCheck className="w-8 h-8 eom-shield-entrance" />
             </div>
             <div className="space-y-1.5">
               <div className="flex items-center gap-3 flex-wrap">
