@@ -81,16 +81,21 @@ body {
 }
 
 
-/* EOM light theme: keep all page surfaces white and preserve gold accents. */
+/* EOM refined light theme: white surfaces, ink typography, restrained champagne-gold accents. */
 :root {
   color-scheme: light;
+  --eom-ink: #171717;
+  --eom-muted: #5f6368;
+  --eom-gold: #a97922;
+  --eom-gold-light: #f4ead3;
+  --eom-line: #e8e3d8;
 }
 
 html,
 body,
 #root {
   background: #ffffff !important;
-  color: #1f2937;
+  color: var(--eom-ink);
 }
 
 body {
@@ -101,20 +106,20 @@ body {
   background: #ffffff !important;
   background-color: #ffffff !important;
   background-image: none !important;
-  color: #1f2937 !important;
+  color: var(--eom-ink) !important;
 }
 
-/* Main page chrome and fixed navigation. */
-.eom-app-frame main,
+/* Keep the same header, footer and navigation geometry; only soften their surfaces. */
 .eom-app-frame header,
 .eom-app-frame footer,
 .eom-app-frame .eom-bottom-nav {
-  background-color: #ffffff !important;
-  color: #1f2937;
-  border-color: #e5e7eb !important;
+  background: rgba(255, 255, 255, 0.97) !important;
+  color: var(--eom-ink) !important;
+  border-color: var(--eom-line) !important;
+  box-shadow: 0 4px 18px rgba(36, 29, 17, 0.035);
 }
 
-/* Convert the existing dark cards, panels, fields, and modal surfaces to white. */
+/* White cards, panels, form fields and dialogs throughout every view. */
 .eom-app-frame [class*="bg-[#"],
 .eom-app-frame [class*="bg-slate-9"],
 .eom-app-frame [class*="bg-slate-8"],
@@ -125,10 +130,95 @@ body {
 .eom-app-frame [class*="bg-stone-9"] {
   background-color: #ffffff !important;
   background-image: none !important;
-  border-color: #e5e7eb;
+  border-color: var(--eom-line) !important;
 }
 
-/* Remove dark navy/purple gradient fills from page panels without touching gold CTA gradients. */
+/* Replace the old indigo/purple UI accent with a soft gold family. */
+.eom-app-frame [class*="bg-indigo-"],
+.eom-app-frame [class*="bg-purple-"] {
+  background-color: #fbf7ed !important;
+  border-color: #eadfc8 !important;
+}
+.eom-app-frame [class*="border-indigo-"],
+.eom-app-frame [class*="border-purple-"] {
+  border-color: #e5d6b8 !important;
+}
+.eom-app-frame [class*="text-indigo-"],
+.eom-app-frame [class*="text-purple-"] {
+  color: #87611f !important;
+}
+.eom-app-frame [class*="from-indigo-"][class*="to-purple-"],
+.eom-app-frame [class*="from-indigo-"] {
+  background-image: linear-gradient(105deg, #b78a3d 0%, #d7b66f 100%) !important;
+}
+.eom-app-frame button[class*="from-indigo-"],
+.eom-app-frame a[class*="from-indigo-"] {
+  color: #21190b !important;
+  border-color: #dfc58e !important;
+}
+
+/* Use dark ink for the main copy and a softer charcoal for supporting text. */
+.eom-app-frame {
+  --eom-ink: #171717;
+}
+.eom-app-frame [class*="text-slate-100"],
+.eom-app-frame [class*="text-slate-200"],
+.eom-app-frame [class*="text-white"] {
+  color: #171717 !important;
+}
+.eom-app-frame [class*="text-slate-300"],
+.eom-app-frame [class*="text-slate-400"],
+.eom-app-frame [class*="text-slate-500"] {
+  color: #55585d !important;
+}
+.eom-app-frame [class*="text-slate-600"] {
+  color: #6b6b6b !important;
+}
+.eom-app-frame [class*="text-amber-300"],
+.eom-app-frame [class*="text-amber-400"],
+.eom-app-frame [class*="text-amber-500"] {
+  color: #94691f !important;
+}
+.eom-app-frame [class*="text-sky-300"],
+.eom-app-frame [class*="text-sky-400"],
+.eom-app-frame [class*="text-blue-300"],
+.eom-app-frame [class*="text-blue-400"] {
+  color: #87611f !important;
+}
+
+/* Make dark translucent slate surfaces into clean white / warm-white surfaces. */
+.eom-app-frame [class*="bg-slate-950"],
+.eom-app-frame [class*="bg-slate-900"],
+.eom-app-frame [class*="bg-slate-800"],
+.eom-app-frame [class*="bg-slate-700"],
+.eom-app-frame [class*="bg-black/20"],
+.eom-app-frame [class*="bg-black/30"],
+.eom-app-frame [class*="bg-black/40"],
+.eom-app-frame [class*="bg-black/50"] {
+  background-color: #fffdfa !important;
+  border-color: var(--eom-line) !important;
+}
+
+/* Form fields stay white with legible ink and a gentle gold focus ring. */
+.eom-app-frame input,
+.eom-app-frame select,
+.eom-app-frame textarea {
+  background-color: #ffffff !important;
+  color: #171717 !important;
+  border-color: #ded8ca !important;
+}
+.eom-app-frame input::placeholder,
+.eom-app-frame textarea::placeholder {
+  color: #85817a !important;
+}
+.eom-app-frame input:focus,
+.eom-app-frame select:focus,
+.eom-app-frame textarea:focus {
+  border-color: #c49a4d !important;
+  --tw-ring-color: rgba(196, 154, 77, 0.24) !important;
+}
+
+/* Replace remaining dark navy/purple gradient panels with white, without moving elements. */
 .eom-app-frame [class*="from-[#"],
 .eom-app-frame [class*="to-[#"],
 .eom-app-frame [class*="from-indigo-9"],
@@ -141,25 +231,15 @@ body {
   background-color: #ffffff !important;
 }
 
-/* Improve contrast for text that was designed for dark surfaces. */
-.eom-app-frame [class*="text-slate-100"],
-.eom-app-frame [class*="text-slate-200"] {
-  color: #1f2937 !important;
+/* Initial loader: white field, dark title and subtle gold ring, same size and position. */
+.eom-startup-splash {
+  background:
+    radial-gradient(ellipse at center, rgba(224, 192, 128, 0.14) 0%, rgba(255,255,255,0) 58%),
+    #ffffff !important;
 }
-
-.eom-app-frame [class*="text-slate-300"],
-.eom-app-frame [class*="text-slate-400"] {
-  color: #475569 !important;
+.eom-startup-splash .eom-loader-title {
+  color: #171717 !important;
 }
-
-.eom-app-frame [class*="text-slate-500"],
-.eom-app-frame [class*="text-slate-600"] {
-  color: #64748b !important;
-}
-
-/* Brand labels in the now-white header/footer and splash screen must remain readable. */
-.eom-app-frame header [class*="text-white"],
-.eom-app-frame footer [class*="text-white"],
-.eom-app-frame [role="status"] [class*="text-white"] {
-  color: #1f2937 !important;
+.eom-startup-splash .eom-loader-caption {
+  color: #94691f !important;
 }
