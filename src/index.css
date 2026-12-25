@@ -79,3 +79,87 @@ body {
     min-height: 100vh;
   }
 }
+
+
+/* EOM light theme: keep all page surfaces white and preserve gold accents. */
+:root {
+  color-scheme: light;
+}
+
+html,
+body,
+#root {
+  background: #ffffff !important;
+  color: #1f2937;
+}
+
+body {
+  background-color: #ffffff !important;
+}
+
+.eom-app-frame {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  background-image: none !important;
+  color: #1f2937 !important;
+}
+
+/* Main page chrome and fixed navigation. */
+.eom-app-frame main,
+.eom-app-frame header,
+.eom-app-frame footer,
+.eom-app-frame .eom-bottom-nav {
+  background-color: #ffffff !important;
+  color: #1f2937;
+  border-color: #e5e7eb !important;
+}
+
+/* Convert the existing dark cards, panels, fields, and modal surfaces to white. */
+.eom-app-frame [class*="bg-[#"],
+.eom-app-frame [class*="bg-slate-9"],
+.eom-app-frame [class*="bg-slate-8"],
+.eom-app-frame [class*="bg-slate-7"],
+.eom-app-frame [class*="bg-gray-9"],
+.eom-app-frame [class*="bg-zinc-9"],
+.eom-app-frame [class*="bg-neutral-9"],
+.eom-app-frame [class*="bg-stone-9"] {
+  background-color: #ffffff !important;
+  background-image: none !important;
+  border-color: #e5e7eb;
+}
+
+/* Remove dark navy/purple gradient fills from page panels without touching gold CTA gradients. */
+.eom-app-frame [class*="from-[#"],
+.eom-app-frame [class*="to-[#"],
+.eom-app-frame [class*="from-indigo-9"],
+.eom-app-frame [class*="to-indigo-9"],
+.eom-app-frame [class*="from-purple-9"],
+.eom-app-frame [class*="to-purple-9"],
+.eom-app-frame [class*="from-slate-9"],
+.eom-app-frame [class*="to-slate-9"] {
+  background-image: none !important;
+  background-color: #ffffff !important;
+}
+
+/* Improve contrast for text that was designed for dark surfaces. */
+.eom-app-frame [class*="text-slate-100"],
+.eom-app-frame [class*="text-slate-200"] {
+  color: #1f2937 !important;
+}
+
+.eom-app-frame [class*="text-slate-300"],
+.eom-app-frame [class*="text-slate-400"] {
+  color: #475569 !important;
+}
+
+.eom-app-frame [class*="text-slate-500"],
+.eom-app-frame [class*="text-slate-600"] {
+  color: #64748b !important;
+}
+
+/* Brand labels in the now-white header/footer and splash screen must remain readable. */
+.eom-app-frame header [class*="text-white"],
+.eom-app-frame footer [class*="text-white"],
+.eom-app-frame [role="status"] [class*="text-white"] {
+  color: #1f2937 !important;
+}
