@@ -5,7 +5,7 @@ import { Input } from '../common/Input';
 import { Button } from '../common/Button';
 import { Alert } from '../common/Alert';
 
-export const SignUpForm: React.FC = () => {
+export const SignUpForm: React.FC<{ onSuccess?: () => void }> = ({ onSuccess }) => {
   const { register, setAuthModalView } = useAuth();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -38,6 +38,7 @@ export const SignUpForm: React.FC = () => {
         confirmPassword,
         agreedToTerms: true
       });
+      onSuccess?.();
     } catch (err: any) {
       setError(err.message || 'Registration failed.');
     } finally {
