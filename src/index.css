@@ -81,217 +81,176 @@ body {
 }
 
 
-/* EOM refined light theme: white surfaces, ink typography, restrained champagne-gold accents. */
+/* EOM polished light palette — visual-only overrides; preserve all layout and behavior. */
 :root {
   color-scheme: light;
   --eom-ink: #171717;
-  --eom-muted: #5f6368;
-  --eom-gold: #a97922;
-  --eom-gold-light: #f4ead3;
-  --eom-line: #e8e3d8;
+  --eom-muted: #55585d;
+  --eom-gold: #b98220;
+  --eom-gold-deep: #966313;
+  --eom-orange: #ed8b12;
+  --eom-border: #e7e2d8;
+  --eom-success: #187443;
+  --eom-danger: #b4232f;
 }
 
 html,
 body,
-#root {
+#root,
+.eom-app-frame {
   background: #ffffff !important;
-  color: var(--eom-ink);
+  background-color: #ffffff !important;
+  background-image: none !important;
+  color: var(--eom-ink) !important;
 }
 
 body {
-  background-color: #ffffff !important;
+  margin: 0;
 }
 
-.eom-app-frame {
-  background: #ffffff !important;
+/* All page surfaces stay true white; retain existing spacing, sizing and positioning. */
+.eom-app-frame main,
+.eom-app-frame section,
+.eom-app-frame article,
+.eom-app-frame header,
+.eom-app-frame footer,
+.eom-app-frame .eom-bottom-nav,
+.eom-app-frame [class*="bg-slate-"],
+.eom-app-frame [class*="bg-gray-"],
+.eom-app-frame [class*="bg-zinc-"],
+.eom-app-frame [class*="bg-neutral-"],
+.eom-app-frame [class*="bg-stone-"],
+.eom-app-frame [class*="bg-[#"],
+.eom-app-frame [class*="bg-black/"] {
   background-color: #ffffff !important;
   background-image: none !important;
-  color: var(--eom-ink) !important;
+  border-color: var(--eom-border);
 }
 
-/* Keep the same header, footer and navigation geometry; only soften their surfaces. */
 .eom-app-frame header,
 .eom-app-frame footer,
 .eom-app-frame .eom-bottom-nav {
-  background: rgba(255, 255, 255, 0.97) !important;
-  color: var(--eom-ink) !important;
-  border-color: var(--eom-line) !important;
-  box-shadow: 0 4px 18px rgba(36, 29, 17, 0.035);
+  box-shadow: 0 3px 14px rgba(30, 24, 15, 0.055);
 }
 
-/* White cards, panels, form fields and dialogs throughout every view. */
-.eom-app-frame [class*="bg-[#"],
-.eom-app-frame [class*="bg-slate-9"],
-.eom-app-frame [class*="bg-slate-8"],
-.eom-app-frame [class*="bg-slate-7"],
-.eom-app-frame [class*="bg-gray-9"],
-.eom-app-frame [class*="bg-zinc-9"],
-.eom-app-frame [class*="bg-neutral-9"],
-.eom-app-frame [class*="bg-stone-9"] {
-  background-color: #ffffff !important;
-  background-image: none !important;
-  border-color: var(--eom-line) !important;
+/* Strong, warm gold/orange for primary actions — no washed-out pastel buttons. */
+.eom-app-frame button[class*="bg-amber-"],
+.eom-app-frame a[class*="bg-amber-"],
+.eom-app-frame button[class*="bg-yellow-"],
+.eom-app-frame a[class*="bg-yellow-"],
+.eom-app-frame button[class*="bg-orange-"],
+.eom-app-frame a[class*="bg-orange-"],
+.eom-app-frame button[class*="from-amber-"],
+.eom-app-frame a[class*="from-amber-"],
+.eom-app-frame button[class*="from-yellow-"],
+.eom-app-frame a[class*="from-yellow-"],
+.eom-app-frame button[class*="from-orange-"],
+.eom-app-frame a[class*="from-orange-"] {
+  background: linear-gradient(110deg, #b98220 0%, #e9a52e 52%, #f09a1a 100%) !important;
+  color: #17120a !important;
+  border-color: #b98220 !important;
+  box-shadow: 0 3px 10px rgba(169, 112, 24, 0.20);
 }
 
-/* Replace the old indigo/purple UI accent with a soft gold family. */
+/* Replace old indigo/purple primary accents with confident gold, without changing layout. */
 .eom-app-frame [class*="bg-indigo-"],
 .eom-app-frame [class*="bg-purple-"] {
-  background-color: #fbf7ed !important;
-  border-color: #eadfc8 !important;
+  background-color: #c28a25 !important;
+  border-color: #b98220 !important;
+  color: #17120a !important;
 }
-.eom-app-frame [class*="border-indigo-"],
-.eom-app-frame [class*="border-purple-"] {
-  border-color: #e5d6b8 !important;
+.eom-app-frame [class*="from-indigo-"],
+.eom-app-frame [class*="from-purple-"] {
+  background-image: linear-gradient(110deg, #b98220 0%, #e9a52e 58%, #f09a1a 100%) !important;
 }
 .eom-app-frame [class*="text-indigo-"],
 .eom-app-frame [class*="text-purple-"] {
-  color: #87611f !important;
+  color: #8b5e12 !important;
 }
-.eom-app-frame [class*="from-indigo-"][class*="to-purple-"],
-.eom-app-frame [class*="from-indigo-"] {
-  background-image: linear-gradient(105deg, #b78a3d 0%, #d7b66f 100%) !important;
-}
-.eom-app-frame button[class*="from-indigo-"],
-.eom-app-frame a[class*="from-indigo-"] {
-  color: #21190b !important;
-  border-color: #dfc58e !important;
+.eom-app-frame [class*="border-indigo-"],
+.eom-app-frame [class*="border-purple-"] {
+  border-color: #d8bd87 !important;
 }
 
-/* Use dark ink for the main copy and a softer charcoal for supporting text. */
-.eom-app-frame {
-  --eom-ink: #171717;
-}
+/* Main typography: clear near-black; secondary copy remains readable charcoal. */
+.eom-app-frame [class*="text-white"],
 .eom-app-frame [class*="text-slate-100"],
 .eom-app-frame [class*="text-slate-200"],
-.eom-app-frame [class*="text-white"] {
+.eom-app-frame [class*="text-gray-100"],
+.eom-app-frame [class*="text-gray-200"] {
   color: #171717 !important;
 }
 .eom-app-frame [class*="text-slate-300"],
 .eom-app-frame [class*="text-slate-400"],
-.eom-app-frame [class*="text-slate-500"] {
+.eom-app-frame [class*="text-slate-500"],
+.eom-app-frame [class*="text-gray-400"],
+.eom-app-frame [class*="text-gray-500"] {
   color: #55585d !important;
 }
-.eom-app-frame [class*="text-slate-600"] {
-  color: #6b6b6b !important;
+.eom-app-frame [class*="text-slate-600"],
+.eom-app-frame [class*="text-gray-600"] {
+  color: #424242 !important;
 }
-.eom-app-frame [class*="text-amber-300"],
-.eom-app-frame [class*="text-amber-400"],
-.eom-app-frame [class*="text-amber-500"] {
-  color: #94691f !important;
-}
-.eom-app-frame [class*="text-sky-300"],
-.eom-app-frame [class*="text-sky-400"],
-.eom-app-frame [class*="text-blue-300"],
-.eom-app-frame [class*="text-blue-400"] {
-  color: #87611f !important;
+.eom-app-frame [class*="text-amber-"],
+.eom-app-frame [class*="text-yellow-"],
+.eom-app-frame [class*="text-orange-"] {
+  color: #895d12 !important;
 }
 
-/* Make dark translucent slate surfaces into clean white / warm-white surfaces. */
-.eom-app-frame [class*="bg-slate-950"],
-.eom-app-frame [class*="bg-slate-900"],
-.eom-app-frame [class*="bg-slate-800"],
-.eom-app-frame [class*="bg-slate-700"],
-.eom-app-frame [class*="bg-black/20"],
-.eom-app-frame [class*="bg-black/30"],
-.eom-app-frame [class*="bg-black/40"],
-.eom-app-frame [class*="bg-black/50"] {
-  background-color: #fffdfa !important;
-  border-color: var(--eom-line) !important;
-}
-
-/* Form fields stay white with legible ink and a gentle gold focus ring. */
+/* Form controls: white, defined borders, dark values and visible focus. */
 .eom-app-frame input,
 .eom-app-frame select,
 .eom-app-frame textarea {
-  background-color: #ffffff !important;
+  background: #ffffff !important;
   color: #171717 !important;
-  border-color: #ded8ca !important;
+  border-color: #d8d3c9 !important;
 }
 .eom-app-frame input::placeholder,
 .eom-app-frame textarea::placeholder {
-  color: #85817a !important;
+  color: #77736c !important;
 }
 .eom-app-frame input:focus,
 .eom-app-frame select:focus,
 .eom-app-frame textarea:focus {
-  border-color: #c49a4d !important;
-  --tw-ring-color: rgba(196, 154, 77, 0.24) !important;
+  border-color: #bd8726 !important;
+  --tw-ring-color: rgba(189, 135, 38, 0.28) !important;
 }
 
-/* Replace remaining dark navy/purple gradient panels with white, without moving elements. */
-.eom-app-frame [class*="from-[#"],
-.eom-app-frame [class*="to-[#"],
-.eom-app-frame [class*="from-indigo-9"],
-.eom-app-frame [class*="to-indigo-9"],
-.eom-app-frame [class*="from-purple-9"],
-.eom-app-frame [class*="to-purple-9"],
-.eom-app-frame [class*="from-slate-9"],
-.eom-app-frame [class*="to-slate-9"] {
-  background-image: none !important;
-  background-color: #ffffff !important;
+/* Warning / error states use red; successful states use green. */
+.eom-app-frame [class*="bg-red-"],
+.eom-app-frame [class*="bg-rose-"] {
+  background-color: #fff1f1 !important;
+  border-color: #efcaca !important;
+}
+.eom-app-frame [class*="text-red-"],
+.eom-app-frame [class*="text-rose-"] {
+  color: #b4232f !important;
+}
+.eom-app-frame [class*="bg-green-"],
+.eom-app-frame [class*="bg-emerald-"] {
+  background-color: #edf8f0 !important;
+  border-color: #c9e7d1 !important;
+}
+.eom-app-frame [class*="text-green-"],
+.eom-app-frame [class*="text-emerald-"] {
+  color: #187443 !important;
 }
 
-/* Initial loader: white field, dark title and subtle gold ring, same size and position. */
+/* Keep the startup loader aligned with the same crisp white / black / gold palette. */
 .eom-startup-splash {
   background:
-    radial-gradient(ellipse at center, rgba(224, 192, 128, 0.14) 0%, rgba(255,255,255,0) 58%),
+    radial-gradient(ellipse at center, rgba(205, 159, 76, 0.12) 0%, rgba(255,255,255,0) 60%),
     #ffffff !important;
 }
 .eom-startup-splash .eom-loader-title {
   color: #171717 !important;
 }
 .eom-startup-splash .eom-loader-caption {
-  color: #94691f !important;
+  color: #895d12 !important;
 }
-
-
-/* Finish the light palette: preserve semantic hues, but use readable ink tones. */
-.eom-app-frame [class*="text-rose-"],
-.eom-app-frame [class*="text-red-"] {
-  color: #9f3030 !important;
+.eom-startup-splash [class*="border-amber-"] {
+  border-color: #ead9b5 !important;
 }
-.eom-app-frame [class*="text-orange-"] {
-  color: #96510f !important;
-}
-.eom-app-frame [class*="text-emerald-"],
-.eom-app-frame [class*="text-green-"] {
-  color: #17633a !important;
-}
-.eom-app-frame [class*="text-teal-"],
-.eom-app-frame [class*="text-cyan-"] {
-  color: #17666a !important;
-}
-
-/* Turn leftover dark status panels into gentle pastel surfaces. */
-.eom-app-frame [class*="bg-amber-9"],
-.eom-app-frame [class*="bg-amber-8"] {
-  background-color: #fbf6e9 !important;
-  border-color: #eadfc8 !important;
-}
-.eom-app-frame [class*="bg-rose-9"],
-.eom-app-frame [class*="bg-rose-8"],
-.eom-app-frame [class*="bg-red-9"],
-.eom-app-frame [class*="bg-red-8"] {
-  background-color: #fff5f4 !important;
-  border-color: #f0d5d1 !important;
-}
-.eom-app-frame [class*="bg-emerald-9"],
-.eom-app-frame [class*="bg-emerald-8"],
-.eom-app-frame [class*="bg-green-9"],
-.eom-app-frame [class*="bg-green-8"] {
-  background-color: #f1f8f2 !important;
-  border-color: #d7e9da !important;
-}
-
-/* Harmonize the fixed Sell button ring with the white navigation surface. */
-.eom-app-frame [class*="ring-slate-900"] {
-  --tw-ring-color: #eadfc8 !important;
-}
-
-/* The loader stays white with one warm, visible gold orbit. */
-.eom-startup-splash [class*="border-amber-300"] {
-  border-color: #eadfc8 !important;
-}
-.eom-startup-splash [class*="border-t-amber-400"] {
-  border-top-color: #b78a3d !important;
+.eom-startup-splash [class*="border-t-amber-"] {
+  border-top-color: #bd8726 !important;
 }
