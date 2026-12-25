@@ -81,29 +81,36 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onOrderCreated
   return (
     <div className="w-full max-w-7xl mx-auto space-y-6 pb-24 text-left">
       {/* EOM brand banner */}
-      <div className="relative isolate overflow-hidden rounded-3xl border border-amber-400/25 p-6 shadow-[0_20px_60px_rgba(0,0,0,0.42)] group sm:p-8">
-        <div className="absolute inset-0 bg-[linear-gradient(135deg,#11100d_0%,#090909_55%,#171207_100%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(217,164,65,0.17),_transparent_64%)]" />
-        <div className="absolute -bottom-24 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full bg-amber-500/10 blur-[100px]" />
+      <div className="relative p-6 sm:p-8 rounded-3xl overflow-hidden border border-amber-200 shadow-xl shadow-amber-950/5 group bg-white">
+        <div className="absolute inset-0 bg-white" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(245,158,11,0.10),_transparent_58%)]" />
+        <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-amber-100/70 blur-[100px] rounded-full" />
 
-        <div className="relative z-10 flex flex-col items-center justify-center gap-4 text-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-400/30 bg-gradient-to-br from-amber-400/15 to-yellow-100/5 text-amber-300 shadow-inner shadow-amber-500/10 transition-transform duration-500 group-hover:scale-105">
-            <ShieldCheck className="h-8 w-8" />
+        <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+          <div className="flex items-start sm:items-center gap-5">
+            <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0 border border-amber-200 shadow-inner group-hover:scale-105 transition-transform duration-500">
+              <ShieldCheck className="w-8 h-8" />
+            </div>
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-3 flex-wrap">
+                <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tighter uppercase">
+                  ኢትዮ ONLINE MARKET
+                </h3>
+                <span className="px-2.5 py-1 rounded-lg text-[10px] bg-gradient-to-r from-amber-400 to-yellow-300 text-amber-950 font-black tracking-widest uppercase shadow-sm shadow-amber-500/15">
+                  Payment Review
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-2xl font-medium">
+                Payments are reviewed before transfer. Orders complete after buyer confirmation.
+              </p>
+            </div>
           </div>
-          <div className="flex w-full flex-col items-center gap-2">
-            <h3 className="text-xl font-black tracking-tight text-amber-50 sm:text-2xl">
-              ኢትዮ ONLINE MARKET
-            </h3>
-            <span className="rounded-lg border border-amber-300/20 bg-gradient-to-r from-amber-400 to-yellow-300 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-[#211707] shadow-lg shadow-amber-500/15">
-              Payment Review
-            </span>
-            <p className="mx-auto max-w-xl pt-1 text-center text-xs font-medium leading-relaxed text-slate-300 sm:text-sm">
-              Payments are reviewed before transfer. Orders complete after buyer confirmation.
-            </p>
-          </div>
-          <div className="hidden items-center gap-2 rounded-full border border-amber-400/15 bg-amber-400/[0.06] px-3 py-1.5 sm:inline-flex">
-            <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Market Fee</span>
-            <span className="font-mono text-sm font-black text-amber-300">25% Locked</span>
+
+          <div className="flex items-center gap-4 w-full sm:w-auto">
+            <div className="flex flex-col items-end hidden sm:flex">
+              <span className="text-[10px] text-slate-500 uppercase font-black tracking-widest">Market Fee</span>
+              <span className="text-lg font-black text-amber-700 font-mono">25% Locked</span>
+            </div>
           </div>
         </div>
       </div>
