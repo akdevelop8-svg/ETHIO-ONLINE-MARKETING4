@@ -174,7 +174,7 @@ const MainApp: React.FC = () => {
 
       {showStartupSplash && (
         <div
-          className="fixed inset-0 z-[100] flex min-h-[100dvh] items-center justify-center bg-[#05070A] px-6"
+          className="fixed inset-0 z-[100] flex min-h-[100dvh] items-center justify-center eom-startup-splash bg-white px-6"
           role="status"
           aria-live="polite"
           aria-label="Loading Ethio Online Market"
@@ -190,8 +190,8 @@ const MainApp: React.FC = () => {
               />
             </div>
             <div>
-              <p className="text-lg font-black tracking-wide text-white">ኢትዮ ONLINE MARKET</p>
-              <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.28em] text-amber-300">Loading Marketplace</p>
+              <p className="eom-loader-title text-lg font-black tracking-wide text-[#171717]">ኢትዮ ONLINE MARKET</p>
+              <p className="mt-1 eom-loader-caption text-[10px] font-bold uppercase tracking-[0.28em] text-[#94691f]">Loading Marketplace</p>
             </div>
           </div>
         </div>
