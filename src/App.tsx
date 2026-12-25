@@ -117,7 +117,7 @@ const MainApp: React.FC = () => {
   };
 
   return (
-    <div className="eom-app-frame min-h-[100dvh] min-h-screen w-full min-w-0 overflow-x-hidden bg-white text-slate-900 flex flex-col font-sans antialiased selection:bg-amber-400/30 selection:text-amber-100">
+    <div className="eom-app-frame min-h-[100dvh] min-h-screen w-full min-w-0 overflow-x-hidden bg-white text-slate-900 flex flex-col font-sans antialiased selection:bg-amber-400/30 selection:text-amber-950">
       {/* Top Header */}
       <Header
         activeTab={currentTab}
