@@ -28,7 +28,7 @@ body {
   margin: 0;
   min-width: 320px;
   overflow-x: clip;
-  background: #070707;
+  background: #090908;
 }
 
 #root {
@@ -40,6 +40,12 @@ body {
   width: 100%;
   min-height: 100dvh;
   overflow-x: clip;
+  background-color: #070707;
+  background-image:
+    radial-gradient(ellipse at 12% 0%, rgba(184, 134, 48, 0.08), transparent 38%),
+    radial-gradient(ellipse at 88% 42%, rgba(130, 93, 29, 0.06), transparent 42%),
+    linear-gradient(180deg, #0b0b09 0%, #070707 58%, #090806 100%);
+  background-attachment: fixed;
 }
 
 /* Keep page content clear of the fixed five-button navigation. */
