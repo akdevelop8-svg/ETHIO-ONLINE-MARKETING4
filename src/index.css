@@ -243,3 +243,55 @@ body {
 .eom-startup-splash .eom-loader-caption {
   color: #94691f !important;
 }
+
+
+/* Finish the light palette: preserve semantic hues, but use readable ink tones. */
+.eom-app-frame [class*="text-rose-"],
+.eom-app-frame [class*="text-red-"] {
+  color: #9f3030 !important;
+}
+.eom-app-frame [class*="text-orange-"] {
+  color: #96510f !important;
+}
+.eom-app-frame [class*="text-emerald-"],
+.eom-app-frame [class*="text-green-"] {
+  color: #17633a !important;
+}
+.eom-app-frame [class*="text-teal-"],
+.eom-app-frame [class*="text-cyan-"] {
+  color: #17666a !important;
+}
+
+/* Turn leftover dark status panels into gentle pastel surfaces. */
+.eom-app-frame [class*="bg-amber-9"],
+.eom-app-frame [class*="bg-amber-8"] {
+  background-color: #fbf6e9 !important;
+  border-color: #eadfc8 !important;
+}
+.eom-app-frame [class*="bg-rose-9"],
+.eom-app-frame [class*="bg-rose-8"],
+.eom-app-frame [class*="bg-red-9"],
+.eom-app-frame [class*="bg-red-8"] {
+  background-color: #fff5f4 !important;
+  border-color: #f0d5d1 !important;
+}
+.eom-app-frame [class*="bg-emerald-9"],
+.eom-app-frame [class*="bg-emerald-8"],
+.eom-app-frame [class*="bg-green-9"],
+.eom-app-frame [class*="bg-green-8"] {
+  background-color: #f1f8f2 !important;
+  border-color: #d7e9da !important;
+}
+
+/* Harmonize the fixed Sell button ring with the white navigation surface. */
+.eom-app-frame [class*="ring-slate-900"] {
+  --tw-ring-color: #eadfc8 !important;
+}
+
+/* The loader stays white with one warm, visible gold orbit. */
+.eom-startup-splash [class*="border-amber-300"] {
+  border-color: #eadfc8 !important;
+}
+.eom-startup-splash [class*="border-t-amber-400"] {
+  border-top-color: #b78a3d !important;
+}
