@@ -254,3 +254,181 @@ body {
 .eom-startup-splash [class*="border-t-amber-"] {
   border-top-color: #bd8726 !important;
 }
+
+
+/* EOM premium color finish — saturated accents, crisp contrast, unchanged layout. */
+:root {
+  --eom-ink: #141414;
+  --eom-muted: #45464b;
+  --eom-gold: #c58a13;
+  --eom-gold-deep: #925f08;
+  --eom-orange: #f0780b;
+  --eom-purple: #7138c8;
+  --eom-purple-deep: #5425a4;
+  --eom-purple-soft: #f3edff;
+  --eom-border: #dedbd4;
+}
+
+/* Keep every main page canvas genuinely white, not grey-tinted or translucent. */
+html,
+body,
+#root,
+.eom-app-frame,
+.eom-app-frame main {
+  background-color: #fff !important;
+  background-image: none !important;
+  color: #141414 !important;
+}
+
+/* More defined card edges and restrained depth make the white surfaces feel intentional. */
+.eom-app-frame [class*="rounded-"][class*="border"],
+.eom-app-frame [class*="shadow"] {
+  border-color: #e2ded6;
+}
+.eom-app-frame header,
+.eom-app-frame footer,
+.eom-app-frame .eom-bottom-nav {
+  background: #fff !important;
+  border-top-color: #e5e0d7 !important;
+  box-shadow: 0 -2px 14px rgba(25, 20, 12, 0.045);
+}
+
+/* Primary buttons: rich gold-to-orange, clear dark label and stronger but soft elevation. */
+.eom-app-frame button[class*="bg-amber-"],
+.eom-app-frame a[class*="bg-amber-"],
+.eom-app-frame button[class*="bg-yellow-"],
+.eom-app-frame a[class*="bg-yellow-"],
+.eom-app-frame button[class*="bg-orange-"],
+.eom-app-frame a[class*="bg-orange-"],
+.eom-app-frame button[class*="from-amber-"],
+.eom-app-frame a[class*="from-amber-"],
+.eom-app-frame button[class*="from-yellow-"],
+.eom-app-frame a[class*="from-yellow-"],
+.eom-app-frame button[class*="from-orange-"],
+.eom-app-frame a[class*="from-orange-"] {
+  background: linear-gradient(115deg, #c58a13 0%, #e5a21b 48%, #f0780b 100%) !important;
+  color: #17120a !important;
+  border: 1px solid #b77908 !important;
+  box-shadow: 0 4px 12px rgba(176, 112, 10, 0.24), inset 0 1px 0 rgba(255,255,255,0.24) !important;
+}
+.eom-app-frame button[class*="bg-amber-"]:hover,
+.eom-app-frame a[class*="bg-amber-"]:hover,
+.eom-app-frame button[class*="bg-orange-"]:hover,
+.eom-app-frame a[class*="bg-orange-"]:hover,
+.eom-app-frame button[class*="from-amber-"]:hover,
+.eom-app-frame a[class*="from-amber-"]:hover {
+  filter: saturate(1.12) brightness(0.97);
+}
+
+/* Purple is a deliberate secondary accent: use it for secondary actions and highlights. */
+.eom-app-frame button[class*="bg-purple-"],
+.eom-app-frame a[class*="bg-purple-"],
+.eom-app-frame button[class*="from-purple-"],
+.eom-app-frame a[class*="from-purple-"] {
+  background: linear-gradient(115deg, #7138c8 0%, #8951df 100%) !important;
+  color: #fff !important;
+  border: 1px solid #602bb3 !important;
+  box-shadow: 0 3px 10px rgba(103, 53, 190, 0.20) !important;
+}
+.eom-app-frame [class*="bg-purple-"]:not(button):not(a) {
+  background-color: #f3edff !important;
+  color: #5425a4 !important;
+  border-color: #d8c8f5 !important;
+}
+.eom-app-frame [class*="text-purple-"] {
+  color: #642db5 !important;
+}
+.eom-app-frame [class*="border-purple-"] {
+  border-color: #cbb5ed !important;
+}
+
+/* Selected states and small highlights use crisp gold; avoid pale/faded gold text. */
+.eom-app-frame [class*="text-amber-"],
+.eom-app-frame [class*="text-yellow-"],
+.eom-app-frame [class*="text-orange-"] {
+  color: #8a5700 !important;
+}
+.eom-app-frame [class*="border-amber-"],
+.eom-app-frame [class*="border-yellow-"],
+.eom-app-frame [class*="border-orange-"] {
+  border-color: #d6a23d !important;
+}
+
+/* Text contrast: near-black headings/body, strong charcoal for secondary descriptions. */
+.eom-app-frame [class*="text-white"],
+.eom-app-frame [class*="text-slate-100"],
+.eom-app-frame [class*="text-slate-200"],
+.eom-app-frame [class*="text-gray-100"],
+.eom-app-frame [class*="text-gray-200"] {
+  color: #141414 !important;
+}
+.eom-app-frame [class*="text-slate-300"],
+.eom-app-frame [class*="text-slate-400"],
+.eom-app-frame [class*="text-slate-500"],
+.eom-app-frame [class*="text-gray-400"],
+.eom-app-frame [class*="text-gray-500"] {
+  color: #45464b !important;
+}
+
+/* Warning and success indicators remain distinct and easy to recognize. */
+.eom-app-frame [class*="bg-red-"],
+.eom-app-frame [class*="bg-rose-"] {
+  background-color: #fff0f0 !important;
+  border-color: #e9b7b7 !important;
+}
+.eom-app-frame [class*="text-red-"],
+.eom-app-frame [class*="text-rose-"] {
+  color: #b51f2b !important;
+}
+.eom-app-frame [class*="bg-green-"],
+.eom-app-frame [class*="bg-emerald-"] {
+  background-color: #eaf7ee !important;
+  border-color: #b8dec4 !important;
+}
+.eom-app-frame [class*="text-green-"],
+.eom-app-frame [class*="text-emerald-"] {
+  color: #176b3b !important;
+}
+
+/* Inputs and focus rings: defined borders, no washed-out placeholder or focus state. */
+.eom-app-frame input,
+.eom-app-frame select,
+.eom-app-frame textarea {
+  background-color: #fff !important;
+  color: #141414 !important;
+  border-color: #d5d0c7 !important;
+}
+.eom-app-frame input::placeholder,
+.eom-app-frame textarea::placeholder {
+  color: #68645d !important;
+}
+.eom-app-frame input:focus,
+.eom-app-frame select:focus,
+.eom-app-frame textarea:focus {
+  border-color: #b98220 !important;
+  --tw-ring-color: rgba(113, 56, 200, 0.22) !important;
+}
+
+/* Keyboard focus is visible and on-brand without changing component dimensions. */
+.eom-app-frame button:focus-visible,
+.eom-app-frame a:focus-visible,
+.eom-app-frame [role="button"]:focus-visible {
+  outline: 3px solid rgba(113, 56, 200, 0.42) !important;
+  outline-offset: 2px;
+}
+
+/* Loader: clean white canvas, deep black title, richer gold progress accent. */
+.eom-startup-splash {
+  background:
+    radial-gradient(ellipse at 50% 46%, rgba(197, 138, 19, 0.16) 0%, rgba(255,255,255,0) 56%),
+    #fff !important;
+}
+.eom-startup-splash .eom-loader-title {
+  color: #141414 !important;
+}
+.eom-startup-splash .eom-loader-caption {
+  color: #7138c8 !important;
+}
+.eom-startup-splash [class*="border-t-amber-"] {
+  border-top-color: #c58a13 !important;
+}
