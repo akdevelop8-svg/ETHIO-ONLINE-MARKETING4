@@ -237,9 +237,9 @@ export const AccountView: React.FC<AccountViewProps> = ({ onOpenAdminSupport, on
         <div className="flex items-center gap-3">
           <img src={user.avatarUrl || '/logo.jpg'} alt="Ethio Online Market profile" className="h-14 w-14 rounded-2xl border border-slate-700 object-cover" />
           <div className="min-w-0">
-            <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-teal-300">Account</div>
-            <h2 className="mt-1 truncate text-lg font-black text-white">{user.fullName || user.username || 'EOM User'}</h2>
-            <p className="truncate text-xs text-slate-400">{user.email}</p>
+            <div className="eom-profile-kicker text-[10px] font-bold uppercase tracking-[0.2em]">Account</div>
+            <h2 className="eom-profile-name mt-1 truncate text-lg font-black">{user.fullName || user.username || 'EOM User'}</h2>
+            <p className="eom-profile-meta truncate text-xs">{user.email}</p>
           </div>
         </div>
       </div>
