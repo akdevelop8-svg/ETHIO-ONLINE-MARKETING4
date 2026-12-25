@@ -117,7 +117,7 @@ const MainApp: React.FC = () => {
   };
 
   return (
-    <div className="eom-app-frame min-h-[100dvh] min-h-screen w-full min-w-0 overflow-x-hidden bg-[#05070A] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-950/40 via-[#05070A] to-[#05070A] text-slate-100 flex flex-col font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+    <div className="eom-app-frame min-h-[100dvh] min-h-screen w-full min-w-0 overflow-x-hidden bg-[#070707] text-slate-100 flex flex-col font-sans antialiased selection:bg-amber-400/30 selection:text-amber-100">
       {/* Top Header */}
       <Header
         activeTab={currentTab}
@@ -181,17 +181,17 @@ const MainApp: React.FC = () => {
         >
           <div className="flex flex-col items-center gap-5 text-center">
             <div className="relative flex h-28 w-28 items-center justify-center">
-              <span className="absolute inset-0 rounded-full border-[3px] border-indigo-400/20 border-t-amber-400 animate-spin" />
-              <span className="absolute inset-[7px] rounded-full border border-sky-400/30" />
+              <span className="absolute inset-0 rounded-full border-[3px] border-amber-300/20 border-t-amber-400 animate-spin" />
+              <span className="absolute inset-[7px] rounded-full border border-amber-200/25" />
               <img
                 src="/logo.jpg"
                 alt="Ethio Online Market"
-                className="h-20 w-20 rounded-2xl object-cover shadow-xl shadow-indigo-500/20"
+                className="h-20 w-20 rounded-2xl object-cover shadow-xl shadow-amber-500/15"
               />
             </div>
             <div>
               <p className="text-lg font-black tracking-wide text-white">ኢትዮ ONLINE MARKET</p>
-              <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.28em] text-indigo-300">Loading Marketplace</p>
+              <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.28em] text-amber-300">Loading Marketplace</p>
             </div>
           </div>
         </div>
