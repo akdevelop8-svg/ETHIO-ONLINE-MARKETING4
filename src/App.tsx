@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ShieldAlert } from 'lucide-react';
+import { PartyPopper, ShieldAlert } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider } from './components/common/Toast';
 import { Header } from './components/layout/Header';
@@ -28,12 +28,19 @@ const MainApp: React.FC = () => {
   const [activePaymentTx, setActivePaymentTx] = useState<Transaction | null>(null);
   const [maintenanceMode, setMaintenanceMode] = useState(false);
   const [showStartupSplash, setShowStartupSplash] = useState(true);
+  const [showRegistrationCelebration, setShowRegistrationCelebration] = useState(false);
 
   // Display the logo loader once per full page visit, not on tab changes or scroll.
   useEffect(() => {
     const timer = window.setTimeout(() => setShowStartupSplash(false), 8000);
     return () => window.clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    if (!showRegistrationCelebration) return;
+    const timer = window.setTimeout(() => setShowRegistrationCelebration(false), 2800);
+    return () => window.clearTimeout(timer);
+  }, [showRegistrationCelebration]);
 
   useEffect(() => {
     let active = true;
@@ -148,7 +155,32 @@ const MainApp: React.FC = () => {
       <AiAssistant />
 
       {/* Global Auth Modal */}
-      <AuthModal />
+      <AuthModal onRegistrationSuccess={() => setShowRegistrationCelebration(true)} />
+
+      {showRegistrationCelebration && (
+        <div className="eom-registration-celebration" role="status" aria-live="polite">
+          <div className="eom-confetti-layer" aria-hidden="true">
+            {Array.from({ length: 42 }, (_, index) => (
+              <span
+                key={index}
+                className="eom-confetti-piece"
+                style={{
+                  left: `${(index * 37) % 100}%`,
+                  animationDelay: `${(index % 8) * 35}ms`,
+                  '--eom-confetti-drift': `${((index * 31) % 72) - 36}vw`
+                } as React.CSSProperties}
+              />
+            ))}
+          </div>
+          <div className="eom-celebration-card">
+            <div className="eom-celebration-icon">
+              <PartyPopper className="h-8 w-8" />
+            </div>
+            <p className="text-lg font-black text-[#171717]">Account Created Successfully!</p>
+            <p className="mt-1 text-sm text-[#55585d]">Welcome to Ethio Online Market.</p>
+          </div>
+        </div>
+      )}
 
       {/* Admin Escrow Support & Bank Info Modal */}
       <AdminSupportModal
