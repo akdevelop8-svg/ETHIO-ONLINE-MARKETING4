@@ -6,7 +6,7 @@ import { SignUpForm } from './SignUpForm';
 import { VerifyEmailForm } from './VerifyEmailForm';
 import { ResetPasswordForm } from './ResetPasswordForm';
 
-export const AuthModal: React.FC = () => {
+export const AuthModal: React.FC<{ onRegistrationSuccess?: () => void }> = ({ onRegistrationSuccess }) => {
   const { authModal, closeAuthModal } = useAuth();
 
   const getTitle = () => {
@@ -32,7 +32,7 @@ export const AuthModal: React.FC = () => {
       maxWidth="max-w-md"
     >
       {authModal.view === 'signin' && <SignInForm />}
-      {authModal.view === 'signup' && <SignUpForm />}
+      {authModal.view === 'signup' && <SignUpForm onSuccess={onRegistrationSuccess} />}
       {authModal.view === 'verify-email' && <VerifyEmailForm />}
       {authModal.view === 'reset-password' && <ResetPasswordForm />}
     </Modal>
