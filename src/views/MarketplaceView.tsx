@@ -15,13 +15,23 @@ import { MarketplaceFilterBar } from '../components/marketplace/MarketplaceFilte
 import { EmptyState, LoadingState } from '../components/common/StateViews';
 import { useAuth } from '../context/AuthContext';
 
+// Plays the payment-review entrance once during this page lifetime, even across tab changes.
+let hasPlayedPaymentReviewEntrance = false;
+
 export interface MarketplaceViewProps {
   onOrderCreated: (order: Order) => void;
 }
 
 export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onOrderCreated }) => {
   const { user } = useAuth();
+  const [playShieldEntrance, setPlayShieldEntrance] = useState(false);
   const [listings, setListings] = useState<Listing[]>([]);
+
+  useEffect(() => {
+    if (hasPlayedPaymentReviewEntrance) return;
+    hasPlayedPaymentReviewEntrance = true;
+    setPlayShieldEntrance(true);
+  }, []);
   const [categories, setCategories] = useState<string[]>([]);
   const [selectedListingForDetail, setSelectedListingForDetail] = useState<Listing | null>(null);
   const [selectedListingForOrder, setSelectedListingForOrder] = useState<Listing | null>(null);
@@ -89,7 +99,7 @@ export const MarketplaceView: React.FC<MarketplaceViewProps> = ({ onOrderCreated
         <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div className="flex items-start sm:items-center gap-5">
             <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0 border border-amber-200 shadow-inner group-hover:scale-105 transition-transform duration-500">
-              <ShieldCheck className="w-8 h-8 eom-shield-entrance" />
+              <ShieldCheck className={"w-8 h-8 " + (playShieldEntrance ? "eom-shield-entrance" : "")} />
             </div>
             <div className="space-y-1.5">
               <div className="flex items-center gap-3 flex-wrap">
