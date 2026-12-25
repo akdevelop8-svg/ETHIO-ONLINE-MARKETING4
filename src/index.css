@@ -432,3 +432,114 @@ body,
 .eom-startup-splash [class*="border-t-amber-"] {
   border-top-color: #c58a13 !important;
 }
+
+
+/* EOM premium marketplace finish and restrained entrance motion. */
+.eom-hero-surface {
+  border-color: #ead8b1 !important;
+  box-shadow: 0 14px 36px rgba(48, 34, 10, 0.055) !important;
+}
+.eom-hero-backdrop {
+  background-image:
+    radial-gradient(ellipse at 88% 12%, rgba(197, 138, 19, 0.10), transparent 48%),
+    radial-gradient(ellipse at 12% 92%, rgba(113, 56, 200, 0.055), transparent 46%),
+    linear-gradient(135deg, #fff 0%, #fffefa 58%, #fff 100%) !important;
+}
+.eom-shield-entrance {
+  animation: eom-shield-pop-slide 520ms cubic-bezier(0.2, 0.8, 0.2, 1) 120ms both;
+  transform-origin: center;
+}
+@keyframes eom-shield-pop-slide {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  28% { transform: translate3d(-3px, -3px, 0) scale(1.09); }
+  55% { transform: translate3d(3px, -2px, 0) scale(1.06); }
+  78% { transform: translate3d(-1px, 0, 0) scale(1.02); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+.eom-premium-card {
+  background: linear-gradient(150deg, #fff 0%, #fff 72%, #fffdf8 100%) !important;
+  border: 1px solid #e8d7b1 !important;
+  box-shadow: 0 5px 18px rgba(38, 29, 12, 0.065) !important;
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease !important;
+}
+.eom-premium-card:hover {
+  border-color: #c58a13 !important;
+  box-shadow: 0 10px 24px rgba(98, 69, 16, 0.11) !important;
+  transform: translateY(-2px);
+}
+.eom-premium-card .eom-premium-metrics {
+  background: #fcfaf6 !important;
+  border-color: #eee4d0 !important;
+}
+.eom-registration-celebration {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  overflow: hidden;
+  pointer-events: none;
+}
+.eom-confetti-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.eom-confetti-piece {
+  position: absolute;
+  top: -14vh;
+  width: 7px;
+  height: 12px;
+  border-radius: 2px;
+  background: #c58a13;
+  opacity: 0;
+  animation: eom-confetti-fall 2200ms cubic-bezier(0.18, 0.68, 0.3, 1) var(--eom-confetti-delay) both;
+}
+.eom-confetti-piece:nth-child(3n) { background: #7138c8; height: 9px; }
+.eom-confetti-piece:nth-child(3n + 1) { background: #f0780b; width: 6px; }
+.eom-confetti-piece:nth-child(4n) { background: #187443; border-radius: 50%; }
+@keyframes eom-confetti-fall {
+  0% { opacity: 0; transform: translate3d(0, -4vh, 0) rotate(0deg); }
+  12% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(var(--eom-confetti-drift), 112vh, 0) rotate(680deg); }
+}
+.eom-celebration-card {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 360px);
+  padding: 1.6rem 1.4rem;
+  border: 1px solid #e8d7b1;
+  border-radius: 1.5rem;
+  background: rgba(255, 255, 255, 0.97);
+  text-align: center;
+  box-shadow: 0 18px 55px rgba(30, 23, 10, 0.16);
+  animation: eom-celebration-appear 260ms ease-out both;
+}
+.eom-celebration-icon {
+  display: flex;
+  width: 3.5rem;
+  height: 3.5rem;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 0.8rem;
+  border: 1px solid #f0dfbd;
+  border-radius: 1.1rem;
+  background: #fff8e9;
+  color: #a66e0c;
+}
+@keyframes eom-celebration-appear {
+  from { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.97); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eom-shield-entrance,
+  .eom-confetti-piece,
+  .eom-celebration-card {
+    animation: none !important;
+  }
+  .eom-confetti-piece { display: none !important; }
+  .eom-premium-card { transition: none !important; }
+  .eom-premium-card:hover { transform: none !important; }
+}
